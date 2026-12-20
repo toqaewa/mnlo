@@ -1,0 +1,375 @@
+import { Alert, Button, Group, Modal, Progress, Stack, Text, Title } from '@mantine/core';
+import { Link, useNavigate } from '@tanstack/react-router';
+import { useEffect, useRef, useState } from 'react';
+import layout from '../app/layout.module.css';
+import { approvedExercises, exerciseCatalog } from '../data/catalog';
+import { playerReplacementOptions } from '../domain/player/replacement';
+import {
+  remainingTime,
+  sessionStats,
+  type PlayerAction,
+  type SessionStep,
+  type WorkoutSession,
+} from '../domain/player/session';
+import { workoutPhases } from '../domain/workout';
+import { useExercisePreferences } from './exercise-preference-context';
+import { useWorkoutContext, useWorkoutSession, workoutPreferences } from './workout-context';
+import styles from './workout-player.module.css';
+import { formatWorkoutTime, phaseLabels } from './workout-plan';
+
+type Send = (action: PlayerAction) => Promise<boolean>;
+
+function useClock(running: boolean) {
+  const [, redraw] = useState(0);
+  useEffect(() => {
+    if (!running) return;
+    const update = () => redraw((value) => value + 1);
+    // The interval only redraws the display. The saved deadline drives the timer.
+    const interval = window.setInterval(update, 250);
+    document.addEventListener('visibilitychange', update);
+    window.addEventListener('pageshow', update);
+    return () => {
+      window.clearInterval(interval);
+      document.removeEventListener('visibilitychange', update);
+      window.removeEventListener('pageshow', update);
+    };
+  }, [running]);
+  return Date.now();
+}
+
+function clockText(milliseconds: number) {
+  const seconds = Math.ceil(milliseconds / 1000);
+  return `${String(Math.floor(seconds / 60)).padStart(2, '0')}:${String(seconds % 60).padStart(2, '0')}`;
+}
+
+function StepTimer({ timer, paused, now, send }: {
+  timer: NonNullable<SessionStep['timer']>;
+  paused: boolean;
+  now: number;
+  send: Send;
+}) {
+  const secondsLeft = remainingTime(timer.clock, now);
+  const title = timer.kind === 'rest' ? 'Отдых' : 'Таймер упражнения';
+
+  return (
+    <Stack gap="xs" align="start">
+      <Title order={3}>{title}</Title>
+      <Text className={styles.timer} role="timer" aria-label={title} aria-live="off">{clockText(secondsLeft)}</Text>
+      {secondsLeft === 0 && <Text role="status">Отсчёт завершён</Text>}
+      {!paused && (
+        <Group gap="xs">
+          {secondsLeft > 0 && (
+            <>
+              <Button size="sm" variant="light" onClick={() => void send({
+                type: timer.clock.state === 'running' ? 'pause-timer' : 'resume-timer',
+              })}>
+                {timer.clock.state === 'running' ? 'Пауза таймера' : 'Продолжить отсчёт'}
+              </Button>
+              <Button size="sm" variant="subtle" onClick={() => void send({ type: 'skip-timer' })}>
+                Пропустить отсчёт
+              </Button>
+            </>
+          )}
+          <Button size="sm" variant="subtle" onClick={() => void send({ type: 'extend-timer' })}>Ещё 15 сек</Button>
+        </Group>
+      )}
+    </Stack>
+  );
+}
+
+function CurrentExercise({ session, step, send }: { session: WorkoutSession; step: SessionStep; send: Send }) {
+  const heading = useRef<HTMLHeadingElement>(null);
+  const [replacing, setReplacing] = useState(false);
+  const { item, timer } = step;
+  const { dose } = item;
+  const paused = session.status === 'paused';
+  const now = useClock(timer?.clock.state === 'running');
+  const remaining = timer ? remainingTime(timer.clock, now) : 0;
+  const exercise = approvedExercises.get(item.exerciseId);
+  const preferences = useExercisePreferences();
+  const options = replacing && preferences.known
+    ? playerReplacementOptions(session, step, exerciseCatalog, workoutPreferences(preferences.values), now)
+    : [];
+
+  useEffect(() => {
+    heading.current?.focus();
+  }, []);
+
+  return (
+    <Stack className={layout.section} gap="md">
+      <Text className={layout.muted} size="sm">{phaseLabels[item.phase]}</Text>
+      <Title ref={heading} tabIndex={-1} order={1} className={layout.title}>{item.nameSnapshot}</Title>
+      {exercise?.image && <img className={styles.figure} src={import.meta.env.BASE_URL + exercise.image} alt={exercise.imageAlt} />}
+      <Text size="lg" fw={650}>
+        {dose.kind === 'reps'
+          ? step.status !== 'pending'
+            ? `${dose.sets} × ${dose.reps} повторений${step.unilateral ? ' на сторону' : ''}`
+            : timer
+            ? `Выполнено подходов · ${step.completedSets} из ${dose.sets}`
+            : `Подход ${step.completedSets + 1} из ${dose.sets} · ${dose.reps} повторений${step.unilateral ? ' на сторону' : ''}`
+          : formatWorkoutTime(dose.durationSeconds)}
+      </Text>
+
+      {exercise ? (
+        <details className={styles.technique}>
+          <summary>Техника</summary>
+          <Stack gap="xs" mt="xs">
+            <ol>
+              {exercise.instructions.map((instruction) => <li key={instruction}>{instruction}</li>)}
+            </ol>
+            <Text><strong>Дыхание</strong> · {exercise.breathing}</Text>
+          </Stack>
+        </details>
+      ) : <Text size="sm" className={layout.muted}>Карточка техники сейчас недоступна.</Text>}
+
+      {timer && <StepTimer timer={timer} paused={paused} now={now} send={send} />}
+      {step.status !== 'pending' ? (
+        <Text role="status">{stepStatus(step)}</Text>
+      ) : paused ? (
+        <Text role="status">Тренировка на паузе</Text>
+      ) : (
+        <>
+          {timer?.kind === 'rest' && remaining === 0 && (
+            <Button size="md" onClick={() => void send({ type: 'continue-after-rest' })}>К следующему подходу</Button>
+          )}
+          {!timer && dose.kind === 'timed' && (
+            <Button size="md" onClick={() => void send({ type: 'start-timer' })}>Начать отсчёт</Button>
+          )}
+          {((dose.kind === 'reps' && !timer) || (timer?.kind === 'work' && remaining === 0)) && (
+            <Button size="md" onClick={() => void send({ type: 'confirm' })}>
+              {dose.kind === 'reps' ? 'Подход выполнен' : 'Подтвердить выполнение'}
+            </Button>
+          )}
+          <Group gap="xs">
+            <Button size="sm" variant="subtle" onClick={() => void send({ type: 'skip-exercise' })}>Пропустить упражнение</Button>
+            <Button size="sm" variant="subtle" disabled={!preferences.known} aria-expanded={replacing}
+              onClick={() => setReplacing((value) => !value)}>{replacing ? 'Скрыть замены' : 'Заменить упражнение'}</Button>
+          </Group>
+          {replacing && (
+            <Stack gap="sm">
+              <Title order={3}>Варианты замены</Title>
+              {options.length === 0 && <Text size="sm">Подходящих замен пока нет.</Text>}
+              {options.map((option) => {
+                const replacement = option.plan.items.find((candidate) => candidate.id === item.id);
+                if (!replacement) return null;
+                return (
+                  <Stack key={option.exercise.id} className={styles.row} gap="xs" align="start">
+                    <Text fw={650}>{option.exercise.name}</Text>
+                    {option.shortened && <Text size="sm">Подходов меньше, чтобы уложиться во время.</Text>}
+                    {option.overBudgetSeconds > 0 && (
+                      <Text size="sm">По оценке понадобится ещё {formatWorkoutTime(option.overBudgetSeconds)} сверх выбранного времени.</Text>
+                    )}
+                    <Button size="sm" variant="light"
+                      onClick={() => void send({
+                        type: 'replace',
+                        item: { ...replacement, id: crypto.randomUUID() },
+                        unilateral: option.exercise.unilateral,
+                      })}>
+                      {option.overBudgetSeconds ? 'Заменить с превышением' : 'Подтвердить замену'}
+                    </Button>
+                  </Stack>
+                );
+              })}
+            </Stack>
+          )}
+        </>
+      )}
+    </Stack>
+  );
+}
+
+function stepStatus(step: SessionStep) {
+  const { dose } = step.item;
+  const sets = dose.kind === 'reps' ? `${step.completedSets} из ${dose.sets} подходов` : '';
+  switch (step.status) {
+    case 'completed': return sets ? `Выполнено · ${sets}` : 'Выполнено';
+    case 'skipped': return step.completedSets ? `Пропущено · ${sets}` : 'Пропущено';
+    case 'replaced': return step.completedSets ? `Заменено · ${sets}` : 'Заменено';
+    case 'pending': return step.completedSets ? sets : 'В плане';
+  }
+}
+
+function SessionPlan({ session, select, leave }: {
+  session: WorkoutSession;
+  select: (id: string) => void;
+  leave: () => void;
+}) {
+  return (
+    <Stack gap="md">
+      <Title order={1} className={layout.title}>План тренировки</Title>
+      {workoutPhases.map((phase) => {
+        const steps = session.progress.steps.filter(({ item }) => item.phase === phase);
+        return (
+          <Stack className={layout.section} key={phase} gap="xs">
+            <Title order={2}>{phaseLabels[phase]}</Title>
+            <ol className={styles.list} role="list">
+              {steps.map((step) => (
+                <li className={styles.row} key={step.item.id}>
+                  <Group justify="space-between">
+                    <div>
+                      <Text fw={650}>{step.item.nameSnapshot}</Text>
+                      <Text size="sm" className={layout.muted}>{stepStatus(step)}</Text>
+                    </div>
+                    {step.status !== 'replaced' && (
+                      <Button size="sm" variant="subtle" onClick={() => select(step.item.id)}
+                        aria-label={`Перейти · ${step.item.nameSnapshot}`}
+                        aria-current={step.item.id === session.progress.currentId ? 'step' : undefined}>Перейти</Button>
+                    )}
+                  </Group>
+                </li>
+              ))}
+            </ol>
+          </Stack>
+        );
+      })}
+      <Button size="md" variant="subtle" onClick={leave}>На сегодня</Button>
+    </Stack>
+  );
+}
+
+export function SessionResult({ session, history = false }: { session: WorkoutSession; history?: boolean }) {
+  const stats = sessionStats(session);
+  const completed = session.status === 'completed';
+  const recorded = history ? session.progress.steps : session.progress.steps.filter((step) =>
+    step.status === 'completed' || step.status === 'skipped' || step.completedSets > 0);
+  return (
+    <Stack gap="lg">
+      <Title order={1} className={layout.title}>{completed ? 'Тренировка завершена' : 'Тренировка отменена'}</Title>
+      <Stack className={layout.section} gap="xs">
+        <Title order={2}>{session.plan.title}</Title>
+        {session.progress.earlyFinish && <Text size="sm" className={layout.muted}>Досрочное завершение</Text>}
+        <Text>Время без пауз · {formatWorkoutTime(Math.floor(session.progress.elapsedMs / 1000))}</Text>
+        <Text>Выполнено упражнений · {stats.exercises}</Text>
+        <Text>Выполнено подходов · {stats.sets}</Text>
+        <Text>Пропущено упражнений · {stats.skipped}</Text>
+      </Stack>
+      {recorded.length > 0 && (
+        <Stack className={layout.section} gap="sm">
+          <Title order={2}>{history ? 'Ход тренировки' : 'Что получилось сделать'}</Title>
+          <ul className={styles.list} role="list">
+            {recorded.map((step) => (
+              <li key={step.item.id} className={styles.row}>
+                <Text fw={650}>{step.item.nameSnapshot}</Text>
+                <Text size="sm" className={layout.muted}>{stepStatus(step)}</Text>
+              </li>
+            ))}
+          </ul>
+        </Stack>
+      )}
+      {!history && <div><Button component={Link} to="/" size="md">На сегодня</Button></div>}
+    </Stack>
+  );
+}
+
+export function WorkoutPlayerScreen() {
+  const { player } = useWorkoutContext();
+  const { active, finished, status } = useWorkoutSession();
+  const [showPlan, setShowPlan] = useState(false);
+  const [confirmation, setConfirmation] = useState<'finish' | 'cancel' | null>(null);
+  const navigate = useNavigate();
+
+  const storageError = status === 'storage-error' && (
+    <Alert color="red" role="alert">
+      <Text size="sm">Не удалось прочитать или сохранить прогресс на этом устройстве.</Text>
+      <Button size="sm" variant="subtle" onClick={player.reload}>Повторить</Button>
+    </Alert>
+  );
+
+  if (!active) {
+    const last = finished[0];
+    return (
+      <Stack gap="md" align="stretch">
+        {storageError}
+        {status === 'loading' ? <Text role="status">Проверяем сохранённый прогресс…</Text> : last ? (
+          <SessionResult session={last} />
+        ) : (
+          <Stack align="start" gap="md">
+            <Title order={1} className={layout.title}>Тренировка</Title>
+            {status !== 'storage-error' && <Text>Начни тренировку из предпросмотра, чтобы открыть плеер.</Text>}
+            <Button component={Link} to="/" size="md">На сегодня</Button>
+          </Stack>
+        )}
+      </Stack>
+    );
+  }
+
+  const session: WorkoutSession = active;
+  const { steps, currentId } = session.progress;
+  const current = steps.find(({ item }) => item.id === currentId);
+  const planSteps = steps.filter((step) => step.status !== 'replaced');
+  const position = planSteps.findIndex(({ item }) => item.id === currentId) + 1;
+  const stats = sessionStats(session);
+  const progress = 100 * (planSteps.length - stats.pending) / planSteps.length;
+  const paused = session.status === 'paused';
+
+  const send: Send = (action) => player.act(session.id, session.version, action);
+
+  async function leave() {
+    if (paused || await send({ type: 'pause' })) void navigate({ to: '/' });
+  }
+
+  async function finish(cancel: boolean) {
+    if (await send({ type: 'finish', cancel })) {
+      setConfirmation(null);
+      setShowPlan(false);
+    }
+  }
+
+  return (
+    <Stack gap="lg">
+      <div className={styles.header}>
+        <Button size="md" variant="subtle" onClick={() => setShowPlan((value) => !value)}>
+          {showPlan ? 'К упражнению' : 'Весь план'}
+        </Button>
+        <Button size="md" variant={paused ? 'filled' : 'light'}
+          onClick={() => void send({ type: paused ? 'resume' : 'pause' })}>
+          {paused ? 'Продолжить тренировку' : 'Пауза тренировки'}
+        </Button>
+      </div>
+      {storageError}
+      {showPlan ? (
+        <SessionPlan session={session} leave={() => void leave()} select={(id) => {
+          if (id === currentId) setShowPlan(false);
+          else void send({ type: 'go-to', itemId: id }).then((updated) => { if (updated) setShowPlan(false); });
+        }} />
+      ) : current ? (
+        <>
+          <Stack gap="xs">
+            <Text className={layout.muted} size="sm">Упражнение {position} из {planSteps.length}</Text>
+            <Progress value={progress} aria-label="Прогресс по плану" />
+          </Stack>
+          <CurrentExercise key={current.item.id} session={session} step={current} send={send} />
+        </>
+      ) : (
+        <Stack className={layout.section}>
+          <Title order={1} className={layout.title}>Все упражнения отмечены</Title>
+          <Text>Можно завершить тренировку и посмотреть итог.</Text>
+        </Stack>
+      )}
+      <div className={styles.footer}>
+        <Button size="md" variant={current ? 'subtle' : 'filled'}
+          onClick={() => { if (stats.pending > 0) setConfirmation('finish'); else void finish(false); }}>
+          Завершить тренировку
+        </Button>
+        <Button size="sm" variant="subtle" onClick={() => setConfirmation('cancel')}>Отказаться от тренировки</Button>
+      </div>
+      <Modal opened={confirmation !== null} onClose={() => setConfirmation(null)} closeButtonProps={{ 'aria-label': 'Закрыть' }}
+        title={confirmation === 'cancel' ? 'Отказаться от тренировки?' : 'Завершить тренировку сейчас?'}>
+        <Stack gap="sm">
+          {storageError}
+          <Text>
+            {confirmation === 'cancel' || stats.exercises + stats.sets === 0
+              ? 'Сессия будет отмечена как отменённая.'
+              : 'Выполненная работа сохранится. Оставшиеся упражнения будут видны в плане сессии.'}
+          </Text>
+          <Group gap="xs">
+            <Button size="md" onClick={() => void finish(confirmation === 'cancel')}>
+              {confirmation === 'cancel' ? 'Отменить тренировку' : 'Завершить сейчас'}
+            </Button>
+            <Button size="sm" variant="subtle" onClick={() => setConfirmation(null)}>Вернуться</Button>
+          </Group>
+        </Stack>
+      </Modal>
+    </Stack>
+  );
+}

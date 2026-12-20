@@ -1,0 +1,37 @@
+{
+  "name": "mnlo",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "scripts": {
+    "dev": "vite",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "@fontsource/cormorant-garamond": "5.3.0",
+    "@mantine/core": "9.6.2",
+    "@mantine/hooks": "9.6.2",
+    "@supabase/supabase-js": "2.103.0",
+    "@tanstack/react-router": "1.170.42",
+    "lucide-react": "1.55.0",
+    "react": "19.2.8",
+    "react-dom": "19.2.8",
+    "valibot": "1.5.0"
+  },
+  "devDependencies": {
+    "@types/node": "24.19.2",
+    "@types/react": "19.2.18",
+    "@types/react-dom": "19.2.5",
+    "@vitejs/plugin-react": "6.0.3",
+    "typescript": "6.0.3",
+    "vite": "8.3.4",
+    "vite-plugin-pwa": "2.0.0",
+    "vitest": "4.1.11"
+  }
+}

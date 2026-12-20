@@ -1,0 +1,840 @@
+{
+  "version": "v1-pilot-1",
+  "exercises": [
+    {
+      "id": "lat-pulldown",
+      "slug": "lat-pulldown",
+      "name": "Верхняя тяга",
+      "description": "Тяга рукояти верхнего блока к груди сидя.",
+      "type": "strength",
+      "primaryMuscles": [
+        "lats",
+        "upper_back"
+      ],
+      "secondaryMuscles": [
+        "biceps"
+      ],
+      "categories": [
+        "back",
+        "arms"
+      ],
+      "equipment": [
+        "machine",
+        "cable"
+      ],
+      "movementPattern": "vertical_pull",
+      "phases": [
+        "main"
+      ],
+      "instructions": [
+        "Настрой валик над бёдрами и поставь стопы на пол.",
+        "Возьмись за рукоять и сядь прямо, сохраняя устойчивое положение.",
+        "Направь локти вниз и подведи рукоять к верхней части груди.",
+        "Плавно верни рукоять вверх, сохраняя контроль над движением."
+      ],
+      "commonMistakes": [
+        "Тянуть рукоять за голову.",
+        "Откидываться назад рывком."
+      ],
+      "breathing": "Выдох при тяге, вдох при возврате.",
+      "dose": {
+        "kind": "reps",
+        "sets": 1,
+        "reps": 8,
+        "restSeconds": 90,
+        "estimatedSetSeconds": 32
+      },
+      "unilateral": false,
+      "transitionSeconds": 60,
+      "alternativeIds": [],
+      "image": "",
+      "imageAlt": "",
+      "sources": [
+        {
+          "title": "ACE · Seated Lat Pulldown",
+          "url": "https://www.acefitness.org/resources/everyone/exercise-library/158/seated-lat-pulldown/"
+        }
+      ],
+      "reviewStatus": "draft",
+      "imageReviewStatus": "draft"
+    },
+    {
+      "id": "seated-row",
+      "slug": "seated-row",
+      "name": "Горизонтальная тяга",
+      "description": "Тяга рукоятей к корпусу в тренажёре сидя.",
+      "type": "strength",
+      "primaryMuscles": [
+        "upper_back",
+        "lats"
+      ],
+      "secondaryMuscles": [
+        "biceps",
+        "shoulders"
+      ],
+      "categories": [
+        "back",
+        "arms"
+      ],
+      "equipment": [
+        "machine"
+      ],
+      "movementPattern": "horizontal_pull",
+      "phases": [
+        "main"
+      ],
+      "instructions": [
+        "Настрой сиденье и грудной упор, чтобы удобно дотянуться до рукоятей.",
+        "Упрись стопами и возьмись за рукояти, оставляя кисти на одной линии с предплечьями.",
+        "Согни локти и веди их назад вдоль корпуса.",
+        "Медленно выпрями руки, сохраняя положение корпуса."
+      ],
+      "commonMistakes": [
+        "Раскачивать корпус.",
+        "Округлять плечи при возврате рукоятей."
+      ],
+      "breathing": "Выдох при тяге, вдох при возврате.",
+      "dose": {
+        "kind": "reps",
+        "sets": 1,
+        "reps": 8,
+        "restSeconds": 90,
+        "estimatedSetSeconds": 32
+      },
+      "unilateral": false,
+      "transitionSeconds": 60,
+      "alternativeIds": [],
+      "image": "",
+      "imageAlt": "",
+      "sources": [
+        {
+          "title": "ACE · Seated Row",
+          "url": "https://www.acefitness.org/resources/everyone/exercise-library/168/seated-row/"
+        }
+      ],
+      "reviewStatus": "draft",
+      "imageReviewStatus": "draft"
+    },
+    {
+      "id": "machine-chest-press",
+      "slug": "machine-chest-press",
+      "name": "Жим от груди в тренажёре",
+      "description": "Жим рукоятей вперёд с опорой для спины.",
+      "type": "strength",
+      "primaryMuscles": [
+        "chest"
+      ],
+      "secondaryMuscles": [
+        "shoulders",
+        "triceps"
+      ],
+      "categories": [
+        "chest_shoulders",
+        "arms"
+      ],
+      "equipment": [
+        "machine"
+      ],
+      "movementPattern": "horizontal_push",
+      "phases": [
+        "main"
+      ],
+      "instructions": [
+        "Отрегулируй сиденье, чтобы рукояти находились примерно на уровне середины груди.",
+        "Прижмись к спинке и поставь стопы на пол.",
+        "Плавно выжми рукояти вперёд, оставляя локти мягкими в конце движения.",
+        "Медленно верни рукояти к исходному положению."
+      ],
+      "commonMistakes": [
+        "Отрывать спину от спинки.",
+        "Сгибать кисти под нагрузкой."
+      ],
+      "breathing": "Выдох при жиме, вдох при возврате.",
+      "dose": {
+        "kind": "reps",
+        "sets": 1,
+        "reps": 8,
+        "restSeconds": 90,
+        "estimatedSetSeconds": 32
+      },
+      "unilateral": false,
+      "transitionSeconds": 60,
+      "alternativeIds": [],
+      "image": "",
+      "imageAlt": "",
+      "sources": [
+        {
+          "title": "ACE · Seated Chest Press",
+          "url": "https://www.acefitness.org/resources/everyone/exercise-library/188/seated-chest-press/"
+        }
+      ],
+      "reviewStatus": "draft",
+      "imageReviewStatus": "draft"
+    },
+    {
+      "id": "dumbbell-biceps-curl",
+      "slug": "dumbbell-biceps-curl",
+      "name": "Сгибание рук с гантелями",
+      "description": "Сгибание обеих рук сидя на скамье.",
+      "type": "strength",
+      "primaryMuscles": [
+        "biceps"
+      ],
+      "secondaryMuscles": [
+        "forearms"
+      ],
+      "categories": [
+        "arms"
+      ],
+      "equipment": [
+        "dumbbells",
+        "bench"
+      ],
+      "movementPattern": "elbow_flexion",
+      "phases": [
+        "main"
+      ],
+      "instructions": [
+        "Сядь на скамью, поставь стопы на пол и опусти руки с гантелями по бокам.",
+        "Поверни ладони вперёд, расположи локти рядом с корпусом.",
+        "Согни обе руки в локтях и плавно опусти гантели обратно."
+      ],
+      "commonMistakes": [
+        "Разгонять гантели раскачиванием корпуса.",
+        "Выдвигать локти вперёд."
+      ],
+      "breathing": "Выдох при подъёме гантелей, вдох при опускании.",
+      "dose": {
+        "kind": "reps",
+        "sets": 1,
+        "reps": 8,
+        "restSeconds": 90,
+        "estimatedSetSeconds": 32
+      },
+      "unilateral": false,
+      "transitionSeconds": 45,
+      "alternativeIds": [],
+      "image": "",
+      "imageAlt": "",
+      "sources": [
+        {
+          "title": "ACE · Seated Biceps Curl",
+          "url": "https://www.acefitness.org/resources/everyone/exercise-library/44/seated-biceps-curl/"
+        }
+      ],
+      "reviewStatus": "draft",
+      "imageReviewStatus": "draft"
+    },
+    {
+      "id": "cable-triceps-pressdown",
+      "slug": "cable-triceps-pressdown",
+      "name": "Разгибание рук на блоке",
+      "description": "Разгибание локтей с прямой рукоятью верхнего блока.",
+      "type": "strength",
+      "primaryMuscles": [
+        "triceps"
+      ],
+      "secondaryMuscles": [
+        "forearms"
+      ],
+      "categories": [
+        "arms"
+      ],
+      "equipment": [
+        "cable"
+      ],
+      "movementPattern": "elbow_extension",
+      "phases": [
+        "main"
+      ],
+      "instructions": [
+        "Встань перед блоком и возьмись за прямую рукоять.",
+        "Согни руки и расположи локти вдоль корпуса.",
+        "Выпрями руки, направляя рукоять вниз к бёдрам.",
+        "Верни рукоять вверх с контролем, оставляя локти на месте."
+      ],
+      "commonMistakes": [
+        "Наваливаться на рукоять.",
+        "Отводить локти от корпуса при возврате."
+      ],
+      "breathing": "Выдох при разгибании, вдох при возврате.",
+      "dose": {
+        "kind": "reps",
+        "sets": 1,
+        "reps": 8,
+        "restSeconds": 90,
+        "estimatedSetSeconds": 32
+      },
+      "unilateral": false,
+      "transitionSeconds": 60,
+      "alternativeIds": [],
+      "image": "",
+      "imageAlt": "",
+      "sources": [
+        {
+          "title": "ACE · Cable Press-downs",
+          "url": "https://www.acefitness.org/resources/pros/expert-articles/6112/6-exercises-for-stronger-triceps/"
+        }
+      ],
+      "reviewStatus": "draft",
+      "imageReviewStatus": "draft"
+    },
+    {
+      "id": "leg-press",
+      "slug": "leg-press",
+      "name": "Жим ногами",
+      "description": "Жим платформы ногами в тренажёре с опорой для спины.",
+      "type": "strength",
+      "primaryMuscles": [
+        "quads",
+        "glutes"
+      ],
+      "secondaryMuscles": [
+        "hamstrings"
+      ],
+      "categories": [
+        "legs",
+        "glutes"
+      ],
+      "equipment": [
+        "machine"
+      ],
+      "movementPattern": "squat",
+      "phases": [
+        "main"
+      ],
+      "instructions": [
+        "Проверь настройки тренажёра и положение ограничителей по инструкции на корпусе.",
+        "Поставь стопы на платформу, удерживая спину и таз на опоре.",
+        "Плавно отожми платформу и оставь небольшой сгиб в коленях.",
+        "Согни колени до положения, в котором таз всё ещё опирается на сиденье."
+      ],
+      "commonMistakes": [
+        "Сводить колени внутрь.",
+        "Отрывать таз при сгибании ног."
+      ],
+      "breathing": "Выдох при жиме, вдох при сгибании ног.",
+      "dose": {
+        "kind": "reps",
+        "sets": 1,
+        "reps": 8,
+        "restSeconds": 90,
+        "estimatedSetSeconds": 32
+      },
+      "unilateral": false,
+      "transitionSeconds": 75,
+      "alternativeIds": [
+        "bench-squat"
+      ],
+      "image": "",
+      "imageAlt": "",
+      "sources": [
+        {
+          "title": "ACE · Seated Leg Press",
+          "url": "https://www.acefitness.org/resources/everyone/exercise-library/154/seated-leg-press/"
+        }
+      ],
+      "reviewStatus": "draft",
+      "imageReviewStatus": "draft"
+    },
+    {
+      "id": "bench-squat",
+      "slug": "bench-squat",
+      "name": "Приседание к скамье",
+      "description": "Приседание с устойчивой скамьёй позади.",
+      "type": "strength",
+      "primaryMuscles": [
+        "quads",
+        "glutes"
+      ],
+      "secondaryMuscles": [
+        "hamstrings",
+        "abdominals"
+      ],
+      "categories": [
+        "legs",
+        "glutes"
+      ],
+      "equipment": [
+        "bench"
+      ],
+      "movementPattern": "squat",
+      "phases": [
+        "main"
+      ],
+      "instructions": [
+        "Встань перед устойчивой скамьёй и поставь стопы примерно на ширине таза.",
+        "Согни колени и направь таз назад, пока не коснёшься скамьи.",
+        "Вернись в стойку, опираясь на всю стопу."
+      ],
+      "commonMistakes": [
+        "Падать на скамью.",
+        "Сводить колени внутрь при подъёме."
+      ],
+      "breathing": "Вдох при опускании, выдох при подъёме.",
+      "dose": {
+        "kind": "reps",
+        "sets": 1,
+        "reps": 8,
+        "restSeconds": 90,
+        "estimatedSetSeconds": 32
+      },
+      "unilateral": false,
+      "transitionSeconds": 35,
+      "alternativeIds": [
+        "leg-press"
+      ],
+      "image": "",
+      "imageAlt": "",
+      "sources": [
+        {
+          "title": "NHS · Strength exercises, Sit-to-stand",
+          "url": "https://www.nhs.uk/live-well/exercise/strength-exercises/"
+        }
+      ],
+      "reviewStatus": "draft",
+      "imageReviewStatus": "draft"
+    },
+    {
+      "id": "glute-bridge",
+      "slug": "glute-bridge",
+      "name": "Ягодичный мост",
+      "description": "Подъём таза лёжа на спине, обе стопы на полу.",
+      "type": "strength",
+      "primaryMuscles": [
+        "glutes"
+      ],
+      "secondaryMuscles": [
+        "hamstrings",
+        "abdominals"
+      ],
+      "categories": [
+        "glutes",
+        "core"
+      ],
+      "equipment": [
+        "mat"
+      ],
+      "movementPattern": "hip_extension",
+      "phases": [
+        "main"
+      ],
+      "instructions": [
+        "Ляг на спину, согни колени и поставь стопы на ширине таза.",
+        "Опираясь на стопы, подними таз до ровной линии от плеч к коленям.",
+        "Плавно опусти таз на коврик."
+      ],
+      "commonMistakes": [
+        "Поднимать таз за счёт сильного прогиба в пояснице.",
+        "Заваливать колени внутрь."
+      ],
+      "breathing": "Выдох при подъёме, вдох при опускании.",
+      "dose": {
+        "kind": "reps",
+        "sets": 1,
+        "reps": 8,
+        "restSeconds": 90,
+        "estimatedSetSeconds": 32
+      },
+      "unilateral": false,
+      "transitionSeconds": 25,
+      "alternativeIds": [],
+      "image": "",
+      "imageAlt": "",
+      "sources": [
+        {
+          "title": "ACE · Glute Bridge",
+          "url": "https://www.acefitness.org/resources/everyone/exercise-library/49/glute-bridge/"
+        }
+      ],
+      "reviewStatus": "draft",
+      "imageReviewStatus": "draft"
+    },
+    {
+      "id": "lying-leg-curl",
+      "slug": "lying-leg-curl",
+      "name": "Сгибание ног в тренажёре",
+      "description": "Сгибание обеих ног в тренажёре лёжа.",
+      "type": "strength",
+      "primaryMuscles": [
+        "hamstrings"
+      ],
+      "secondaryMuscles": [
+        "calves"
+      ],
+      "categories": [
+        "legs"
+      ],
+      "equipment": [
+        "machine"
+      ],
+      "movementPattern": "knee_flexion",
+      "phases": [
+        "main"
+      ],
+      "instructions": [
+        "Отрегулируй тренажёр так, чтобы колени были у оси вращения, а валик лежал над пятками.",
+        "Ляг на живот и возьмись за рукояти.",
+        "Плавно согни ноги в коленях, сохраняя опору таза на скамье.",
+        "Медленно опусти валик, контролируя его до исходного положения."
+      ],
+      "commonMistakes": [
+        "Поднимать таз и прогибать поясницу.",
+        "Бросать валик при опускании."
+      ],
+      "breathing": "Выдох при сгибании, вдох при разгибании.",
+      "dose": {
+        "kind": "reps",
+        "sets": 1,
+        "reps": 8,
+        "restSeconds": 90,
+        "estimatedSetSeconds": 32
+      },
+      "unilateral": false,
+      "transitionSeconds": 60,
+      "alternativeIds": [],
+      "image": "",
+      "imageAlt": "",
+      "sources": [
+        {
+          "title": "ACE · Lying Hamstrings Curl",
+          "url": "https://www.acefitness.org/resources/everyone/exercise-library/153/lying-hamstrings-curl/"
+        }
+      ],
+      "reviewStatus": "draft",
+      "imageReviewStatus": "draft"
+    },
+    {
+      "id": "dead-bug",
+      "slug": "dead-bug",
+      "name": "Мёртвый жук (dead bug)",
+      "description": "Попеременное движение противоположных руки и ноги лёжа.",
+      "type": "strength",
+      "primaryMuscles": [
+        "abdominals"
+      ],
+      "secondaryMuscles": [
+        "hip_flexors"
+      ],
+      "categories": [
+        "core"
+      ],
+      "equipment": [
+        "mat"
+      ],
+      "movementPattern": "anti_extension",
+      "phases": [
+        "main"
+      ],
+      "instructions": [
+        "Ляг на спину, направь руки вверх, подними согнутые ноги.",
+        "Плавно опусти одну руку назад и вытягивай противоположную ногу вперёд, пока поясница остаётся стабильной.",
+        "Вернись в исходное положение и поменяй стороны.",
+        "Считай повторения отдельно на каждую сторону."
+      ],
+      "commonMistakes": [
+        "Опускать ногу ниже, чем позволяет контроль поясницы.",
+        "Торопиться при смене сторон."
+      ],
+      "breathing": "Выдох при опускании руки и ноги, вдох при возврате.",
+      "dose": {
+        "kind": "reps",
+        "sets": 1,
+        "reps": 5,
+        "restSeconds": 60,
+        "estimatedSetSeconds": 50
+      },
+      "unilateral": true,
+      "transitionSeconds": 25,
+      "alternativeIds": [],
+      "image": "",
+      "imageAlt": "",
+      "sources": [
+        {
+          "title": "Health and Wellbeing Queensland · Dead bug exercise",
+          "url": "https://hw.qld.gov.au/physical-activity/dead-bugs/"
+        }
+      ],
+      "reviewStatus": "draft",
+      "imageReviewStatus": "draft"
+    },
+    {
+      "id": "treadmill-walk",
+      "slug": "treadmill-walk",
+      "name": "Ходьба на дорожке",
+      "description": "Ходьба на беговой дорожке в спокойном темпе.",
+      "type": "cardio",
+      "primaryMuscles": [
+        "quads",
+        "calves"
+      ],
+      "secondaryMuscles": [
+        "glutes",
+        "hamstrings"
+      ],
+      "categories": [
+        "legs"
+      ],
+      "equipment": [
+        "treadmill"
+      ],
+      "movementPattern": "locomotion",
+      "phases": [
+        "warmup",
+        "main"
+      ],
+      "instructions": [
+        "Найди кнопку остановки и закрепи клипсу аварийной остановки согласно инструкции тренажёра.",
+        "Запусти дорожку на небольшой скорости и начни с удобного шага.",
+        "Смотри вперёд, сохраняй ровный шаг и расслабленные плечи.",
+        "Снизь скорость и дождись полной остановки дорожки, прежде чем сойти."
+      ],
+      "commonMistakes": [
+        "Запускать дорожку сразу на высокой скорости.",
+        "Сходить с движущегося полотна."
+      ],
+      "breathing": "Дыши ровно в ритме шага.",
+      "dose": {
+        "kind": "timed",
+        "durationSeconds": 240
+      },
+      "unilateral": false,
+      "transitionSeconds": 45,
+      "alternativeIds": [
+        "elliptical"
+      ],
+      "image": "",
+      "imageAlt": "",
+      "sources": [
+        {
+          "title": "Life Fitness · Activate Series Operation Manual, Treadmill",
+          "url": "https://www.lftechsupport.com/c/document_library/get_file?folderId=1626505&name=DLFE-79058.pdf&p_l_id=1691375"
+        },
+        {
+          "title": "Mayo Clinic · Walking technique",
+          "url": "https://www.mayoclinic.org/healthy-lifestyle/fitness/in-depth/walking/art-20046261"
+        }
+      ],
+      "reviewStatus": "draft",
+      "imageReviewStatus": "draft"
+    },
+    {
+      "id": "elliptical",
+      "slug": "elliptical",
+      "name": "Эллипс",
+      "description": "Плавное движение на эллиптическом тренажёре.",
+      "type": "cardio",
+      "primaryMuscles": [
+        "quads",
+        "glutes"
+      ],
+      "secondaryMuscles": [
+        "hamstrings",
+        "calves"
+      ],
+      "categories": [
+        "legs"
+      ],
+      "equipment": [
+        "elliptical"
+      ],
+      "movementPattern": "locomotion",
+      "phases": [
+        "warmup",
+        "main"
+      ],
+      "instructions": [
+        "Возьмись за неподвижные рукояти, чтобы занять устойчивое положение на педалях.",
+        "Начни плавно двигаться вперёд с лёгким сопротивлением.",
+        "Сохраняй ровное положение корпуса и контакт стоп с педалями.",
+        "Замедли движение, останови педали и сойди, держась за неподвижную рукоять."
+      ],
+      "commonMistakes": [
+        "Сходить до остановки педалей.",
+        "Переносить вес корпуса на рукояти."
+      ],
+      "breathing": "Дыши ровно и свободно.",
+      "dose": {
+        "kind": "timed",
+        "durationSeconds": 240
+      },
+      "unilateral": false,
+      "transitionSeconds": 45,
+      "alternativeIds": [
+        "treadmill-walk"
+      ],
+      "image": "",
+      "imageAlt": "",
+      "sources": [
+        {
+          "title": "Life Fitness · Activate Series Operation Manual, Cross-Trainer",
+          "url": "https://www.lftechsupport.com/c/document_library/get_file?folderId=1626505&name=DLFE-79058.pdf&p_l_id=1691375"
+        }
+      ],
+      "reviewStatus": "draft",
+      "imageReviewStatus": "draft"
+    },
+    {
+      "id": "cat-cow",
+      "slug": "cat-cow",
+      "name": "Кошка-корова",
+      "description": "Спокойное чередование округления и разгибания спины на четвереньках.",
+      "type": "mobility",
+      "primaryMuscles": [
+        "spinal_erectors",
+        "abdominals"
+      ],
+      "secondaryMuscles": [],
+      "categories": [
+        "mobility",
+        "back"
+      ],
+      "equipment": [
+        "mat"
+      ],
+      "movementPattern": "spinal_mobility",
+      "phases": [
+        "warmup",
+        "main",
+        "cooldown"
+      ],
+      "instructions": [
+        "Встань на четвереньки, расположи ладони под плечами, колени под тазом.",
+        "Плавно округли спину, позволяя взгляду опуститься.",
+        "Мягко вернись через нейтральное положение и слегка раскрой грудную клетку."
+      ],
+      "commonMistakes": [
+        "Запрокидывать голову.",
+        "Пытаться увеличить амплитуду рывком."
+      ],
+      "breathing": "Выдох при округлении спины, вдох при раскрытии грудной клетки.",
+      "dose": {
+        "kind": "timed",
+        "durationSeconds": 40
+      },
+      "unilateral": false,
+      "transitionSeconds": 20,
+      "alternativeIds": [],
+      "image": "",
+      "imageAlt": "",
+      "sources": [
+        {
+          "title": "ACE · Cat-Cow",
+          "url": "https://www.acefitness.org/resources/everyone/exercise-library/15/cat-cow/"
+        }
+      ],
+      "reviewStatus": "draft",
+      "imageReviewStatus": "draft"
+    },
+    {
+      "id": "seated-chest-stretch",
+      "slug": "seated-chest-stretch",
+      "name": "Мягкая растяжка грудных",
+      "description": "Раскрытие грудной клетки сидя на устойчивом стуле.",
+      "type": "stretching",
+      "primaryMuscles": [
+        "chest"
+      ],
+      "secondaryMuscles": [
+        "shoulders"
+      ],
+      "categories": [
+        "mobility",
+        "chest_shoulders"
+      ],
+      "equipment": [
+        "chair"
+      ],
+      "movementPattern": "chest_stretch",
+      "phases": [
+        "main",
+        "cooldown"
+      ],
+      "instructions": [
+        "Сядь прямо на устойчивый стул, поставь стопы на пол.",
+        "Слегка отведи плечи назад и разведи руки по сторонам.",
+        "Мягко подай грудную клетку вперёд до лёгкого натяжения, затем вернись в исходное положение."
+      ],
+      "commonMistakes": [
+        "Поднимать плечи к ушам.",
+        "Усиливать растяжение прогибом поясницы."
+      ],
+      "breathing": "Дыши спокойно, пока удерживаешь положение.",
+      "dose": {
+        "kind": "timed",
+        "durationSeconds": 15
+      },
+      "unilateral": false,
+      "transitionSeconds": 20,
+      "alternativeIds": [],
+      "image": "",
+      "imageAlt": "",
+      "sources": [
+        {
+          "title": "NHS · Sitting exercises, Chest stretch",
+          "url": "https://www.nhs.uk/live-well/exercise/sitting-exercises/"
+        }
+      ],
+      "reviewStatus": "draft",
+      "imageReviewStatus": "draft"
+    },
+    {
+      "id": "supported-single-leg-balance",
+      "slug": "supported-single-leg-balance",
+      "name": "Баланс у опоры",
+      "description": "Стойка на одной ноге с опорой на стену.",
+      "type": "balance",
+      "primaryMuscles": [
+        "glutes",
+        "calves"
+      ],
+      "secondaryMuscles": [
+        "abdominals",
+        "quads"
+      ],
+      "categories": [
+        "mobility",
+        "legs"
+      ],
+      "equipment": [
+        "wall"
+      ],
+      "movementPattern": "single_leg_balance",
+      "phases": [
+        "warmup",
+        "main"
+      ],
+      "instructions": [
+        "Встань лицом к стене и коснись её пальцами рук.",
+        "Перенеси вес на одну стопу и слегка приподними другую.",
+        "Удерживая таз ровно, мягко верни поднятую стопу на пол.",
+        "Поменяй стороны и выполни столько же повторений."
+      ],
+      "commonMistakes": [
+        "Терять контакт с опорой.",
+        "Выпрямлять опорное колено до жёсткого упора."
+      ],
+      "breathing": "Дыши свободно, не задерживая дыхание.",
+      "dose": {
+        "kind": "reps",
+        "sets": 1,
+        "reps": 3,
+        "restSeconds": 45,
+        "estimatedSetSeconds": 42
+      },
+      "unilateral": true,
+      "transitionSeconds": 25,
+      "alternativeIds": [],
+      "image": "",
+      "imageAlt": "",
+      "sources": [
+        {
+          "title": "NHS · Balance exercises, One-leg stand",
+          "url": "https://www.nhs.uk/live-well/exercise/balance-exercises/"
+        }
+      ],
+      "reviewStatus": "draft",
+      "imageReviewStatus": "draft"
+    }
+  ]
+}

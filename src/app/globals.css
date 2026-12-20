@@ -1,0 +1,39 @@
+:root {
+  color-scheme: light;
+  --mnlo-paper: #f8f5f0;
+  --mnlo-surface: #fffdf9;
+  --mnlo-ink: #2f2636;
+  --mnlo-muted: #64596a;
+  --mnlo-line: #e6dde4;
+  --mnlo-accent: #654987;
+  --mnlo-lavender: #eee5f5;
+  --mantine-color-body: var(--mnlo-paper);
+  --mantine-color-text: var(--mnlo-ink);
+}
+
+html {
+  scroll-padding-bottom: calc(84px + env(safe-area-inset-bottom));
+}
+
+body {
+  min-width: 280px;
+  min-height: 100dvh;
+  background: var(--mnlo-paper);
+  color: var(--mnlo-ink);
+  overflow-wrap: anywhere;
+}
+
+:focus-visible {
+  outline: 2px solid var(--mnlo-accent);
+  outline-offset: 3px;
+}
+
+input[class]::placeholder {
+  color: var(--mnlo-muted);
+  opacity: 1;
+}
+
+::selection {
+  color: var(--mnlo-ink);
+  background: #dfd1ec;
+}

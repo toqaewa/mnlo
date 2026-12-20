@@ -1,0 +1,94 @@
+import { describe, expect, it } from 'vitest';
+import pilot from '../../catalog/exercises.json';
+import { selectCatalog, validateCatalog } from './catalog';
+import { emptyCatalogFilters, filterExercises } from './catalog-search';
+import type { Exercise, StoredPreference } from './exercise';
+import { categories, workoutPhases } from './workout';
+
+const catalog = validateCatalog(pilot);
+const [first, second] = catalog.exercises as [Exercise, Exercise, ...Exercise[]];
+
+function withExercises(...exercises: unknown[]) {
+  return { version: 'test', exercises };
+}
+
+function approved(exercise: Exercise): Exercise {
+  return {
+    ...exercise,
+    reviewStatus: 'approved',
+    imageReviewStatus: 'approved',
+    image: `exercises/${exercise.slug}.webp`,
+    imageAlt: 'Описание положения',
+  };
+}
+
+describe('exercise catalog', () => {
+  it('covers the v1 pilot, categories and phases without publishing drafts', () => {
+    expect(catalog.exercises).toHaveLength(15);
+    expect(new Set(catalog.exercises.flatMap((exercise) => exercise.categories)))
+      .toEqual(new Set(categories.filter((category) => category !== 'full_body')));
+    expect(new Set(catalog.exercises.flatMap((exercise) => exercise.phases)))
+      .toEqual(new Set(workoutPhases));
+    expect(catalog.exercises.every((exercise) => exercise.reviewStatus === 'draft' &&
+      exercise.imageReviewStatus === 'draft')).toBe(true);
+    expect(selectCatalog(catalog, false).exercises).toEqual([]);
+    expect(selectCatalog(catalog, true)).toEqual(catalog);
+  });
+
+  it.each([
+    { primaryMuscles: ['unknown'] },
+    { movementPattern: 'unknown' },
+    { slug: 'верхняя-тяга' },
+    { phases: [] },
+    { instructions: ['Один шаг'] },
+    { dose: { kind: 'timed', durationSeconds: 0 } },
+    { sources: [{ title: 'Пробный', url: 'javascript:example' }] },
+  ])('rejects invalid exercise data: %o', (change) => {
+    expect(() => validateCatalog(withExercises({ ...first, ...change }))).toThrow('Ошибка каталога');
+  });
+
+  it('rejects duplicate IDs, duplicate slugs, dangling links and self-links', () => {
+    expect(() => validateCatalog(withExercises(first, { ...second, id: first.id }))).toThrow('ID');
+    expect(() => validateCatalog(withExercises(first, { ...second, slug: first.slug }))).toThrow('slug');
+    expect(() => validateCatalog(withExercises({ ...first, alternativeIds: ['missing'] }))).toThrow('альтернативу');
+    expect(() => validateCatalog(withExercises({ ...first, alternativeIds: [first.id] }))).toThrow('альтернативу');
+  });
+
+  it('allows reciprocal alternatives but publishes links only to approved entries', () => {
+    const ready = { ...approved(first), alternativeIds: [second.id] };
+    const draft: Exercise = { ...approved(second), reviewStatus: 'draft', alternativeIds: [first.id] };
+    expect(selectCatalog(validateCatalog(withExercises(ready, draft)), false).exercises)
+      .toEqual([{ ...ready, alternativeIds: [] }]);
+    expect(selectCatalog(validateCatalog(withExercises(ready, approved(draft))), false).exercises).toHaveLength(2);
+    expect(selectCatalog(validateCatalog(withExercises({ ...ready, alternativeIds: [], imageReviewStatus: 'draft' })), false)
+      .exercises).toEqual([]);
+  });
+
+  it('requires an approved image to have the expected relative path and alt text', () => {
+    expect(() => validateCatalog(withExercises({ ...approved(first), imageAlt: '' }))).toThrow('изображения');
+    expect(() => validateCatalog(withExercises({ ...first, image: '/outside.webp' }))).toThrow('изображения');
+  });
+});
+
+describe('exercise search', () => {
+  const values = new Map<string, StoredPreference>([
+    ['lat-pulldown', 'favorite'],
+    ['seated-row', 'excluded'],
+  ]);
+
+  it('normalizes case, ё and whitespace and matches across fields', () => {
+    expect(filterExercises(catalog.exercises, { ...emptyCatalogFilters, query: '  МЕРТВЫЙ  BUG ' }, values)
+      .map(({ id }) => id)).toEqual(['dead-bug']);
+    expect(filterExercises(catalog.exercises, { ...emptyCatalogFilters, query: 'гантели сгибание' }, values)
+      .map(({ id }) => id)).toEqual(['dumbbell-biceps-curl']);
+  });
+
+  it('combines muscle (including secondary), equipment and preference filters', () => {
+    const filters = { ...emptyCatalogFilters, query: 'тяга', muscle: 'biceps', equipment: 'machine' } as const;
+    expect(filterExercises(catalog.exercises, { ...filters, preference: 'favorite' }, values)
+      .map(({ id }) => id)).toEqual(['lat-pulldown']);
+    expect(filterExercises(catalog.exercises, { ...filters, preference: 'excluded' }, values)
+      .map(({ id }) => id)).toEqual(['seated-row']);
+    expect(filterExercises(catalog.exercises, { ...filters, preference: 'neutral' }, values)).toEqual([]);
+  });
+});

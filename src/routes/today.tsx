@@ -1,0 +1,105 @@
+import { Alert, Button, Group, NativeSelect, Stack, Text, Title } from '@mantine/core';
+import { Link, useNavigate } from '@tanstack/react-router';
+import { useState } from 'react';
+import layout from '../app/layout.module.css';
+import { approvedExercises, exerciseCatalog } from '../data/catalog';
+import { categories, categoryLabels, workoutDurations, type Category, type WorkoutRequest } from '../domain/workout';
+import { generateWorkout } from '../domain/workout-engine/generate-workout';
+import { useExercisePreferences } from './exercise-preference-context';
+import { newWorkoutSeed, useWorkoutContext, useWorkoutSession, workoutPreferences } from './workout-context';
+import styles from './workout.module.css';
+
+const available = approvedExercises.size > 0;
+const durationOptions = workoutDurations.map((minutes) => ({ value: String(minutes), label: `${minutes} мин` }));
+
+export function TodayScreen() {
+  const { preview, setPreview } = useWorkoutContext();
+  const preferences = useExercisePreferences();
+  const { active } = useWorkoutSession();
+  const navigate = useNavigate();
+  const [selected, setSelected] = useState<Category[]>(preview?.request?.categories ?? []);
+  const [duration, setDuration] = useState<WorkoutRequest['durationMinutes']>(preview?.request?.durationMinutes ?? 30);
+  const [error, setError] = useState('');
+  const canGenerate = available && preferences.known;
+
+  function choose(category: Category) {
+    setError('');
+    setSelected((current) => {
+      if (current.includes(category)) return current.filter((entry) => entry !== category);
+      return category === 'full_body' ? ['full_body'] : [...current.filter((entry) => entry !== 'full_body'), category];
+    });
+  }
+
+  function build(selectedCategories: Category[]) {
+    const request = { categories: selectedCategories, durationMinutes: duration, seed: newWorkoutSeed(preview?.request?.seed) };
+    const result = generateWorkout({ ...request, ...workoutPreferences(preferences.values) }, exerciseCatalog);
+    if (!result.ok) {
+      setError(result.message);
+      return;
+    }
+    setPreview({ plan: result.plan, request, saveId: crypto.randomUUID() });
+    void navigate({ to: '/workout/preview' });
+  }
+
+  return (
+    <Stack gap="lg">
+      <div>
+        <Title order={1} className={layout.title}>Сегодня</Title>
+        <Text mt="xs" size="lg" className={layout.muted}>Двигайся в своём темпе</Text>
+      </div>
+      {active && (
+        <Stack className={layout.section} align="start" gap="xs">
+          <Text fw={650}>{active.plan.title}</Text>
+          <Text size="sm" className={layout.muted}>{active.status === 'paused' ? 'Тренировка на паузе' : 'Тренировка начата'}</Text>
+          <Button component={Link} to="/workout/active" size="md">Продолжить тренировку</Button>
+        </Stack>
+      )}
+      {!available ? (
+        <div className={layout.section}>
+          <Text>Тренировки появятся, когда будут готовы проверенные упражнения.</Text>
+        </div>
+      ) : (
+        <Stack className={layout.section} gap="md">
+          <Title order={2}>Выбери тренировку</Title>
+          <div className={styles.choices} role="group" aria-label="Категории тренировки">
+            {categories.map((category) => (
+              <Button key={category} className={styles.choice} size="sm"
+                variant={selected.includes(category) ? 'filled' : 'light'}
+                aria-pressed={selected.includes(category)}
+                onClick={() => choose(category)}>
+                {categoryLabels[category]}
+              </Button>
+            ))}
+          </div>
+          <NativeSelect label="Сколько времени есть?" size="md" data={durationOptions} value={String(duration)}
+            onChange={(event) => {
+              const minutes = workoutDurations.find((value) => String(value) === event.currentTarget.value);
+              if (minutes) {
+                setDuration(minutes);
+                setError('');
+              }
+            }} />
+          {!preferences.known && (
+            preferences.status === 'loading'
+              ? <Text role="status">Загружаем личные отметки…</Text>
+              : (
+                <Alert color="red" role="alert">
+                  <Text>Не удалось загрузить личные отметки для подбора упражнений.</Text>
+                  <Button variant="subtle" onClick={preferences.refresh}>Повторить</Button>
+                </Alert>
+              )
+          )}
+          {error && <Alert color="red" role="alert">{error}</Alert>}
+          <Group>
+            <Button size="md" disabled={!canGenerate || !selected.length} onClick={() => build(selected)}>
+              Собрать тренировку
+            </Button>
+            <Button size="md" variant="light" disabled={!canGenerate} onClick={() => build(['full_body'])}>
+              Предложи тренировку
+            </Button>
+          </Group>
+        </Stack>
+      )}
+    </Stack>
+  );
+}

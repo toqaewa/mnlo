@@ -1,0 +1,77 @@
+.choices {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr));
+  gap: 8px;
+}
+
+.choice {
+  min-height: 44px;
+  height: auto;
+  padding: 8px 10px;
+}
+
+.choice :global(.mantine-Button-label) {
+  white-space: normal;
+  text-align: center;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.actionLink {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  padding-inline: 14px;
+  border-radius: 12px;
+  color: var(--mnlo-accent);
+  font-weight: 650;
+  text-decoration: none;
+}
+
+.actionLink:hover {
+  background: var(--mnlo-lavender);
+}
+
+.list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.planItem {
+  padding-block: 12px;
+  border-top: 1px solid var(--mnlo-line);
+}
+
+.planItem:first-child {
+  padding-top: 0;
+  border-top: 0;
+}
+
+.planItem:last-child {
+  padding-bottom: 0;
+}
+
+.programLink {
+  display: block;
+  min-height: 44px;
+  padding: 16px;
+  border: 1px solid var(--mnlo-line);
+  border-radius: 18px;
+  color: var(--mnlo-ink);
+  background: var(--mnlo-surface);
+  text-decoration: none;
+}
+
+.programLink:hover {
+  border-color: var(--mnlo-accent);
+}
+
+.programs {
+  display: grid;
+  gap: 10px;
+}
