@@ -14,6 +14,7 @@ import {
 import { workoutPhases } from '../domain/workout';
 import { useExercisePreferences } from './exercise-preference-context';
 import { useWorkoutContext, useWorkoutSession, workoutPreferences } from './workout-context';
+import { WorkoutPainModal } from './workout-pain-modal';
 import styles from './workout-player.module.css';
 import { formatWorkoutTime, phaseLabels } from './workout-plan';
 
@@ -266,6 +267,8 @@ export function WorkoutPlayerScreen() {
   const { active, finished, status } = useWorkoutSession();
   const [showPlan, setShowPlan] = useState(false);
   const [confirmation, setConfirmation] = useState<'finish' | 'cancel' | null>(null);
+  const [painSessionId, setPainSessionId] = useState<string | null>(null);
+  const [painAction, setPainAction] = useState<'pausing' | 'finishing' | 'finish-error' | null>(null);
   const navigate = useNavigate();
 
   const storageError = status === 'storage-error' && (
@@ -301,6 +304,9 @@ export function WorkoutPlayerScreen() {
   const stats = sessionStats(session);
   const progress = 100 * (planSteps.length - stats.pending) / planSteps.length;
   const paused = session.status === 'paused';
+  const painOpen = painSessionId === session.id;
+  const painBusy = painAction === 'pausing' || painAction === 'finishing';
+  const hasWork = stats.exercises > 0 || stats.sets > 0;
 
   const send: Send = (action) => player.act(session.id, session.version, action);
 
@@ -309,10 +315,36 @@ export function WorkoutPlayerScreen() {
   }
 
   async function finish(cancel: boolean) {
-    if (await send({ type: 'finish', cancel })) {
+    const updated = await send({ type: 'finish', cancel });
+    if (updated) {
       setConfirmation(null);
+      setPainSessionId(null);
       setShowPlan(false);
     }
+    return updated;
+  }
+
+  async function pauseForPain() {
+    setPainAction('pausing');
+    await send({ type: 'pause' });
+    setPainAction(null);
+  }
+
+  function reportPain() {
+    setPainSessionId(session.id);
+    setPainAction(null);
+    if (!paused) void pauseForPain();
+  }
+
+  function closePain() {
+    setPainSessionId(null);
+    if (paused) void navigate({ to: '/' });
+  }
+
+  async function finishAfterPain() {
+    setPainAction('finishing');
+    const updated = await finish(false);
+    setPainAction(updated ? null : 'finish-error');
   }
 
   return (
@@ -325,6 +357,7 @@ export function WorkoutPlayerScreen() {
           onClick={() => void send({ type: paused ? 'resume' : 'pause' })}>
           {paused ? 'Продолжить тренировку' : 'Пауза тренировки'}
         </Button>
+        <Button size="md" variant="light" onClick={reportPain}>Мне больно</Button>
       </div>
       {storageError}
       {showPlan ? (
@@ -358,7 +391,7 @@ export function WorkoutPlayerScreen() {
         <Stack gap="sm">
           {storageError}
           <Text>
-            {confirmation === 'cancel' || stats.exercises + stats.sets === 0
+            {confirmation === 'cancel' || !hasWork
               ? 'Сессия будет отмечена как отменённая.'
               : 'Выполненная работа сохранится. Оставшиеся упражнения будут видны в плане сессии.'}
           </Text>
@@ -370,6 +403,31 @@ export function WorkoutPlayerScreen() {
           </Group>
         </Stack>
       </Modal>
+      <WorkoutPainModal opened={painOpen} onClose={closePain} message="Останови упражнение." busy={painBusy}>
+        {paused ? (
+          <Text role="status" size="sm">Тренировка на паузе. Прогресс сохранён.</Text>
+        ) : painAction === 'pausing' ? (
+          <Text role="status" size="sm">Ставим тренировку на паузу…</Text>
+        ) : (
+          <Alert color="red" role="alert">Не удалось поставить тренировку на паузу.</Alert>
+        )}
+        {painAction === 'finish-error' && (
+          <Alert color="red" role="alert">Не удалось завершить тренировку. Попробуй ещё раз.</Alert>
+        )}
+        <Text size="sm">
+          {hasWork ? 'При завершении выполненные подходы и упражнения сохранятся.'
+            : 'Если завершишь сейчас, в истории появится отменённая сессия.'}
+        </Text>
+        <Group gap="xs">
+          <Button size="md" onClick={() => void finishAfterPain()} disabled={painBusy}
+            loading={painAction === 'finishing'}>Завершить тренировку</Button>
+          {paused ? (
+            <Button size="md" variant="light" onClick={closePain} disabled={painBusy}>Оставить на паузе</Button>
+          ) : (
+            <Button size="md" variant="light" onClick={() => void pauseForPain()} disabled={painBusy}>Повторить паузу</Button>
+          )}
+        </Group>
+      </WorkoutPainModal>
     </Stack>
   );
 }

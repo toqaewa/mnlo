@@ -51,7 +51,7 @@ export function TodayScreen() {
         <Stack className={layout.section} align="start" gap="xs">
           <Text fw={650}>{active.plan.title}</Text>
           <Text size="sm" className={layout.muted}>{active.status === 'paused' ? 'Тренировка на паузе' : 'Тренировка начата'}</Text>
-          <Button component={Link} to="/workout/active" size="md">Продолжить тренировку</Button>
+          <Button component={Link} to="/workout/active" size="md">{active.status === 'paused' ? 'Открыть тренировку' : 'Продолжить тренировку'}</Button>
         </Stack>
       )}
       {!available ? (

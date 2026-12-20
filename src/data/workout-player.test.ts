@@ -42,6 +42,42 @@ describe('workout session storage', () => {
     expect(reopened.getSnapshot().active?.progress.steps[0]?.timer?.clock.state).toBe('running');
   });
 
+  it('keeps a confirmed set after pausing, reopening and finishing the workout early', async () => {
+    const disk = storage();
+    const player = createWorkoutPlayer('one', true, disk);
+    const disconnect = player.connect();
+    const item = plan.items.find(({ dose }) => dose.kind === 'reps' && dose.sets > 1 && dose.restSeconds > 0);
+    if (!item) throw new Error('Expected an exercise with multiple sets and rest');
+
+    expect(await player.start(plan, new Set())).toBe('started');
+    const session = player.getSnapshot().active!;
+    expect(await player.act(session.id, session.version, { type: 'go-to', itemId: item.id })).toBe(true);
+    expect(await player.act(session.id, session.version + 1, { type: 'confirm' })).toBe(true);
+    expect(await player.act(session.id, session.version + 2, { type: 'pause' })).toBe(true);
+    disconnect();
+
+    const reopened = createWorkoutPlayer('one', true, disk);
+    reopened.connect();
+    const paused = reopened.getSnapshot().active!;
+    expect(paused).toMatchObject({ status: 'paused', progress: { currentId: item.id, activeSinceMs: null } });
+    expect(paused.progress.steps.find((step) => step.item.id === item.id)).toMatchObject({
+      completedSets: 1,
+      timer: { kind: 'rest', clock: { state: 'paused' } },
+    });
+
+    expect(await reopened.act(paused.id, paused.version, { type: 'finish', cancel: false })).toBe(true);
+    const history = createWorkoutPlayer('one', true, disk);
+    history.reload();
+    expect(history.getSnapshot()).toMatchObject({
+      active: null,
+      finished: [{ id: session.id, status: 'completed', progress: { earlyFinish: true, elapsedMs: paused.progress.elapsedMs } }],
+    });
+    expect(history.getSnapshot().finished[0]?.progress.steps.find((step) => step.item.id === item.id)).toMatchObject({
+      completedSets: 1,
+      timer: null,
+    });
+  });
+
   it('leaves the previous progress after a write failure and archives completion in one write', async () => {
     const disk = storage();
     const player = createWorkoutPlayer('one', true, disk);

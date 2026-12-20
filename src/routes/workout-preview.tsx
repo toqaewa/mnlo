@@ -9,6 +9,7 @@ import { replacementOptions } from '../domain/workout-engine/replace-exercise';
 import { useExercisePreferences } from './exercise-preference-context';
 import { SavedProgramsStatus } from './saved-programs';
 import { newWorkoutSeed, useSavedPrograms, useWorkoutContext, useWorkoutSession, workoutPreferences } from './workout-context';
+import { WorkoutPainModal } from './workout-pain-modal';
 import { formatWorkoutTime, WorkoutPlanSections } from './workout-plan';
 import styles from './workout.module.css';
 
@@ -22,6 +23,7 @@ export function WorkoutPreviewScreen() {
   const [name, setName] = useState<string | null>(null);
   const [error, setError] = useState('');
   const [starting, setStarting] = useState(false);
+  const [painOpen, setPainOpen] = useState(false);
 
   if (!preview) {
     return (
@@ -42,7 +44,7 @@ export function WorkoutPreviewScreen() {
   const conflicts = plan.items.filter((item) => !approvedExercises.has(item.exerciseId) || excluded.has(item.exerciseId));
 
   async function startWorkout() {
-    if (conflicts.length || !preferences.known || starting || session.active) return;
+    if (conflicts.length || !preferences.known || starting || painOpen || session.active) return;
     setStarting(true);
     setError('');
     const unilateralIds = new Set(plan.items.filter((item) => approvedExercises.get(item.exerciseId)?.unilateral)
@@ -51,6 +53,11 @@ export function WorkoutPreviewScreen() {
     setStarting(false);
     if (result === 'started') void navigate({ to: '/workout/active' });
     if (result === 'error') setError('Не удалось сохранить сессию на этом устройстве. Попробуй ещё раз.');
+  }
+
+  function postponeWorkout() {
+    setPainOpen(false);
+    void navigate({ to: '/' });
   }
 
   function rebuild() {
@@ -128,10 +135,17 @@ export function WorkoutPreviewScreen() {
               <Button variant="subtle" onClick={player.reload}>Повторить</Button>
             </Alert>
           )}
-          <Button size="md" loading={starting} disabled={conflicts.length > 0 || !preferences.known || session.status === 'loading'}
-            onClick={() => void startWorkout()}>Начать тренировку</Button>
+          <div className={styles.actions}>
+            <Button size="md" loading={starting}
+              disabled={conflicts.length > 0 || !preferences.known || session.status === 'loading' || painOpen}
+              onClick={() => void startWorkout()}>Начать тренировку</Button>
+            <Button size="md" variant="light" disabled={starting} onClick={() => setPainOpen(true)}>Мне больно</Button>
+          </div>
         </Stack>
       )}
+      <WorkoutPainModal opened={painOpen} onClose={postponeWorkout} message="Отложи тренировку.">
+        <div><Button size="md" onClick={postponeWorkout}>Отложить тренировку</Button></div>
+      </WorkoutPainModal>
       {warnings.length > 0 && (
         <Alert color="lavender">
           <Stack gap="xs">
