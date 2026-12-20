@@ -1,5 +1,5 @@
 {
-  "version": "v1-catalog-25",
+  "version": "v1-catalog-55",
   "exercises": [
     {
       "id": "lat-pulldown",
@@ -1397,6 +1397,1643 @@
         {
           "title": "NHS · Heel-to-toe walk",
           "url": "https://www.nhs.uk/live-well/exercise/balance-exercises/#heel-to-toe-walk"
+        }
+      ],
+      "reviewStatus": "approved",
+      "imageReviewStatus": "approved"
+    },
+    {
+      "id": "straight-arm-pulldown",
+      "slug": "straight-arm-pulldown",
+      "name": "Тяга прямыми руками на верхнем блоке",
+      "description": "Тяга рукояти верхнего блока к бёдрам с почти прямыми руками.",
+      "type": "strength",
+      "primaryMuscles": [
+        "lats"
+      ],
+      "secondaryMuscles": [
+        "upper_back",
+        "abdominals"
+      ],
+      "categories": [
+        "back"
+      ],
+      "equipment": [
+        "cable"
+      ],
+      "movementPattern": "shoulder_extension",
+      "phases": [
+        "main"
+      ],
+      "instructions": [
+        "Встань лицом к верхнему блоку и возьмись за прямую рукоять. Отойди так, чтобы трос оставался натянутым.",
+        "Слегка согни колени и наклонись от таза. Оставь локти немного согнутыми.",
+        "Проведи рукоять по дуге к бёдрам, сохраняя угол в локтях и положение корпуса.",
+        "Плавно верни руки вверх до удобной высоты."
+      ],
+      "commonMistakes": [
+        "Сгибать и разгибать локти вместо движения плечами.",
+        "Помогать себе раскачиванием или прогибом поясницы."
+      ],
+      "breathing": "Выдох при тяге вниз, вдох на возврате.",
+      "dose": {
+        "kind": "reps",
+        "sets": 1,
+        "reps": 8,
+        "restSeconds": 90,
+        "estimatedSetSeconds": 32
+      },
+      "unilateral": false,
+      "transitionSeconds": 60,
+      "alternativeIds": [],
+      "image": "exercises/straight-arm-pulldown.webp",
+      "imageAlt": "Женщина стоит у верхнего блока. Слева руки подняты вперёд, справа рукоять опущена к бёдрам.",
+      "sources": [
+        {
+          "title": "Catalyst Athletics · Straight-Arm Pulldown",
+          "url": "https://www.catalystathletics.com/exercise/907/Straight-Arm-Pulldown/"
+        }
+      ],
+      "reviewStatus": "approved",
+      "imageReviewStatus": "approved"
+    },
+    {
+      "id": "dumbbell-floor-press",
+      "slug": "dumbbell-floor-press",
+      "name": "Жим гантелей лёжа на полу",
+      "description": "Жим двух гантелей вверх лёжа на спине.",
+      "type": "strength",
+      "primaryMuscles": [
+        "chest"
+      ],
+      "secondaryMuscles": [
+        "triceps",
+        "shoulders"
+      ],
+      "categories": [
+        "chest_shoulders",
+        "arms"
+      ],
+      "equipment": [
+        "dumbbells",
+        "mat"
+      ],
+      "movementPattern": "horizontal_push",
+      "phases": [
+        "main"
+      ],
+      "instructions": [
+        "Ляг на спину, согни колени и поставь стопы на пол. Расположи гантели по сторонам груди.",
+        "Согни локти и легко коснись пола задней стороной плеч. Держи предплечья примерно вертикально.",
+        "Плавно выжми гантели вверх над грудью, сохраняя кисти на одной линии с предплечьями.",
+        "Медленно опусти руки до лёгкого касания пола и повтори движение."
+      ],
+      "commonMistakes": [
+        "Ударять локтями о пол при опускании.",
+        "Прогибаться, чтобы поднять гантели выше."
+      ],
+      "breathing": "Выдох при жиме, вдох при опускании.",
+      "dose": {
+        "kind": "reps",
+        "sets": 1,
+        "reps": 8,
+        "restSeconds": 90,
+        "estimatedSetSeconds": 32
+      },
+      "unilateral": false,
+      "transitionSeconds": 60,
+      "alternativeIds": [
+        "machine-chest-press",
+        "wall-push-up"
+      ],
+      "image": "exercises/dumbbell-floor-press.webp",
+      "imageAlt": "Женщина лежит на коврике с согнутыми коленями. Слева локти согнуты, справа гантели подняты над грудью.",
+      "sources": [
+        {
+          "title": "Muscle & Fitness · Dumbbell Floor Press",
+          "url": "https://www.muscleandfitness.com/exercise/workouts/chest-exercises/dumbbell-floor-press/"
+        }
+      ],
+      "reviewStatus": "approved",
+      "imageReviewStatus": "approved"
+    },
+    {
+      "id": "dumbbell-lateral-raise",
+      "slug": "dumbbell-lateral-raise",
+      "name": "Подъём гантелей в стороны",
+      "description": "Подъём двух гантелей через стороны стоя.",
+      "type": "strength",
+      "primaryMuscles": [
+        "shoulders"
+      ],
+      "secondaryMuscles": [
+        "upper_back"
+      ],
+      "categories": [
+        "chest_shoulders"
+      ],
+      "equipment": [
+        "dumbbells"
+      ],
+      "movementPattern": "shoulder_abduction",
+      "phases": [
+        "main"
+      ],
+      "instructions": [
+        "Встань устойчиво, руки с гантелями опусти по бокам.",
+        "Оставь локти немного согнутыми и плавно разведи руки через стороны.",
+        "Остановись на удобной высоте, не поднимая руки выше плеч. Медленно вернись к исходному положению."
+      ],
+      "commonMistakes": [
+        "Подбрасывать гантели движением корпуса.",
+        "Поднимать плечи к ушам или заламывать кисти."
+      ],
+      "breathing": "Выдох при подъёме, вдох при опускании.",
+      "dose": {
+        "kind": "reps",
+        "sets": 1,
+        "reps": 8,
+        "restSeconds": 75,
+        "estimatedSetSeconds": 32
+      },
+      "unilateral": false,
+      "transitionSeconds": 45,
+      "alternativeIds": [],
+      "image": "exercises/dumbbell-lateral-raise.webp",
+      "imageAlt": "Женщина стоит с гантелями. Слева руки опущены, справа подняты через стороны.",
+      "sources": [
+        {
+          "title": "ACE · Lateral Raise",
+          "url": "https://www.acefitness.org/resources/everyone/exercise-library/26/lateral-raise/"
+        }
+      ],
+      "reviewStatus": "approved",
+      "imageReviewStatus": "approved"
+    },
+    {
+      "id": "supported-triceps-kickback",
+      "slug": "supported-triceps-kickback",
+      "name": "Разгибание руки назад с гантелью и опорой",
+      "description": "Разгибание локтя с гантелью при опоре свободной рукой на скамью.",
+      "type": "strength",
+      "primaryMuscles": [
+        "triceps"
+      ],
+      "secondaryMuscles": [],
+      "categories": [
+        "arms"
+      ],
+      "equipment": [
+        "dumbbells",
+        "bench"
+      ],
+      "movementPattern": "elbow_extension",
+      "phases": [
+        "main"
+      ],
+      "instructions": [
+        "Обопрись ладонью и коленом одной стороны на скамью. Стопу второй ноги оставь на полу.",
+        "Держи гантель свободной рукой и согни локоть, оставив плечо рядом с корпусом.",
+        "Разогни локоть и направь гантель назад. Верхняя часть руки остаётся на месте.",
+        "Медленно согни локоть. Выполни повторы и поменяй опору и руку."
+      ],
+      "commonMistakes": [
+        "Раскачивать гантель движением плеча.",
+        "Разворачивать грудь или таз в сторону рабочей руки."
+      ],
+      "breathing": "Выдох при разгибании, вдох при возврате.",
+      "dose": {
+        "kind": "reps",
+        "sets": 1,
+        "reps": 6,
+        "restSeconds": 75,
+        "estimatedSetSeconds": 54
+      },
+      "unilateral": true,
+      "transitionSeconds": 60,
+      "alternativeIds": [
+        "cable-triceps-pressdown"
+      ],
+      "image": "exercises/supported-triceps-kickback.webp",
+      "imageAlt": "Женщина опирается на скамью ладонью и коленом. Слева рабочий локоть согнут, справа рука с гантелью выпрямлена назад.",
+      "sources": [
+        {
+          "title": "ACE · Triceps Kickback",
+          "url": "https://www.acefitness.org/resources/everyone/exercise-library/55/triceps-kickback/"
+        },
+        {
+          "title": "Hong Kong Department of Health · Bent-over Dumbbell Triceps Kickback",
+          "url": "https://www.chp.gov.hk/archive/epp/files/DoctorsHanbook_ch5.pdf#page=9"
+        }
+      ],
+      "reviewStatus": "approved",
+      "imageReviewStatus": "approved"
+    },
+    {
+      "id": "seated-wrist-curl",
+      "slug": "seated-wrist-curl",
+      "name": "Сгибание кисти с гантелью сидя",
+      "description": "Сгибание кисти ладонью вверх при опоре предплечьем.",
+      "type": "strength",
+      "primaryMuscles": [
+        "forearms"
+      ],
+      "secondaryMuscles": [],
+      "categories": [
+        "arms"
+      ],
+      "equipment": [
+        "dumbbells",
+        "bench"
+      ],
+      "movementPattern": "wrist_flexion",
+      "phases": [
+        "main"
+      ],
+      "instructions": [
+        "Сядь устойчиво и положи предплечье на бедро. Кисть с гантелью находится за краем колена ладонью вверх.",
+        "Слегка опусти гантель движением кисти, сохраняя хват и контакт предплечья.",
+        "Плавно согни кисть вверх в удобной амплитуде и вернись к исходному положению.",
+        "После повторов поменяй руку."
+      ],
+      "commonMistakes": [
+        "Отрывать предплечье от бедра.",
+        "Раскрывать пальцы или резко сгибать кисть."
+      ],
+      "breathing": "Выдох при сгибании кисти, вдох при опускании.",
+      "dose": {
+        "kind": "reps",
+        "sets": 1,
+        "reps": 6,
+        "restSeconds": 60,
+        "estimatedSetSeconds": 50
+      },
+      "unilateral": true,
+      "transitionSeconds": 45,
+      "alternativeIds": [],
+      "image": "exercises/seated-wrist-curl.webp",
+      "imageAlt": "Женщина сидит с предплечьем на бедре и держит гантель ладонью вверх. Справа кисть согнута вверх.",
+      "sources": [
+        {
+          "title": "ACE · Wrist Curl — Flexion",
+          "url": "https://www.acefitness.org/resources/everyone/exercise-library/30/wrist-curl-flexion/"
+        }
+      ],
+      "reviewStatus": "approved",
+      "imageReviewStatus": "approved"
+    },
+    {
+      "id": "seated-leg-curl",
+      "slug": "seated-leg-curl",
+      "name": "Сгибание ног в тренажёре сидя",
+      "description": "Сгибание коленей в тренажёре с опорой спины и бёдер.",
+      "type": "strength",
+      "primaryMuscles": [
+        "hamstrings"
+      ],
+      "secondaryMuscles": [
+        "calves"
+      ],
+      "categories": [
+        "legs"
+      ],
+      "equipment": [
+        "machine"
+      ],
+      "movementPattern": "knee_flexion",
+      "phases": [
+        "main"
+      ],
+      "instructions": [
+        "Сядь и совмести колени с осью рычага. Настрой спинку, упор бёдер и валик по инструкции модели.",
+        "Расположи рабочий валик за нижней частью голеней. Возьмись за рукояти и упрись спиной в спинку.",
+        "Плавно согни колени и отведи валик вниз и назад.",
+        "Плавно верни ноги в исходное положение, сохраняя опоры."
+      ],
+      "commonMistakes": [
+        "Отрывать таз от сиденья при сгибании.",
+        "Путать рабочий валик за голенями с верхним упором бёдер."
+      ],
+      "breathing": "Выдох при сгибании коленей, вдох при возврате.",
+      "dose": {
+        "kind": "reps",
+        "sets": 1,
+        "reps": 8,
+        "restSeconds": 90,
+        "estimatedSetSeconds": 32
+      },
+      "unilateral": false,
+      "transitionSeconds": 60,
+      "alternativeIds": [
+        "lying-leg-curl"
+      ],
+      "image": "exercises/seated-leg-curl.webp",
+      "imageAlt": "Женщина сидит в тренажёре с валиком за голенями. Слева ноги вытянуты вперёд, справа колени согнуты.",
+      "sources": [
+        {
+          "title": "Life Fitness · Circuit Series Seated Leg Curl (TCLC)",
+          "url": "https://www.lifefitness.com.au/sb-assets/292045577297161/x/32a609d6f0/circuit-manual-11-081a-1-27.pdf#page=10"
+        }
+      ],
+      "reviewStatus": "approved",
+      "imageReviewStatus": "approved"
+    },
+    {
+      "id": "supported-hip-abduction",
+      "slug": "supported-hip-abduction",
+      "name": "Отведение ноги в сторону стоя у опоры",
+      "description": "Отведение одной ноги в сторону с опорой руками на спинку стула.",
+      "type": "strength",
+      "primaryMuscles": [
+        "glutes"
+      ],
+      "secondaryMuscles": [
+        "abdominals"
+      ],
+      "categories": [
+        "glutes"
+      ],
+      "equipment": [
+        "chair"
+      ],
+      "movementPattern": "hip_abduction",
+      "phases": [
+        "main"
+      ],
+      "instructions": [
+        "Встань за устойчивым стулом и положи руки на спинку.",
+        "Медленно отведи одну ногу в сторону до удобной высоты, сохраняя таз ровным.",
+        "Плавно поставь стопу обратно. Выполни столько же повторов на другой стороне."
+      ],
+      "commonMistakes": [
+        "Наклонять корпус вслед за ногой.",
+        "Разворачивать таз или подбрасывать стопу."
+      ],
+      "breathing": "Выдох при отведении ноги, вдох при возврате.",
+      "dose": {
+        "kind": "reps",
+        "sets": 1,
+        "reps": 5,
+        "restSeconds": 60,
+        "estimatedSetSeconds": 46
+      },
+      "unilateral": true,
+      "transitionSeconds": 30,
+      "alternativeIds": [
+        "seated-machine-hip-abduction"
+      ],
+      "image": "exercises/supported-hip-abduction.webp",
+      "imageAlt": "Женщина держится за спинку стула. Слева обе стопы на полу, справа одна нога отведена в сторону.",
+      "sources": [
+        {
+          "title": "NHS · Sideways leg lift",
+          "url": "https://www.nhs.uk/live-well/exercise/strength-exercises/#sideways-leg-lift"
+        }
+      ],
+      "reviewStatus": "approved",
+      "imageReviewStatus": "approved"
+    },
+    {
+      "id": "modified-side-plank",
+      "slug": "modified-side-plank",
+      "name": "Боковая планка с опорой на колено",
+      "description": "Короткое удержание корпуса на боку с опорой на предплечье и согнутые колени.",
+      "type": "strength",
+      "primaryMuscles": [
+        "abdominals"
+      ],
+      "secondaryMuscles": [
+        "glutes"
+      ],
+      "categories": [
+        "core"
+      ],
+      "equipment": [
+        "mat"
+      ],
+      "movementPattern": "anti_lateral_flexion",
+      "phases": [
+        "main"
+      ],
+      "instructions": [
+        "Ляг на бок, согни колени и расположи локоть под плечом.",
+        "Упрись предплечьем и нижним коленом, плавно приподними таз до ровной линии плеча, таза и коленей.",
+        "Удерживай удобное положение около 10 секунд, затем опусти таз и спокойно повернись на другой бок.",
+        "Повтори удержание на второй стороне. Общий таймер включает смену стороны."
+      ],
+      "commonMistakes": [
+        "Ставить локоть далеко от плеча.",
+        "Разворачивать грудь к полу или опускать таз во время удержания."
+      ],
+      "breathing": "Дыши ровно на протяжении удержания.",
+      "dose": {
+        "kind": "timed",
+        "durationSeconds": 26
+      },
+      "unilateral": false,
+      "transitionSeconds": 45,
+      "alternativeIds": [],
+      "image": "exercises/modified-side-plank.webp",
+      "imageAlt": "Женщина лежит на боку с приподнятым тазом и опирается на предплечье и согнутые колени.",
+      "sources": [
+        {
+          "title": "Mayo Clinic · Side plank",
+          "url": "https://www.mayoclinic.org/healthy-lifestyle/fitness/in-depth/core-strength/art-20546851?s=11"
+        }
+      ],
+      "reviewStatus": "approved",
+      "imageReviewStatus": "approved"
+    },
+    {
+      "id": "side-lying-thoracic-rotation",
+      "slug": "side-lying-thoracic-rotation",
+      "name": "Поворот грудного отдела лёжа на боку",
+      "description": "Мягкий поворот грудной клетки лёжа на боку с согнутыми коленями.",
+      "type": "mobility",
+      "primaryMuscles": [
+        "upper_back",
+        "spinal_erectors"
+      ],
+      "secondaryMuscles": [
+        "chest"
+      ],
+      "categories": [
+        "mobility",
+        "back"
+      ],
+      "equipment": [
+        "mat"
+      ],
+      "movementPattern": "thoracic_rotation",
+      "phases": [
+        "warmup",
+        "main",
+        "cooldown"
+      ],
+      "instructions": [
+        "Ляг на бок, согни колени и вытяни руки перед собой одну над другой.",
+        "Медленно отведи верхнюю руку дугой назад, позволяя грудной клетке повернуться. Колени остаются вместе.",
+        "Верни руку к исходному положению. После повторов повернись на другой бок."
+      ],
+      "commonMistakes": [
+        "Уводить верхнее колено назад вслед за рукой.",
+        "Тянуться рукой к полу через усилие или резкий поворот."
+      ],
+      "breathing": "Выдох на плавном раскрытии, вдох на возврате.",
+      "dose": {
+        "kind": "reps",
+        "sets": 1,
+        "reps": 4,
+        "restSeconds": 60,
+        "estimatedSetSeconds": 48
+      },
+      "unilateral": true,
+      "transitionSeconds": 30,
+      "alternativeIds": [],
+      "image": "exercises/side-lying-thoracic-rotation.webp",
+      "imageAlt": "Женщина лежит на боку с согнутыми коленями. Слева руки перед ней, справа верхняя рука отведена и плечи повёрнуты.",
+      "sources": [
+        {
+          "title": "Wirral University Teaching Hospital NHS · Side Openings",
+          "url": "https://www.wuth.nhs.uk/media/30877/physiotherapy-pilates-patient-information-leaflet-on-completion.pdf#page=7"
+        }
+      ],
+      "reviewStatus": "approved",
+      "imageReviewStatus": "approved"
+    },
+    {
+      "id": "wall-calf-stretch",
+      "slug": "wall-calf-stretch",
+      "name": "Растяжка икры у стены",
+      "description": "Мягкое растяжение задней поверхности голени стоя у стены.",
+      "type": "stretching",
+      "primaryMuscles": [
+        "calves"
+      ],
+      "secondaryMuscles": [],
+      "categories": [
+        "mobility"
+      ],
+      "equipment": [
+        "wall"
+      ],
+      "movementPattern": "calf_stretch",
+      "phases": [
+        "main",
+        "cooldown"
+      ],
+      "instructions": [
+        "Встань лицом к стене, положи ладони на стену и отступи одной ногой назад.",
+        "Сохраняя заднюю пятку на полу, немного согни переднее колено и перенеси корпус вперёд до лёгкого натяжения.",
+        "Подержи положение около 12 секунд и спокойно поменяй ноги. Общий таймер включает смену стороны."
+      ],
+      "commonMistakes": [
+        "Отрывать заднюю пятку от пола.",
+        "Разворачивать заднюю стопу в сторону или пружинить в растяжке."
+      ],
+      "breathing": "Дыши свободно во время удержания.",
+      "dose": {
+        "kind": "timed",
+        "durationSeconds": 32
+      },
+      "unilateral": false,
+      "transitionSeconds": 30,
+      "alternativeIds": [],
+      "image": "exercises/wall-calf-stretch.webp",
+      "imageAlt": "Женщина опирается ладонями на стену. Переднее колено согнуто, пятка задней ноги на полу.",
+      "sources": [
+        {
+          "title": "NHS · Flexibility exercises, Calf stretch",
+          "url": "https://www.nhs.uk/live-well/exercise/flexibility-exercises/#calf-stretch"
+        }
+      ],
+      "reviewStatus": "approved",
+      "imageReviewStatus": "approved"
+    },
+    {
+      "id": "cable-face-pull",
+      "slug": "cable-face-pull",
+      "name": "Тяга рукояти блока к лицу",
+      "description": "Тяга концов канатной рукояти к лицу стоя.",
+      "type": "strength",
+      "primaryMuscles": [
+        "upper_back",
+        "shoulders"
+      ],
+      "secondaryMuscles": [
+        "biceps"
+      ],
+      "categories": [
+        "back",
+        "chest_shoulders"
+      ],
+      "equipment": [
+        "cable"
+      ],
+      "movementPattern": "face_pull",
+      "phases": [
+        "main"
+      ],
+      "instructions": [
+        "Закрепи канатную рукоять на уровне лица или по настройке выбранного блока. Возьмись за оба конца и отойди в устойчивую стойку.",
+        "Согни локти и потяни концы каната к сторонам лица, сохраняя корпус неподвижным.",
+        "Плавно выпрями руки и верни рукоять под контролем."
+      ],
+      "commonMistakes": [
+        "Откидываться назад при тяге.",
+        "Пожимать плечами или тянуть рукоять вниз к груди."
+      ],
+      "breathing": "Выдох при тяге, вдох при возврате.",
+      "dose": {
+        "kind": "reps",
+        "sets": 1,
+        "reps": 8,
+        "restSeconds": 90,
+        "estimatedSetSeconds": 32
+      },
+      "unilateral": false,
+      "transitionSeconds": 60,
+      "alternativeIds": [],
+      "image": "exercises/cable-face-pull.webp",
+      "imageAlt": "Женщина держит концы канатной рукояти. Слева руки вытянуты вперёд, справа концы каната у лица.",
+      "sources": [
+        {
+          "title": "NASM · Face Pull",
+          "url": "https://www.nasm.org/resource-center/exercise-library/face-pull"
+        }
+      ],
+      "reviewStatus": "approved",
+      "imageReviewStatus": "approved"
+    },
+    {
+      "id": "machine-chest-fly",
+      "slug": "machine-chest-fly",
+      "name": "Сведение рук в тренажёре",
+      "description": "Сведение рукоятей перед грудью сидя в тренажёре со спинкой.",
+      "type": "strength",
+      "primaryMuscles": [
+        "chest"
+      ],
+      "secondaryMuscles": [
+        "shoulders"
+      ],
+      "categories": [
+        "chest_shoulders"
+      ],
+      "equipment": [
+        "machine"
+      ],
+      "movementPattern": "horizontal_adduction",
+      "phases": [
+        "main"
+      ],
+      "instructions": [
+        "Выбери положение для сведения рук и настрой сиденье по инструкции модели. Поставь стопы на пол, обопрись спиной.",
+        "Возьмись за рукояти по сторонам и слегка согни локти.",
+        "Сведи рукояти перед грудью по дуге, сохраняя угол в локтях.",
+        "Плавно разведи руки до удобной исходной точки."
+      ],
+      "commonMistakes": [
+        "Отрывать спину от спинки, чтобы свести рукояти.",
+        "Уводить локти далеко за корпус или выпрямлять их рывком."
+      ],
+      "breathing": "Выдох при сведении, вдох при разведении.",
+      "dose": {
+        "kind": "reps",
+        "sets": 1,
+        "reps": 8,
+        "restSeconds": 90,
+        "estimatedSetSeconds": 32
+      },
+      "unilateral": false,
+      "transitionSeconds": 60,
+      "alternativeIds": [],
+      "image": "exercises/machine-chest-fly.webp",
+      "imageAlt": "Женщина сидит со спиной на опоре. Слева рукояти разведены, справа сведены перед грудью.",
+      "sources": [
+        {
+          "title": "Fitness Institute · Pec Fly, варианты положений",
+          "url": "https://fitnessinstitute.com.au/pec-fly-pin-loaded/"
+        },
+        {
+          "title": "Life Fitness · руководство Insignia, Pectoral Fly",
+          "url": "https://www.manualslib.com/manual/2627241/Life-Fitness-Insignia-Series.html?page=26"
+        }
+      ],
+      "reviewStatus": "approved",
+      "imageReviewStatus": "approved"
+    },
+    {
+      "id": "machine-reverse-fly",
+      "slug": "machine-reverse-fly",
+      "name": "Обратное разведение рук в тренажёре",
+      "description": "Разведение рукоятей в стороны сидя лицом к грудной опоре.",
+      "type": "strength",
+      "primaryMuscles": [
+        "shoulders",
+        "upper_back"
+      ],
+      "secondaryMuscles": [],
+      "categories": [
+        "chest_shoulders",
+        "back"
+      ],
+      "equipment": [
+        "machine"
+      ],
+      "movementPattern": "horizontal_abduction",
+      "phases": [
+        "main"
+      ],
+      "instructions": [
+        "Переведи тренажёр в режим обратного разведения и сядь лицом к упору. Отрегулируй высоту рукоятей по инструкции модели.",
+        "Поставь стопы на пол, опирайся грудью на подушку. Возьмись за передние рукояти, оставив локти слегка согнутыми.",
+        "Плавно разведи руки до комфортной точки и верни их вперёд с тем же сгибом локтей."
+      ],
+      "commonMistakes": [
+        "Отрывать грудь от упора или тянуть рывком.",
+        "Поднимать плечи к ушам или загибать кисти."
+      ],
+      "breathing": "Выдох при разведении, вдох при возврате.",
+      "dose": {
+        "kind": "reps",
+        "sets": 1,
+        "reps": 8,
+        "restSeconds": 90,
+        "estimatedSetSeconds": 32
+      },
+      "unilateral": false,
+      "transitionSeconds": 60,
+      "alternativeIds": [],
+      "image": "exercises/machine-reverse-fly.webp",
+      "imageAlt": "Женщина сидит лицом к грудной опоре. Слева руки вытянуты вперёд, справа разведены в стороны.",
+      "sources": [
+        {
+          "title": "Fitness Institute · Rear Delt, фото двух фаз",
+          "url": "https://fitnessinstitute.com.au/rear-delt-pin-loaded/"
+        },
+        {
+          "title": "Life Fitness · руководство Insignia, Rear Deltoid",
+          "url": "https://www.manualslib.com/manual/2627241/Life-Fitness-Insignia-Series.html?page=26"
+        }
+      ],
+      "reviewStatus": "approved",
+      "imageReviewStatus": "approved"
+    },
+    {
+      "id": "dumbbell-front-raise",
+      "slug": "dumbbell-front-raise",
+      "name": "Подъём гантелей вперёд",
+      "description": "Подъём двух гантелей вперёд стоя.",
+      "type": "strength",
+      "primaryMuscles": [
+        "shoulders"
+      ],
+      "secondaryMuscles": [
+        "upper_back"
+      ],
+      "categories": [
+        "chest_shoulders"
+      ],
+      "equipment": [
+        "dumbbells"
+      ],
+      "movementPattern": "shoulder_flexion",
+      "phases": [
+        "main"
+      ],
+      "instructions": [
+        "Встань устойчиво, руки с гантелями держи перед бёдрами. Сохраняй лёгкий сгиб локтей.",
+        "Подними обе руки перед собой до удобной высоты, не выше плеч.",
+        "Плавно опусти руки. Корпус и положение кистей остаются устойчивыми."
+      ],
+      "commonMistakes": [
+        "Раскачивать корпус или запрокидывать плечи.",
+        "Поднимать руки выше удобного диапазона."
+      ],
+      "breathing": "Выдох на подъёме, вдох на опускании.",
+      "dose": {
+        "kind": "reps",
+        "sets": 1,
+        "reps": 8,
+        "restSeconds": 75,
+        "estimatedSetSeconds": 32
+      },
+      "unilateral": false,
+      "transitionSeconds": 45,
+      "alternativeIds": [],
+      "image": "exercises/dumbbell-front-raise.webp",
+      "imageAlt": "Женщина стоит с гантелями. Слева руки опущены, справа подняты вперёд.",
+      "sources": [
+        {
+          "title": "Rogue Fitness · Front Raises",
+          "url": "https://www.roguefitness.com/theindex/movement-library/movement-demo-front-raises"
+        },
+        {
+          "title": "ACE · Smart Shoulder Solutions",
+          "url": "https://www.acefitness.org/resources/pros/expert-articles/9074/smart-shoulder-solutions-an-evidence-based-approach-to-training-the-deltoids/"
+        }
+      ],
+      "reviewStatus": "approved",
+      "imageReviewStatus": "approved"
+    },
+    {
+      "id": "seated-wrist-extension",
+      "slug": "seated-wrist-extension",
+      "name": "Разгибание кисти с гантелью сидя",
+      "description": "Разгибание кисти ладонью вниз при опоре предплечьем.",
+      "type": "strength",
+      "primaryMuscles": [
+        "forearms"
+      ],
+      "secondaryMuscles": [],
+      "categories": [
+        "arms"
+      ],
+      "equipment": [
+        "dumbbells",
+        "bench"
+      ],
+      "movementPattern": "wrist_extension",
+      "phases": [
+        "main"
+      ],
+      "instructions": [
+        "Сядь устойчиво. Положи предплечье на бедро так, чтобы кисть с гантелью оставалась за краем колена ладонью вниз.",
+        "Подними тыльную сторону кисти плавным движением в удобной амплитуде.",
+        "Верни кисть к исходному положению и после повторов поменяй руку."
+      ],
+      "commonMistakes": [
+        "Поднимать локоть вместе с кистью.",
+        "Делать движение рывком или выкручивать предплечье."
+      ],
+      "breathing": "Выдох при подъёме кисти, вдох при возврате.",
+      "dose": {
+        "kind": "reps",
+        "sets": 1,
+        "reps": 6,
+        "restSeconds": 60,
+        "estimatedSetSeconds": 50
+      },
+      "unilateral": true,
+      "transitionSeconds": 45,
+      "alternativeIds": [],
+      "image": "exercises/seated-wrist-extension.webp",
+      "imageAlt": "Женщина сидит с предплечьем на бедре и держит гантель ладонью вниз. Справа тыльная сторона кисти поднята.",
+      "sources": [
+        {
+          "title": "ACE · Wrist Curl — Extension",
+          "url": "https://www.acefitness.org/resources/everyone/exercise-library/29/wrist-curl-extension/"
+        }
+      ],
+      "reviewStatus": "approved",
+      "imageReviewStatus": "approved"
+    },
+    {
+      "id": "supported-toe-raise",
+      "slug": "supported-toe-raise",
+      "name": "Подъём носков стоя с опорой",
+      "description": "Подъём передней части обеих стоп при опоре на пятки.",
+      "type": "strength",
+      "primaryMuscles": [
+        "tibialis_anterior"
+      ],
+      "secondaryMuscles": [],
+      "categories": [
+        "legs"
+      ],
+      "equipment": [
+        "chair"
+      ],
+      "movementPattern": "ankle_dorsiflexion",
+      "phases": [
+        "main"
+      ],
+      "instructions": [
+        "Встань за устойчивым стулом и положи ладони на спинку.",
+        "Оставляя пятки на полу, плавно приподними носки обеих стоп.",
+        "Опусти носки на пол и восстанови устойчивую стойку перед повтором."
+      ],
+      "commonMistakes": [
+        "Поднимать пятки вместо передней части стоп.",
+        "Резко переносить корпус назад."
+      ],
+      "breathing": "Дыши ровно, без задержки.",
+      "dose": {
+        "kind": "reps",
+        "sets": 1,
+        "reps": 6,
+        "restSeconds": 60,
+        "estimatedSetSeconds": 24
+      },
+      "unilateral": false,
+      "transitionSeconds": 30,
+      "alternativeIds": [],
+      "image": "exercises/supported-toe-raise.webp",
+      "imageAlt": "Женщина держится за спинку стула. Слева стопы на полу, справа носки подняты, а пятки на опоре.",
+      "sources": [
+        {
+          "title": "Wrightington, Wigan and Leigh NHS · Standing bilateral toe raises",
+          "url": "https://www.wwl.nhs.uk/media/Services/MSK%20Physio/Exercise%20Programs/ANKLE%20EXERCISES%20LEVEL%202.pdf#page=1"
+        }
+      ],
+      "reviewStatus": "approved",
+      "imageReviewStatus": "approved"
+    },
+    {
+      "id": "dumbbell-romanian-deadlift",
+      "slug": "dumbbell-romanian-deadlift",
+      "name": "Наклон с гантелями от таза",
+      "description": "Наклон от тазобедренных суставов с гантелями у ног.",
+      "type": "strength",
+      "primaryMuscles": [
+        "glutes",
+        "hamstrings"
+      ],
+      "secondaryMuscles": [
+        "spinal_erectors"
+      ],
+      "categories": [
+        "glutes",
+        "legs"
+      ],
+      "equipment": [
+        "dumbbells"
+      ],
+      "movementPattern": "hip_hinge",
+      "phases": [
+        "main"
+      ],
+      "instructions": [
+        "Встань устойчиво, слегка согни колени и держи гантели перед бёдрами.",
+        "Отведи таз назад. Позволь гантелям плавно опускаться вдоль ног, сохраняя естественное положение спины.",
+        "Останови наклон на удобной глубине, затем верни таз вперёд и выпрямись."
+      ],
+      "commonMistakes": [
+        "Дотягиваться гантелями до пола, округляя спину.",
+        "Сильно сгибать колени или отклоняться назад в верхней точке."
+      ],
+      "breathing": "Вдох при наклоне, выдох при выпрямлении.",
+      "dose": {
+        "kind": "reps",
+        "sets": 1,
+        "reps": 8,
+        "restSeconds": 90,
+        "estimatedSetSeconds": 40
+      },
+      "unilateral": false,
+      "transitionSeconds": 60,
+      "alternativeIds": [],
+      "image": "exercises/dumbbell-romanian-deadlift.webp",
+      "imageAlt": "Женщина держит по гантели в каждой руке. Слева стоит прямо, справа отводит таз назад и опускает гантели к коленям.",
+      "sources": [
+        {
+          "title": "NASM · Dumbbell Romanian Deadlift",
+          "url": "https://www.nasm.org/resource-center/exercise-library/dumbbell-romanian-deadlift"
+        }
+      ],
+      "reviewStatus": "approved",
+      "imageReviewStatus": "approved"
+    },
+    {
+      "id": "standing-cable-pallof-press",
+      "slug": "standing-cable-pallof-press",
+      "name": "Жим Палофа стоя на блоке",
+      "description": "Выпрямление рук вперёд с боковым натяжением троса.",
+      "type": "strength",
+      "primaryMuscles": [
+        "abdominals"
+      ],
+      "secondaryMuscles": [
+        "glutes"
+      ],
+      "categories": [
+        "core"
+      ],
+      "equipment": [
+        "cable"
+      ],
+      "movementPattern": "anti_rotation",
+      "phases": [
+        "main"
+      ],
+      "instructions": [
+        "Поставь рукоять на уровне груди и встань боком к блоку. Держи рукоять обеими руками у груди.",
+        "Отойди до лёгкого натяжения троса и вытяни руки вперёд, сохраняя грудь и таз направленными прямо.",
+        "Плавно верни руки к груди. Выполни повторы и встань другим боком к блоку."
+      ],
+      "commonMistakes": [
+        "Разворачиваться вслед за натяжением троса.",
+        "Подавать плечи вперёд рывком или наклоняться к блоку."
+      ],
+      "breathing": "Выдох при выпрямлении рук, вдох при возврате.",
+      "dose": {
+        "kind": "reps",
+        "sets": 1,
+        "reps": 4,
+        "restSeconds": 75,
+        "estimatedSetSeconds": 48
+      },
+      "unilateral": true,
+      "transitionSeconds": 60,
+      "alternativeIds": [
+        "quadruped-arm-reach"
+      ],
+      "image": "exercises/standing-cable-pallof-press.webp",
+      "imageAlt": "Женщина стоит боком к блоку. Слева держит рукоять у груди, справа вытягивает обе руки вперёд.",
+      "sources": [
+        {
+          "title": "Tonal · Standing Cable Pallof Press",
+          "url": "https://tonal.com/pages/resource-hub-exercises/pallof-press-with-cables"
+        },
+        {
+          "title": "ACE · упражнения против поворота корпуса",
+          "url": "https://www.acefitness.org/resources/pros/expert-articles/5625/7-exercises-to-create-an-anti-rotation-progression-sequence/"
+        }
+      ],
+      "reviewStatus": "approved",
+      "imageReviewStatus": "approved"
+    },
+    {
+      "id": "supine-heel-slide",
+      "slug": "supine-heel-slide",
+      "name": "Скольжение пяткой лёжа",
+      "description": "Скольжение одной пяткой по полу с устойчивым положением таза.",
+      "type": "strength",
+      "primaryMuscles": [
+        "abdominals"
+      ],
+      "secondaryMuscles": [
+        "hip_flexors"
+      ],
+      "categories": [
+        "core"
+      ],
+      "equipment": [
+        "mat"
+      ],
+      "movementPattern": "anti_extension",
+      "phases": [
+        "main"
+      ],
+      "instructions": [
+        "Ляг на спину, согни колени, поставь стопы на пол и опусти руки вдоль корпуса.",
+        "Медленно скользи одной пяткой от себя до удобной точки, сохраняя таз неподвижным.",
+        "Верни пятку тем же путём. Чередуй стороны, пока не выполнишь одинаковое число повторов."
+      ],
+      "commonMistakes": [
+        "Поднимать пятку вместо скольжения.",
+        "Прогибаться или разворачивать таз вслед за ногой."
+      ],
+      "breathing": "Выдох при движении пятки от себя, вдох при возврате.",
+      "dose": {
+        "kind": "reps",
+        "sets": 1,
+        "reps": 5,
+        "restSeconds": 60,
+        "estimatedSetSeconds": 50
+      },
+      "unilateral": true,
+      "transitionSeconds": 30,
+      "alternativeIds": [
+        "dead-bug"
+      ],
+      "image": "exercises/supine-heel-slide.webp",
+      "imageAlt": "Женщина лежит на спине. Слева оба колена согнуты, справа одна нога выдвинута вперёд с опорой на пятку.",
+      "sources": [
+        {
+          "title": "Physitrack · Supine alternate heel slides",
+          "url": "https://us.physitrack.com/home-exercise-video/supine-alternate-heel-slides---movement-control"
+        }
+      ],
+      "reviewStatus": "approved",
+      "imageReviewStatus": "approved"
+    },
+    {
+      "id": "seated-hamstring-stretch",
+      "slug": "seated-hamstring-stretch",
+      "name": "Растяжка задней поверхности бедра сидя",
+      "description": "Мягкий наклон к вытянутой вперёд ноге с опорой на стул.",
+      "type": "stretching",
+      "primaryMuscles": [
+        "hamstrings"
+      ],
+      "secondaryMuscles": [],
+      "categories": [
+        "mobility"
+      ],
+      "equipment": [
+        "chair"
+      ],
+      "movementPattern": "hamstring_stretch",
+      "phases": [
+        "main",
+        "cooldown"
+      ],
+      "instructions": [
+        "Сядь ближе к краю устойчивого стула. Одну стопу оставь на полу возле стула, другую ногу вытяни вперёд с опорой на пятку.",
+        "Немного наклонись от таза до лёгкого натяжения задней поверхности бедра.",
+        "Подержи положение около 12 секунд и спокойно поменяй ноги. Общий таймер включает смену стороны."
+      ],
+      "commonMistakes": [
+        "Округлять корпус, пытаясь дотянуться до стопы.",
+        "Пружинить в наклоне или сдвигать стул."
+      ],
+      "breathing": "Дыши ровно во время удержания.",
+      "dose": {
+        "kind": "timed",
+        "durationSeconds": 32
+      },
+      "unilateral": false,
+      "transitionSeconds": 30,
+      "alternativeIds": [],
+      "image": "exercises/seated-hamstring-stretch.webp",
+      "imageAlt": "Женщина сидит на стуле и слегка наклоняется вперёд. Одна стопа на полу, другая нога вытянута с опорой на пятку.",
+      "sources": [
+        {
+          "title": "East Sussex Healthcare NHS · Keep Active, Hamstring stretch",
+          "url": "https://www.esht.nhs.uk/wp-content/uploads/2026/04/My-keep-active-handbook.pdf#page=24"
+        }
+      ],
+      "reviewStatus": "approved",
+      "imageReviewStatus": "approved"
+    },
+    {
+      "id": "prone-chest-lift",
+      "slug": "prone-chest-lift",
+      "name": "Небольшой подъём груди лёжа на животе",
+      "description": "Небольшой подъём верхней части корпуса с устойчивой опорой таза.",
+      "type": "strength",
+      "primaryMuscles": [
+        "spinal_erectors"
+      ],
+      "secondaryMuscles": [
+        "upper_back"
+      ],
+      "categories": [
+        "back"
+      ],
+      "equipment": [
+        "mat"
+      ],
+      "movementPattern": "trunk_extension",
+      "phases": [
+        "main"
+      ],
+      "instructions": [
+        "Ляг на живот и положи руки вдоль корпуса. Оставь ноги на коврике.",
+        "Медленно приподними грудь на удобную высоту. Сохраняй взгляд вниз и таз на коврике.",
+        "Плавно опусти грудь и вернись к исходному положению."
+      ],
+      "commonMistakes": [
+        "Запрокидывать голову, чтобы подняться выше.",
+        "Отрывать ноги и подниматься за счёт резкого прогиба."
+      ],
+      "breathing": "Выдох при подъёме груди, вдох при опускании.",
+      "dose": {
+        "kind": "reps",
+        "sets": 1,
+        "reps": 6,
+        "restSeconds": 75,
+        "estimatedSetSeconds": 30
+      },
+      "unilateral": false,
+      "transitionSeconds": 30,
+      "alternativeIds": [],
+      "image": "exercises/prone-chest-lift.webp",
+      "imageAlt": "Женщина лежит на животе с руками вдоль корпуса. Справа грудь немного приподнята, таз и ноги лежат на коврике.",
+      "sources": [
+        {
+          "title": "Physitrack · Prone back extension, arms by your side",
+          "url": "https://us.physitrack.com/home-exercise-video/prone-back-extension---arms-by-your-side"
+        }
+      ],
+      "reviewStatus": "approved",
+      "imageReviewStatus": "approved"
+    },
+    {
+      "id": "dumbbell-shrug",
+      "slug": "dumbbell-shrug",
+      "name": "Подъём плеч с гантелями",
+      "description": "Плавный подъём плеч стоя с гантелями по бокам.",
+      "type": "strength",
+      "primaryMuscles": [
+        "upper_back"
+      ],
+      "secondaryMuscles": [
+        "forearms"
+      ],
+      "categories": [
+        "back"
+      ],
+      "equipment": [
+        "dumbbells"
+      ],
+      "movementPattern": "scapular_elevation",
+      "phases": [
+        "main"
+      ],
+      "instructions": [
+        "Встань устойчиво, руки с гантелями опусти по бокам. Взгляд направь вперёд.",
+        "Медленно подними плечи до удобной точки, оставляя локти выпрямленными.",
+        "Плавно опусти плечи и вернись в исходное положение."
+      ],
+      "commonMistakes": [
+        "Вращать плечами кругом.",
+        "Сгибать локти или наклонять голову вслед за плечами."
+      ],
+      "breathing": "Выдох при подъёме, вдох при опускании.",
+      "dose": {
+        "kind": "reps",
+        "sets": 1,
+        "reps": 8,
+        "restSeconds": 75,
+        "estimatedSetSeconds": 32
+      },
+      "unilateral": false,
+      "transitionSeconds": 45,
+      "alternativeIds": [],
+      "image": "exercises/dumbbell-shrug.webp",
+      "imageAlt": "Женщина стоит с гантелями в опущенных руках. Слева плечи опущены, справа слегка приподняты.",
+      "sources": [
+        {
+          "title": "ACE · Standing Shrug",
+          "url": "https://www.acefitness.org/resources/everyone/exercise-library/75/standing-shrug/"
+        }
+      ],
+      "reviewStatus": "approved",
+      "imageReviewStatus": "approved"
+    },
+    {
+      "id": "incline-dumbbell-press",
+      "slug": "incline-dumbbell-press",
+      "name": "Жим гантелей на наклонной скамье",
+      "description": "Жим двух гантелей с опорой на наклонную спинку скамьи.",
+      "type": "strength",
+      "primaryMuscles": [
+        "chest"
+      ],
+      "secondaryMuscles": [
+        "shoulders",
+        "triceps"
+      ],
+      "categories": [
+        "chest_shoulders",
+        "arms"
+      ],
+      "equipment": [
+        "bench",
+        "dumbbells"
+      ],
+      "movementPattern": "horizontal_push",
+      "phases": [
+        "main"
+      ],
+      "instructions": [
+        "Сядь на устойчивую скамью с наклонной спинкой. Обопрись верхом спины и поставь стопы на пол.",
+        "Начни с гантелями по бокам верхней части груди и согнутыми локтями.",
+        "Плавно выжми гантели вверх, сохраняя кисти на одной линии с предплечьями.",
+        "Медленно опусти гантели к исходному положению."
+      ],
+      "commonMistakes": [
+        "Отрывать таз или чрезмерно выгибать поясницу.",
+        "Опускать локти дальше удобной амплитуды."
+      ],
+      "breathing": "Выдох при жиме, вдох при опускании.",
+      "dose": {
+        "kind": "reps",
+        "sets": 1,
+        "reps": 8,
+        "restSeconds": 90,
+        "estimatedSetSeconds": 32
+      },
+      "unilateral": false,
+      "transitionSeconds": 60,
+      "alternativeIds": [
+        "dumbbell-floor-press",
+        "machine-chest-press"
+      ],
+      "image": "exercises/incline-dumbbell-press.webp",
+      "imageAlt": "Женщина лежит на наклонной скамье и держит две гантели одинаковым хватом. Слева они по бокам груди, справа подняты над грудью.",
+      "sources": [
+        {
+          "title": "NASM · Two-Arm Incline Dumbbell Chest Press",
+          "url": "https://www.nasm.org/resource-center/exercise-library/two-arm-incline-dumbbell-chest-press"
+        }
+      ],
+      "reviewStatus": "approved",
+      "imageReviewStatus": "approved"
+    },
+    {
+      "id": "cable-shoulder-external-rotation",
+      "slug": "cable-shoulder-external-rotation",
+      "name": "Наружное вращение плеча на блоке",
+      "description": "Наружный поворот предплечья с локтем у корпуса и боковым натяжением троса.",
+      "type": "strength",
+      "primaryMuscles": [
+        "shoulders"
+      ],
+      "secondaryMuscles": [],
+      "categories": [
+        "chest_shoulders"
+      ],
+      "equipment": [
+        "cable"
+      ],
+      "movementPattern": "shoulder_external_rotation",
+      "phases": [
+        "main"
+      ],
+      "instructions": [
+        "Расположи рукоять на уровне локтя и встань боком к блоку. Возьмись дальней рукой.",
+        "Согни локоть примерно под прямым углом и держи его рядом с корпусом.",
+        "Плавно поверни предплечье наружу в небольшой удобной амплитуде.",
+        "Верни предплечье. После повторов поменяй сторону."
+      ],
+      "commonMistakes": [
+        "Отводить локоть от корпуса.",
+        "Разворачивать грудь вместе с предплечьем."
+      ],
+      "breathing": "Выдох при повороте наружу, вдох при возврате.",
+      "dose": {
+        "kind": "reps",
+        "sets": 1,
+        "reps": 5,
+        "restSeconds": 75,
+        "estimatedSetSeconds": 46
+      },
+      "unilateral": true,
+      "transitionSeconds": 60,
+      "alternativeIds": [],
+      "image": "exercises/cable-shoulder-external-rotation.webp",
+      "imageAlt": "Женщина стоит боком к блоку и держит рукоять дальней рукой. Слева предплечье перед корпусом, справа повёрнуто наружу, локоть остаётся у бока.",
+      "sources": [
+        {
+          "title": "Muscle & Fitness · Cable External Rotation",
+          "url": "https://www.muscleandfitness.com/exercise/workouts/shoulder-exercises/cable-external-rotation/"
+        }
+      ],
+      "reviewStatus": "approved",
+      "imageReviewStatus": "approved"
+    },
+    {
+      "id": "dumbbell-farmer-carry",
+      "slug": "dumbbell-farmer-carry",
+      "name": "Перенос гантелей в обеих руках",
+      "description": "Спокойная ходьба с гантелями по бокам для работы хвата.",
+      "type": "strength",
+      "primaryMuscles": [
+        "forearms"
+      ],
+      "secondaryMuscles": [
+        "abdominals",
+        "upper_back"
+      ],
+      "categories": [
+        "arms"
+      ],
+      "equipment": [
+        "dumbbells"
+      ],
+      "movementPattern": "loaded_carry",
+      "phases": [
+        "main"
+      ],
+      "instructions": [
+        "Выбери свободный ровный проход и возьми по одной гантели в каждую руку.",
+        "Встань прямо и начни идти небольшими спокойными шагами, удерживая гантели по бокам.",
+        "Для поворота замедлись и переступи несколькими шагами. В конце остановись и спокойно поставь гантели."
+      ],
+      "commonMistakes": [
+        "Раскачивать гантели или поднимать плечи к ушам.",
+        "Разворачиваться рывком на одной стопе."
+      ],
+      "breathing": "Дыши естественно в ритме шагов.",
+      "dose": {
+        "kind": "timed",
+        "durationSeconds": 20
+      },
+      "unilateral": false,
+      "transitionSeconds": 60,
+      "alternativeIds": [],
+      "image": "exercises/dumbbell-farmer-carry.webp",
+      "imageAlt": "Женщина идёт, держа по гантели в каждой руке. В двух кадрах показаны разные фазы шага.",
+      "sources": [
+        {
+          "title": "ACE · Farmer's Carry",
+          "url": "https://www.acefitness.org/resources/everyone/exercise-library/359/farmer-s-carry/"
+        }
+      ],
+      "reviewStatus": "approved",
+      "imageReviewStatus": "approved"
+    },
+    {
+      "id": "supported-reverse-lunge",
+      "slug": "supported-reverse-lunge",
+      "name": "Выпад назад с опорой",
+      "description": "Шаг назад и неглубокий выпад с опорой свободной рукой.",
+      "type": "strength",
+      "primaryMuscles": [
+        "quads",
+        "glutes"
+      ],
+      "secondaryMuscles": [
+        "hamstrings"
+      ],
+      "categories": [
+        "legs",
+        "glutes"
+      ],
+      "equipment": [
+        "chair"
+      ],
+      "movementPattern": "lunge",
+      "phases": [
+        "main"
+      ],
+      "instructions": [
+        "Встань рядом с устойчивым стулом и положи ближайшую ладонь на спинку.",
+        "Шагни одной ногой назад и немного согни колени. Передняя стопа остаётся целиком на полу.",
+        "Оттолкнись передней стопой и верни заднюю рядом. После повторов поменяй ведущую ногу и сторону опоры."
+      ],
+      "commonMistakes": [
+        "Ставить заднюю стопу на одну линию с передней.",
+        "Опускаться глубже, чем позволяет устойчивое положение."
+      ],
+      "breathing": "Вдох при опускании, выдох при возвращении.",
+      "dose": {
+        "kind": "reps",
+        "sets": 1,
+        "reps": 5,
+        "restSeconds": 90,
+        "estimatedSetSeconds": 56
+      },
+      "unilateral": true,
+      "transitionSeconds": 45,
+      "alternativeIds": [],
+      "image": "exercises/supported-reverse-lunge.webp",
+      "imageAlt": "Женщина придерживается за спинку стула. Слева стоит прямо, справа делает шаг назад и слегка сгибает колени.",
+      "sources": [
+        {
+          "title": "ACE · Reverse Lunges",
+          "url": "https://www.acefitness.org/resources/pros/expert-articles/5818/5-lunge-variations-you-need-to-try/"
+        }
+      ],
+      "reviewStatus": "approved",
+      "imageReviewStatus": "approved"
+    },
+    {
+      "id": "seated-machine-hip-abduction",
+      "slug": "seated-machine-hip-abduction",
+      "name": "Разведение коленей в тренажёре сидя",
+      "description": "Разведение бёдер в стороны сидя с опорой спины.",
+      "type": "strength",
+      "primaryMuscles": [
+        "glutes"
+      ],
+      "secondaryMuscles": [],
+      "categories": [
+        "glutes"
+      ],
+      "equipment": [
+        "machine"
+      ],
+      "movementPattern": "hip_abduction",
+      "phases": [
+        "main"
+      ],
+      "instructions": [
+        "Выбери режим разведения бёдер и поставь упоры с внешней стороны бёдер по инструкции тренажёра.",
+        "Сядь с опорой спины, расположи стопы на подставках и возьмись за рукояти.",
+        "Плавно разведи колени до удобной точки и верни их в исходное положение."
+      ],
+      "commonMistakes": [
+        "Сгибать корпус вперёд, чтобы увеличить амплитуду.",
+        "Путать внешнее размещение подушек с настройкой для сведения бёдер."
+      ],
+      "breathing": "Выдох при разведении, вдох при возврате.",
+      "dose": {
+        "kind": "reps",
+        "sets": 1,
+        "reps": 8,
+        "restSeconds": 90,
+        "estimatedSetSeconds": 32
+      },
+      "unilateral": false,
+      "transitionSeconds": 60,
+      "alternativeIds": [
+        "supported-hip-abduction"
+      ],
+      "image": "exercises/seated-machine-hip-abduction.webp",
+      "imageAlt": "Женщина сидит в тренажёре с упорами снаружи бёдер. Слева колени сближены, справа разведены.",
+      "sources": [
+        {
+          "title": "Fitness Institute · Hip Abduction, фото двух фаз",
+          "url": "https://fitnessinstitute.com.au/hip-abduction-pin-loaded/"
+        },
+        {
+          "title": "Life Fitness · руководство Optima, Hip Abduction",
+          "url": "https://www.lifefitness.com.au/wp-content/uploads/2015/02/Optima_user_manual_for_all_strength_2_585_1371787541.pdf#page=9"
+        }
+      ],
+      "reviewStatus": "approved",
+      "imageReviewStatus": "approved"
+    },
+    {
+      "id": "supported-hip-extension",
+      "slug": "supported-hip-extension",
+      "name": "Разгибание бедра назад стоя у опоры",
+      "description": "Небольшое движение одной ноги назад с опорой на спинку стула.",
+      "type": "strength",
+      "primaryMuscles": [
+        "glutes"
+      ],
+      "secondaryMuscles": [
+        "hamstrings"
+      ],
+      "categories": [
+        "glutes"
+      ],
+      "equipment": [
+        "chair"
+      ],
+      "movementPattern": "hip_extension",
+      "phases": [
+        "main"
+      ],
+      "instructions": [
+        "Встань за устойчивым стулом и положи ладони на спинку.",
+        "Медленно отведи одну ногу назад на небольшое расстояние, сохраняя корпус и таз прямо.",
+        "Плавно верни ногу и выполни столько же повторов с другой стороны."
+      ],
+      "commonMistakes": [
+        "Прогибаться, чтобы поднять ногу выше.",
+        "Переносить вес рывком или разворачивать таз."
+      ],
+      "breathing": "Выдох при отведении ноги назад, вдох при возврате.",
+      "dose": {
+        "kind": "reps",
+        "sets": 1,
+        "reps": 5,
+        "restSeconds": 60,
+        "estimatedSetSeconds": 46
+      },
+      "unilateral": true,
+      "transitionSeconds": 30,
+      "alternativeIds": [
+        "glute-bridge"
+      ],
+      "image": "exercises/supported-hip-extension.webp",
+      "imageAlt": "Женщина держится за спинку стула. Слева обе стопы на полу, справа одна нога немного отведена назад.",
+      "sources": [
+        {
+          "title": "NHS · Leg extension",
+          "url": "https://www.nhs.uk/live-well/exercise/strength-exercises/#leg-extension"
+        }
+      ],
+      "reviewStatus": "approved",
+      "imageReviewStatus": "approved"
+    },
+    {
+      "id": "partial-crunch",
+      "slug": "partial-crunch",
+      "name": "Скручивание лёжа с небольшой амплитудой",
+      "description": "Небольшой подъём головы и плеч лёжа на спине.",
+      "type": "strength",
+      "primaryMuscles": [
+        "abdominals"
+      ],
+      "secondaryMuscles": [],
+      "categories": [
+        "core"
+      ],
+      "equipment": [
+        "mat"
+      ],
+      "movementPattern": "trunk_flexion",
+      "phases": [
+        "main"
+      ],
+      "instructions": [
+        "Ляг на спину, согни колени и поставь стопы на пол. Скрести руки на груди.",
+        "Медленно приподними голову и плечи. Нижняя часть спины и таз остаются на опоре.",
+        "Плавно опусти плечи и голову на коврик."
+      ],
+      "commonMistakes": [
+        "Тянуть голову руками или прижимать подбородок к груди.",
+        "Подниматься рывком до положения сидя."
+      ],
+      "breathing": "Выдох при подъёме, вдох при возвращении.",
+      "dose": {
+        "kind": "reps",
+        "sets": 1,
+        "reps": 6,
+        "restSeconds": 60,
+        "estimatedSetSeconds": 36
+      },
+      "unilateral": false,
+      "transitionSeconds": 30,
+      "alternativeIds": [],
+      "image": "exercises/partial-crunch.webp",
+      "imageAlt": "Женщина лежит на спине со скрещёнными на груди руками. Справа голова и плечи слегка подняты над ковриком.",
+      "sources": [
+        {
+          "title": "Mayo Clinic · Abdominal crunch",
+          "url": "https://www.mayoclinic.org/healthy-lifestyle/fitness/in-depth/core-strength/art-20546851"
+        }
+      ],
+      "reviewStatus": "approved",
+      "imageReviewStatus": "approved"
+    },
+    {
+      "id": "seated-side-bend",
+      "slug": "seated-side-bend",
+      "name": "Боковой наклон сидя",
+      "description": "Мягкий наклон корпуса в сторону сидя на устойчивом стуле.",
+      "type": "mobility",
+      "primaryMuscles": [
+        "abdominals",
+        "spinal_erectors"
+      ],
+      "secondaryMuscles": [],
+      "categories": [
+        "mobility"
+      ],
+      "equipment": [
+        "chair"
+      ],
+      "movementPattern": "lateral_flexion",
+      "phases": [
+        "warmup",
+        "main",
+        "cooldown"
+      ],
+      "instructions": [
+        "Сядь прямо и поставь обе стопы на пол. Опусти руки по бокам.",
+        "Слегка наклонись в сторону, направляя ладонь вниз вдоль стула и оставляя таз на сиденье.",
+        "Вернись в центр. Чередуй стороны, пока не выполнишь одинаковое число повторов."
+      ],
+      "commonMistakes": [
+        "Поворачивать грудь или отрывать таз с одной стороны.",
+        "Тянуться рукой к полу рывком."
+      ],
+      "breathing": "Выдох при наклоне, вдох в центре.",
+      "dose": {
+        "kind": "reps",
+        "sets": 1,
+        "reps": 4,
+        "restSeconds": 60,
+        "estimatedSetSeconds": 48
+      },
+      "unilateral": true,
+      "transitionSeconds": 30,
+      "alternativeIds": [],
+      "image": "exercises/seated-side-bend.webp",
+      "imageAlt": "Женщина сидит на стуле. Слева корпус вертикальный, справа она слегка наклоняется в сторону, сохраняя опору стопами.",
+      "sources": [
+        {
+          "title": "Dynamic Health NHS · Seated side flexion",
+          "url": "https://www.dynamichealth.nhs.uk/help-and-advice/mid-back-pain/"
         }
       ],
       "reviewStatus": "approved",

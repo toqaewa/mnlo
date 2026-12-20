@@ -8,13 +8,14 @@ const targetMuscles: Record<StrengthCategory, Muscle[]> = {
   back: ['lats', 'upper_back', 'spinal_erectors'],
   arms: ['biceps', 'triceps', 'forearms'],
   chest_shoulders: ['chest', 'shoulders'],
-  legs: ['quads', 'hamstrings', 'calves'],
+  legs: ['quads', 'hamstrings', 'calves', 'tibialis_anterior'],
   glutes: ['glutes'],
   core: ['abdominals'],
 };
 
 const compoundPatterns = new Set<Pattern>([
-  'vertical_pull', 'horizontal_pull', 'horizontal_push', 'squat', 'hip_extension',
+  'vertical_pull', 'horizontal_pull', 'horizontal_push', 'vertical_push',
+  'squat', 'hip_extension', 'hip_hinge', 'step_up', 'lunge',
 ]);
 
 export const isCompound = (exercise: Exercise) => compoundPatterns.has(exercise.movementPattern);

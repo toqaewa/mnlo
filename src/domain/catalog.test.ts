@@ -7,6 +7,7 @@ import { generateWorkout } from './workout-engine/generate-workout';
 import { categories, workoutPhases } from './workout';
 
 const catalog = validateCatalog(pilot);
+const published = selectCatalog(catalog, false);
 const [first, second] = catalog.exercises as [Exercise, Exercise, ...Exercise[]];
 
 function withExercises(...exercises: unknown[]) {
@@ -25,8 +26,8 @@ function approved(exercise: Exercise): Exercise {
 
 describe('exercise catalog', () => {
   it('publishes the reviewed catalog across categories and phases', () => {
-    const published = selectCatalog(catalog, false);
-    expect(published.exercises).toHaveLength(25);
+    expect(catalog.exercises).toHaveLength(55);
+    expect(published.exercises).toHaveLength(55);
     expect(new Set(published.exercises.flatMap((exercise) => exercise.categories)))
       .toEqual(new Set(categories.filter((category) => category !== 'full_body')));
     expect(new Set(published.exercises.flatMap((exercise) => exercise.phases)))
@@ -39,7 +40,7 @@ describe('exercise catalog', () => {
   it('can generate the default full-body workout with cardio and a press', () => {
     const result = generateWorkout({
       categories: ['full_body'], durationMinutes: 30, seed: 1, favoriteIds: [], excludedIds: [],
-    }, selectCatalog(catalog, false));
+    }, published);
 
     if (!result.ok) throw new Error(result.message);
 
@@ -103,18 +104,18 @@ describe('exercise search', () => {
   ]);
 
   it('normalizes case, ё and whitespace and matches across fields', () => {
-    expect(filterExercises(catalog.exercises, { ...emptyCatalogFilters, query: '  МЕРТВЫЙ  BUG ' }, values)
+    expect(filterExercises(published.exercises, { ...emptyCatalogFilters, query: '  МЕРТВЫЙ  BUG ' }, values)
       .map(({ id }) => id)).toEqual(['dead-bug']);
-    expect(filterExercises(catalog.exercises, { ...emptyCatalogFilters, query: 'гантели сгибание' }, values)
-      .map(({ id }) => id)).toEqual(['dumbbell-biceps-curl', 'hammer-curl']);
+    expect(filterExercises(published.exercises, { ...emptyCatalogFilters, query: 'гантели сгибание' }, values)
+      .map(({ id }) => id)).toEqual(['dumbbell-biceps-curl', 'hammer-curl', 'seated-wrist-curl']);
   });
 
   it('combines muscle (including secondary), equipment and preference filters', () => {
     const filters = { ...emptyCatalogFilters, query: 'тяга', muscle: 'biceps', equipment: 'machine' } as const;
-    expect(filterExercises(catalog.exercises, { ...filters, preference: 'favorite' }, values)
+    expect(filterExercises(published.exercises, { ...filters, preference: 'favorite' }, values)
       .map(({ id }) => id)).toEqual(['lat-pulldown']);
-    expect(filterExercises(catalog.exercises, { ...filters, preference: 'excluded' }, values)
+    expect(filterExercises(published.exercises, { ...filters, preference: 'excluded' }, values)
       .map(({ id }) => id)).toEqual(['seated-row']);
-    expect(filterExercises(catalog.exercises, { ...filters, preference: 'neutral' }, values)).toEqual([]);
+    expect(filterExercises(published.exercises, { ...filters, preference: 'neutral' }, values)).toEqual([]);
   });
 });

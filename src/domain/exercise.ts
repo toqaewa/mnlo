@@ -14,6 +14,7 @@ export const muscleLabels = {
   hamstrings: 'Задняя поверхность бедра',
   glutes: 'Ягодичные мышцы',
   calves: 'Икры',
+  tibialis_anterior: 'Передняя поверхность голени',
   abdominals: 'Мышцы живота',
   hip_flexors: 'Сгибатели бедра',
 } as const;
@@ -53,10 +54,15 @@ export type ExercisePreference = keyof typeof preferenceLabels;
 export type StoredPreference = Exclude<ExercisePreference, 'neutral'>;
 
 const movementPatterns = [
-  'vertical_pull', 'horizontal_pull', 'horizontal_push', 'vertical_push',
-  'elbow_flexion', 'elbow_extension', 'squat', 'hip_extension', 'knee_flexion',
-  'knee_extension', 'calf_raise', 'step_up', 'anti_extension', 'anti_rotation',
-  'locomotion', 'spinal_mobility', 'chest_stretch', 'single_leg_balance', 'tandem_walk',
+  'vertical_pull', 'horizontal_pull', 'horizontal_push', 'vertical_push', 'face_pull',
+  'horizontal_adduction', 'horizontal_abduction', 'shoulder_abduction', 'shoulder_flexion',
+  'shoulder_extension', 'shoulder_external_rotation', 'scapular_elevation',
+  'elbow_flexion', 'elbow_extension', 'wrist_flexion', 'wrist_extension', 'loaded_carry',
+  'squat', 'hip_extension', 'hip_abduction', 'hip_hinge', 'knee_flexion', 'knee_extension',
+  'calf_raise', 'ankle_dorsiflexion', 'step_up', 'lunge',
+  'anti_extension', 'anti_rotation', 'anti_lateral_flexion', 'trunk_extension', 'trunk_flexion',
+  'locomotion', 'spinal_mobility', 'thoracic_rotation', 'lateral_flexion',
+  'chest_stretch', 'calf_stretch', 'hamstring_stretch', 'single_leg_balance', 'tandem_walk',
 ] as const;
 
 const text = v.pipe(v.string(), v.trim(), v.nonEmpty());
