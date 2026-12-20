@@ -29,9 +29,14 @@ describe('exercise catalog', () => {
       .toEqual(new Set(categories.filter((category) => category !== 'full_body')));
     expect(new Set(catalog.exercises.flatMap((exercise) => exercise.phases)))
       .toEqual(new Set(workoutPhases));
-    expect(catalog.exercises.every((exercise) => exercise.reviewStatus === 'draft' &&
-      exercise.imageReviewStatus === 'draft')).toBe(true);
-    expect(selectCatalog(catalog, false).exercises).toEqual([]);
+    const published = selectCatalog(catalog, false).exercises;
+    expect(published.map(({ id }) => id)).toEqual([
+      'lat-pulldown', 'dumbbell-biceps-curl', 'leg-press', 'dead-bug', 'supported-single-leg-balance',
+    ]);
+    const drafts = catalog.exercises.filter(({ id }) => !published.some((exercise) => exercise.id === id));
+    expect(drafts).toHaveLength(10);
+    expect(drafts.every(({ reviewStatus, imageReviewStatus, image }) =>
+      reviewStatus === 'draft' && imageReviewStatus === 'draft' && image === '')).toBe(true);
     expect(selectCatalog(catalog, true)).toEqual(catalog);
   });
 

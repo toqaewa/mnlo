@@ -1,5 +1,5 @@
 {
-  "version": "v1-pilot-1",
+  "version": "v1-pilot-3",
   "exercises": [
     {
       "id": "lat-pulldown",
@@ -47,16 +47,16 @@
       "unilateral": false,
       "transitionSeconds": 60,
       "alternativeIds": [],
-      "image": "",
-      "imageAlt": "",
+      "image": "exercises/lat-pulldown.webp",
+      "imageAlt": "Женщина сидит в тренажёре верхней тяги. Слева руки подняты к перекладине, справа перекладина перед верхней частью груди.",
       "sources": [
         {
           "title": "ACE · Seated Lat Pulldown",
           "url": "https://www.acefitness.org/resources/everyone/exercise-library/158/seated-lat-pulldown/"
         }
       ],
-      "reviewStatus": "draft",
-      "imageReviewStatus": "draft"
+      "reviewStatus": "approved",
+      "imageReviewStatus": "approved"
     },
     {
       "id": "seated-row",
@@ -142,7 +142,7 @@
       "instructions": [
         "Отрегулируй сиденье, чтобы рукояти находились примерно на уровне середины груди.",
         "Прижмись к спинке и поставь стопы на пол.",
-        "Плавно выжми рукояти вперёд, оставляя локти мягкими в конце движения.",
+        "Плавно выжми рукояти вперёд без жёсткого упора в локтях.",
         "Медленно верни рукояти к исходному положению."
       ],
       "commonMistakes": [
@@ -175,7 +175,7 @@
       "id": "dumbbell-biceps-curl",
       "slug": "dumbbell-biceps-curl",
       "name": "Сгибание рук с гантелями",
-      "description": "Сгибание обеих рук сидя на скамье.",
+      "description": "Сгибание обеих рук сидя на скамье со спинкой.",
       "type": "strength",
       "primaryMuscles": [
         "biceps"
@@ -195,7 +195,7 @@
         "main"
       ],
       "instructions": [
-        "Сядь на скамью, поставь стопы на пол и опусти руки с гантелями по бокам.",
+        "Сядь с опорой на спинку скамьи, поставь стопы на пол и опусти руки с гантелями по бокам.",
         "Поверни ладони вперёд, расположи локти рядом с корпусом.",
         "Согни обе руки в локтях и плавно опусти гантели обратно."
       ],
@@ -214,16 +214,16 @@
       "unilateral": false,
       "transitionSeconds": 45,
       "alternativeIds": [],
-      "image": "",
-      "imageAlt": "",
+      "image": "exercises/dumbbell-biceps-curl.webp",
+      "imageAlt": "Женщина сидит на скамье со спинкой. Слева руки с гантелями опущены по бокам, справа обе руки согнуты в локтях.",
       "sources": [
         {
           "title": "ACE · Seated Biceps Curl",
           "url": "https://www.acefitness.org/resources/everyone/exercise-library/44/seated-biceps-curl/"
         }
       ],
-      "reviewStatus": "draft",
-      "imageReviewStatus": "draft"
+      "reviewStatus": "approved",
+      "imageReviewStatus": "approved"
     },
     {
       "id": "cable-triceps-pressdown",
@@ -304,7 +304,7 @@
         "main"
       ],
       "instructions": [
-        "Проверь настройки тренажёра и положение ограничителей по инструкции на корпусе.",
+        "Настрой сиденье по инструкции к тренажёру.",
         "Поставь стопы на платформу, удерживая спину и таз на опоре.",
         "Плавно отожми платформу и оставь небольшой сгиб в коленях.",
         "Согни колени до положения, в котором таз всё ещё опирается на сиденье."
@@ -326,16 +326,16 @@
       "alternativeIds": [
         "bench-squat"
       ],
-      "image": "",
-      "imageAlt": "",
+      "image": "exercises/leg-press.webp",
+      "imageAlt": "Женщина сидит с опорой спины и обеими стопами на платформе жима. Слева колени согнуты, справа ноги почти выпрямлены.",
       "sources": [
         {
           "title": "ACE · Seated Leg Press",
           "url": "https://www.acefitness.org/resources/everyone/exercise-library/154/seated-leg-press/"
         }
       ],
-      "reviewStatus": "draft",
-      "imageReviewStatus": "draft"
+      "reviewStatus": "approved",
+      "imageReviewStatus": "approved"
     },
     {
       "id": "bench-squat",
@@ -388,7 +388,7 @@
       "imageAlt": "",
       "sources": [
         {
-          "title": "NHS · Strength exercises, Sit-to-stand",
+          "title": "NHS · Sit-to-stand (смежный вариант)",
           "url": "https://www.nhs.uk/live-well/exercise/strength-exercises/"
         }
       ],
@@ -473,7 +473,7 @@
         "main"
       ],
       "instructions": [
-        "Отрегулируй тренажёр так, чтобы колени были у оси вращения, а валик лежал над пятками.",
+        "Отрегулируй тренажёр так, чтобы колени были на уровне оси вращения, а валик опирался на нижнюю часть голеней.",
         "Ляг на живот и возьмись за рукояти.",
         "Плавно согни ноги в коленях, сохраняя опору таза на скамье.",
         "Медленно опусти валик, контролируя его до исходного положения."
@@ -547,16 +547,16 @@
       "unilateral": true,
       "transitionSeconds": 25,
       "alternativeIds": [],
-      "image": "",
-      "imageAlt": "",
+      "image": "exercises/dead-bug.webp",
+      "imageAlt": "Женщина лежит на спине на коврике. Слева обе руки подняты и колени согнуты. Справа одна рука уходит за голову, а противоположная нога вытягивается вперёд.",
       "sources": [
         {
           "title": "Health and Wellbeing Queensland · Dead bug exercise",
           "url": "https://hw.qld.gov.au/physical-activity/dead-bugs/"
         }
       ],
-      "reviewStatus": "draft",
-      "imageReviewStatus": "draft"
+      "reviewStatus": "approved",
+      "imageReviewStatus": "approved"
     },
     {
       "id": "treadmill-walk",
@@ -645,7 +645,7 @@
       ],
       "instructions": [
         "Возьмись за неподвижные рукояти, чтобы занять устойчивое положение на педалях.",
-        "Начни плавно двигаться вперёд с лёгким сопротивлением.",
+        "Возьмись за подвижные рукояти и начни плавно двигаться вперёд с лёгким сопротивлением.",
         "Сохраняй ровное положение корпуса и контакт стоп с педалями.",
         "Замедли движение, останови педали и сойди, держась за неподвижную рукоять."
       ],
@@ -701,7 +701,8 @@
       "instructions": [
         "Встань на четвереньки, расположи ладони под плечами, колени под тазом.",
         "Плавно округли спину, позволяя взгляду опуститься.",
-        "Мягко вернись через нейтральное положение и слегка раскрой грудную клетку."
+        "Мягко вернись через нейтральное положение и слегка раскрой грудную клетку.",
+        "Повторяй чередование в спокойном темпе."
       ],
       "commonMistakes": [
         "Запрокидывать голову.",
@@ -719,8 +720,8 @@
       "imageAlt": "",
       "sources": [
         {
-          "title": "ACE · Cat-Cow",
-          "url": "https://www.acefitness.org/resources/everyone/exercise-library/15/cat-cow/"
+          "title": "Mayo Clinic · Cat/cow pose",
+          "url": "https://www.mayoclinic.org/healthy-lifestyle/stress-management/multimedia/cat-cow-pose/vid-20453581"
         }
       ],
       "reviewStatus": "draft",
@@ -753,7 +754,8 @@
       "instructions": [
         "Сядь прямо на устойчивый стул, поставь стопы на пол.",
         "Слегка отведи плечи назад и разведи руки по сторонам.",
-        "Мягко подай грудную клетку вперёд до лёгкого натяжения, затем вернись в исходное положение."
+        "Мягко подай грудную клетку вперёд до лёгкого натяжения.",
+        "Спокойно удерживай положение, затем вернись в исходную позу."
       ],
       "commonMistakes": [
         "Поднимать плечи к ушам.",
@@ -807,7 +809,7 @@
       "instructions": [
         "Встань лицом к стене и коснись её пальцами рук.",
         "Перенеси вес на одну стопу и слегка приподними другую.",
-        "Удерживая таз ровно, мягко верни поднятую стопу на пол.",
+        "Ненадолго удержи положение с ровным тазом, затем мягко поставь стопу на пол.",
         "Поменяй стороны и выполни столько же повторений."
       ],
       "commonMistakes": [
@@ -825,16 +827,16 @@
       "unilateral": true,
       "transitionSeconds": 25,
       "alternativeIds": [],
-      "image": "",
-      "imageAlt": "",
+      "image": "exercises/supported-single-leg-balance.webp",
+      "imageAlt": "Женщина стоит на одной ноге лицом к стене, касается стены пальцами обеих рук и слегка приподнимает вторую стопу.",
       "sources": [
         {
           "title": "NHS · Balance exercises, One-leg stand",
           "url": "https://www.nhs.uk/live-well/exercise/balance-exercises/"
         }
       ],
-      "reviewStatus": "draft",
-      "imageReviewStatus": "draft"
+      "reviewStatus": "approved",
+      "imageReviewStatus": "approved"
     }
   ]
 }
