@@ -1,5 +1,5 @@
 {
-  "version": "v1-catalog-55",
+  "version": "v2-catalog-57",
   "exercises": [
     {
       "id": "lat-pulldown",
@@ -3034,6 +3034,121 @@
         {
           "title": "Dynamic Health NHS · Seated side flexion",
           "url": "https://www.dynamichealth.nhs.uk/help-and-advice/mid-back-pain/"
+        }
+      ],
+      "reviewStatus": "approved",
+      "imageReviewStatus": "approved"
+    },
+    {
+      "id": "seated-machine-back-extension",
+      "slug": "seated-machine-back-extension",
+      "name": "Разгибание поясницы в тренажёре сидя",
+      "description": "Плавное разгибание корпуса сидя в тренажёре с подвижной спинной подушкой.",
+      "type": "strength",
+      "primaryMuscles": [
+        "spinal_erectors"
+      ],
+      "secondaryMuscles": [
+        "glutes"
+      ],
+      "categories": [
+        "back"
+      ],
+      "equipment": [
+        "machine"
+      ],
+      "movementPattern": "trunk_extension",
+      "phases": [
+        "main"
+      ],
+      "instructions": [
+        "Сядь, придвинь таз к поясничной опоре и поставь обе стопы на площадку.",
+        "Настрой начальное положение подвижной спинной подушки по инструкции тренажёра. Возьмись за рукояти.",
+        "Плавно отведи корпус назад, нажимая спиной на подушку. В модели SS-BE ориентир конца движения — касание поясницы неподвижной опоры.",
+        "Ненадолго остановись и плавно вернись в исходное положение."
+      ],
+      "commonMistakes": [
+        "Отрывать стопы от площадки или сдвигать таз вперёд.",
+        "Начинать движение рывком или усиливать прогиб в конце.",
+        "Отпускать подушку на обратном движении."
+      ],
+      "breathing": "Выдыхай при движении назад, вдыхай при возвращении.",
+      "dose": {
+        "kind": "reps",
+        "sets": 1,
+        "reps": 6,
+        "restSeconds": 75,
+        "estimatedSetSeconds": 30
+      },
+      "unilateral": false,
+      "transitionSeconds": 60,
+      "alternativeIds": [],
+      "image": "exercises/seated-machine-back-extension.webp",
+      "imageAlt": "Женщина сидит в тренажёре со стопами на передней опоре и держится за рукояти. Слева она сидит почти вертикально, справа слегка отводит корпус назад, двигая верхний валик.",
+      "sources": [
+        {
+          "title": "Life Fitness · руководство Insignia Series, Back Extension (SS-BE)",
+          "url": "https://www.manualslib.com/manual/2627241/Life-Fitness-Insignia-Series.html?page=12"
+        },
+        {
+          "title": "Life Fitness · фотография и характеристики SS-BE",
+          "url": "https://www.lifefitness.com/en-us/catalog/strength-training/selectorized/insignia-series-back-extension"
+        }
+      ],
+      "reviewStatus": "approved",
+      "imageReviewStatus": "approved"
+    },
+    {
+      "id": "dowel-shoulder-raise",
+      "slug": "dowel-shoulder-raise",
+      "name": "Разминка с палкой: подъём рук перед собой",
+      "description": "Плавные подъёмы лёгкой гимнастической палки двумя руками стоя.",
+      "type": "mobility",
+      "primaryMuscles": [
+        "shoulders"
+      ],
+      "secondaryMuscles": [],
+      "categories": [
+        "mobility"
+      ],
+      "equipment": [
+        "dowel"
+      ],
+      "movementPattern": "shoulder_flexion",
+      "phases": [
+        "warmup"
+      ],
+      "instructions": [
+        "Встань устойчиво. Держи лёгкую палку горизонтально перед бёдрами обеими руками примерно на ширине плеч.",
+        "Плавно подними палку перед собой до комфортной высоты. Сохраняй одинаковый хват обеими руками.",
+        "Плавно опусти палку по той же траектории."
+      ],
+      "commonMistakes": [
+        "Поднимать одну руку выше другой, наклоняя палку.",
+        "Отклоняться назад или тянуться выше за счёт прогиба поясницы.",
+        "Разгонять палку рывком."
+      ],
+      "breathing": "Дыши ровно в своём ритме.",
+      "dose": {
+        "kind": "reps",
+        "sets": 1,
+        "reps": 6,
+        "restSeconds": 0,
+        "estimatedSetSeconds": 24
+      },
+      "unilateral": false,
+      "transitionSeconds": 20,
+      "alternativeIds": [],
+      "image": "exercises/dowel-shoulder-raise.webp",
+      "imageAlt": "Женщина стоит прямо и держит гимнастическую палку двумя руками. Слева палка перед бёдрами, справа руки подняты вперёд и палка остаётся горизонтальной.",
+      "sources": [
+        {
+          "title": "Memorial Sloan Kettering Cancer Center · демонстрация движений с палкой",
+          "url": "https://www.youtube.com/watch?v=B_DK-pAcTfg"
+        },
+        {
+          "title": "North Cheshire and Mersey NHS · исходное положение стоя с палкой",
+          "url": "https://northcheshireandmersey.nhs.uk/media/luzaxp34/shoulder-range-of-motion-exercises-patient-advice-sheet.pdf#page=4"
         }
       ],
       "reviewStatus": "approved",

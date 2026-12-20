@@ -23,6 +23,7 @@ export const equipmentLabels = {
   machine: 'Силовой тренажёр',
   cable: 'Блочный тренажёр',
   dumbbells: 'Гантели',
+  dowel: 'Гимнастическая палка',
   bench: 'Скамья',
   mat: 'Коврик',
   treadmill: 'Беговая дорожка',

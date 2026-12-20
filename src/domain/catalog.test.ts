@@ -26,8 +26,8 @@ function approved(exercise: Exercise): Exercise {
 
 describe('exercise catalog', () => {
   it('publishes the reviewed catalog across categories and phases', () => {
-    expect(catalog.exercises).toHaveLength(55);
-    expect(published.exercises).toHaveLength(55);
+    expect(catalog.exercises).toHaveLength(57);
+    expect(published.exercises).toHaveLength(57);
     expect(new Set(published.exercises.flatMap((exercise) => exercise.categories)))
       .toEqual(new Set(categories.filter((category) => category !== 'full_body')));
     expect(new Set(published.exercises.flatMap((exercise) => exercise.phases)))
