@@ -91,6 +91,7 @@ export function createWorkoutPlayer(
   let owner: AbortController | null = null;
   let running: AbortController | null = null;
   let shouldReadRemote = false;
+  let refreshVersion = 0;
   let loaded: { raw: string | null; value: PlayerStorage } | undefined;
 
   function publish(value: PlayerStorage, status: PlayerSnapshot['status'], syncStatus = snapshot.syncStatus) {
@@ -137,6 +138,7 @@ export function createWorkoutPlayer(
     const client = repository;
     const controller = owner;
     const { signal } = controller;
+    const refreshAtStart = refreshVersion;
     running = controller;
     publish(snapshot, snapshot.status, 'syncing');
 
@@ -249,7 +251,9 @@ export function createWorkoutPlayer(
       }
     }).finally(() => {
       if (running === controller) running = null;
-      if (!signal.aborted && snapshot.status === 'ready' && snapshot.syncStatus === 'idle' &&
+      // An online event can arrive before an earlier offline request rejects.
+      if (!signal.aborted && snapshot.status === 'ready' &&
+        (snapshot.syncStatus === 'idle' || refreshVersion !== refreshAtStart) &&
         (shouldReadRemote || snapshot.syncEntries.some(({ pending, conflict }) => pending && !conflict))) synchronize();
     });
   }
@@ -258,6 +262,7 @@ export function createWorkoutPlayer(
     reload();
     if (repository && snapshot.status !== 'storage-error') {
       shouldReadRemote = true;
+      refreshVersion += 1;
       synchronize();
     }
   }

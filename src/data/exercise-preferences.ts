@@ -33,6 +33,7 @@ export function createPreferenceStore(
   let controller: AbortController | null = null;
   let running: AbortController | null = null;
   let refreshNeeded = Boolean(repository);
+  let refreshVersion = 0;
 
   function makeSnapshot(status: SyncStatus) {
     return {
@@ -97,6 +98,7 @@ export function createPreferenceStore(
     const owner = controller;
     const { signal } = owner;
     const client = repository;
+    const refreshAtStart = refreshVersion;
     running = owner;
 
     async function flush() {
@@ -132,12 +134,15 @@ export function createPreferenceStore(
       publish('sync-error');
     }).finally(() => {
       if (running === owner) running = null;
+      if (!signal.aborted && snapshot.status !== 'storage-error' &&
+        refreshVersion !== refreshAtStart && refreshNeeded) synchronize();
     });
   }
 
   function refresh() {
     if (!load()) return;
     refreshNeeded = true;
+    refreshVersion += 1;
     if (repository) synchronize();
     else publish('local');
   }

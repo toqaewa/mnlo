@@ -28,6 +28,7 @@ export function createSavedWorkoutsStore(userId: string, repository: Repository 
   let owner: AbortController | null = null;
   let running: AbortController | null = null;
   let shouldReadRemote = false;
+  let refreshVersion = 0;
 
   function publish(status: Status, programs = snapshot.programs) {
     snapshot = { programs, status };
@@ -97,6 +98,7 @@ export function createSavedWorkoutsStore(userId: string, repository: Repository 
     const controller = owner;
     const client = repository;
     const { signal } = controller;
+    const refreshAtStart = refreshVersion;
     running = controller;
 
     async function flush() {
@@ -177,16 +179,18 @@ export function createSavedWorkoutsStore(userId: string, repository: Repository 
       }
     }).finally(() => {
       if (running === controller) running = null;
-      if (!signal.aborted && snapshot.status === 'idle' &&
+      if (!signal.aborted && snapshot.status !== 'storage-error' &&
+        (snapshot.status === 'idle' || refreshVersion !== refreshAtStart) &&
         (shouldReadRemote || snapshot.programs.some(({ pending, conflict }) => pending && !conflict))) synchronize();
     });
   }
 
   function refresh() {
     reload();
-    if (repository) {
+    if (repository && snapshot.status !== 'storage-error') {
       shouldReadRemote = true;
-      if (snapshot.status !== 'storage-error') synchronize();
+      refreshVersion += 1;
+      synchronize();
     }
   }
 

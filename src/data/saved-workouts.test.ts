@@ -84,6 +84,30 @@ describe('saving program snapshots', () => {
     second.stop();
   });
 
+  it('retries a pending program if refresh arrives before the offline upload fails', async () => {
+    const sent: SavedWorkout[] = [];
+    let failUpload!: (error: Error) => void;
+    const createSavedWorkout = vi.fn(async (workout: SavedWorkout) => {
+      sent.push(workout);
+      return workout;
+    }).mockImplementationOnce(() => new Promise<never>((_, reject) => { failUpload = reject; }));
+    const storage = memoryStorage();
+    const store = createSavedWorkoutsStore(userId, {
+      ...unusedEdits, listSavedWorkouts: async () => sent, createSavedWorkout,
+    }, () => storage);
+    store.start();
+    store.save(id, 'План', plan);
+    await vi.waitFor(() => expect(createSavedWorkout).toHaveBeenCalledTimes(1));
+
+    store.refresh();
+    failUpload(new Error('offline'));
+
+    await vi.waitFor(() => expect(store.getSnapshot().programs[0]).toMatchObject({ pending: false, workout: { id } }));
+    expect(createSavedWorkout.mock.calls.map(([workout]) => workout.id)).toEqual([id, id]);
+    expect(sent).toHaveLength(1);
+    store.stop();
+  });
+
   it('updates the same record when a program is edited during its initial insert', async () => {
     const storage = memoryStorage();
     let remote: SavedWorkout | null = null;

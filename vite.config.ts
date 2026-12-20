@@ -50,6 +50,8 @@ export default defineConfig(({ command, isPreview, mode }) => {
           ],
         },
         workbox: {
+          // The first open page needs precached route chunks before its next navigation.
+          clientsClaim: true,
           globPatterns: ['**/*.{html,js,css,woff,woff2,webp,png,webmanifest}'],
           navigateFallback: 'index.html',
           navigateFallbackAllowlist: [/^\/mnlo\//],

@@ -124,6 +124,13 @@ export function createAppRouter(history: RouterHistory, auth: ReadyAuth) {
   return createRouter({
     routeTree, history, context: { auth },
     defaultPendingComponent: () => <Text role="status" m="md">Загружаем раздел…</Text>,
+    defaultErrorComponent: () => (
+      <StandaloneScreen>
+        <Title order={1}>Не удалось открыть раздел</Title>
+        <Text>Проверь подключение к интернету и попробуй снова.</Text>
+        <Button size="md" onClick={() => window.location.reload()}>Повторить</Button>
+      </StandaloneScreen>
+    ),
   });
 }
 

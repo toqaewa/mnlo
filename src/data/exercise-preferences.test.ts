@@ -68,6 +68,27 @@ describe('exercise preferences', () => {
     reopened.stop();
   });
 
+  it('retries a pending preference if refresh arrives before the offline request fails', async () => {
+    let remote: { exerciseId: string; preference: 'favorite' }[] = [];
+    let failUpload!: (error: Error) => void;
+    const setPreference = vi.fn(async (exerciseId: string) => {
+      remote = [{ exerciseId, preference: 'favorite' }];
+    }).mockImplementationOnce(() => new Promise<never>((_, reject) => { failUpload = reject; }));
+    const store = createPreferenceStore('one', { setPreference, listPreferences: async () => remote }, memoryStorage());
+    store.start();
+    await vi.waitFor(() => expect(store.getSnapshot().status).toBe('saved'));
+    await store.change('row', 'favorite');
+    await vi.waitFor(() => expect(setPreference).toHaveBeenCalledTimes(1));
+
+    store.refresh();
+    failUpload(new Error('offline'));
+
+    await vi.waitFor(() => expect(store.getSnapshot()).toMatchObject({ status: 'saved', unsynced: false }));
+    expect(setPreference).toHaveBeenCalledTimes(2);
+    expect(store.getSnapshot().values.get('row')).toBe('favorite');
+    store.stop();
+  });
+
   it('keeps a newer choice queued when the previous request is still in flight', async () => {
     const repository = database();
     let finish!: () => void;

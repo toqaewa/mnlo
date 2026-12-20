@@ -125,6 +125,27 @@ describe('session synchronization', () => {
     recovered.disconnect();
   });
 
+  it('retries the same session if refresh arrives before the offline upload fails', async () => {
+    const server = mockServer();
+    let failUpload!: (error: Error) => void;
+    const insert = vi.spyOn(server.repo, 'insert').mockImplementationOnce(() =>
+      new Promise<never>((_, reject) => { failUpload = reject; }));
+    const player = createWorkoutPlayer(userId, false, memoryStorage(), server.repo);
+    player.connect();
+    await player.start(plan, new Set());
+    const session = player.getSnapshot().active!;
+    await vi.waitFor(() => expect(insert).toHaveBeenCalledTimes(1));
+    await player.act(session.id, session.version, { type: 'finish', cancel: true });
+
+    player.refresh();
+    failUpload(new Error('offline'));
+
+    await vi.waitFor(() => expect(player.getSnapshot().syncEntries[0]).toMatchObject({ pending: false, revision: 1 }));
+    expect(insert.mock.calls.map(([attempt]) => attempt.id)).toEqual([session.id, session.id]);
+    expect(server.writes).toEqual(['insert:active', 'update:cancelled']);
+    player.disconnect();
+  });
+
   it('keeps both versions until the user chooses the local progress', async () => {
     const server = mockServer();
     const remote = createWorkoutSession(plan, remoteId, timestamp, new Set());
