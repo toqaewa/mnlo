@@ -1,4 +1,5 @@
 import * as v from 'valibot';
+import type { WorkoutCheckIn } from './workout-check-in.ts';
 
 export const categories = [
   'back',
@@ -30,6 +31,8 @@ export type WorkoutRequest = {
   favoriteIds: string[];
   excludedIds: string[];
   seed: number;
+  checkIn?: WorkoutCheckIn;
+  familiarIds?: string[];
 };
 
 const positiveInteger = v.pipe(v.number(), v.integer(), v.minValue(1));
@@ -84,7 +87,7 @@ export type WorkoutPlan = v.InferOutput<typeof planSchema>;
 
 export type WorkoutResult =
   | { ok: true; plan: WorkoutPlan; warnings: string[] }
-  | { ok: false; reason: 'invalid_request' | 'insufficient_catalog' | 'time_budget'; message: string };
+  | { ok: false; reason: 'invalid_request' | 'insufficient_catalog' | 'time_budget' | 'postponed'; message: string };
 
 export const sessionStatuses = ['active', 'paused', 'completed', 'cancelled'] as const;
 export type SessionStatus = (typeof sessionStatuses)[number];

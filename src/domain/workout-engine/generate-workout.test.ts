@@ -141,6 +141,56 @@ describe('workout generator', () => {
   });
 });
 
+describe('workout check-in', () => {
+  it('keeps the original plan for blank or neutral answers and for high energy', () => {
+    const usual = generate();
+    expect(generate({ checkIn: {} })).toEqual(usual);
+    expect(generate({ checkIn: { wellbeing: 'usual', energy: 'high', mood: 'neutral' } })).toEqual(usual);
+  });
+
+  it('postpones when the user feels unwell and rejects unknown check-in values', () => {
+    expect(generateWorkout({ ...request, checkIn: { wellbeing: 'unwell', energy: 'high' } }, catalog))
+      .toMatchObject({ ok: false, reason: 'postponed' });
+    expect(generateWorkout({ ...request, checkIn: { energy: 'unknown' } }, catalog))
+      .toMatchObject({ ok: false, reason: 'invalid_request' });
+  });
+
+  it('uses the 80% main limit once, keeps both other phases and preserves catalog doses', () => {
+    const source = { ...catalog, exercises: catalog.exercises.map((exercise) => exercise.id === 'core'
+      ? { ...exercise, transitionSeconds: 640 } : exercise) };
+    const categories: Category[] = ['back', 'core'];
+    const usual = generate({ categories }, source).plan;
+    const lighter = generate({ categories, checkIn: { energy: 'low' } }, source);
+    expect(generate({ categories, checkIn: { wellbeing: 'easier', energy: 'high' } }, source)).toEqual(lighter);
+    expect(generate({ categories, checkIn: { wellbeing: 'easier', energy: 'low' } }, source)).toEqual(lighter);
+    expect(generateWorkout({ ...request, categories: ['core'], checkIn: { energy: 'low' } }, source))
+      .toMatchObject({ ok: false, reason: 'time_budget' });
+
+    const main = lighter.plan.items.filter(({ phase }) => phase === 'main');
+    expect(usual.items.some(({ exerciseId }) => exerciseId === 'core')).toBe(true);
+    expect(main.some(({ exerciseId }) => exerciseId === 'core')).toBe(false);
+    expect(main.length).toBeGreaterThan(0);
+    expect(main.reduce((time, item) => time + item.estimatedSeconds, 0)).toBeLessThanOrEqual(16 * 60);
+    expect(lighter.warnings[0]).toContain('Кор');
+    expect(lighter.plan.items.filter(({ phase }) => phase !== 'main').map(({ exerciseId }) => exerciseId))
+      .toEqual(usual.items.filter(({ phase }) => phase !== 'main').map(({ exerciseId }) => exerciseId));
+    for (const item of lighter.plan.items) {
+      expect(item.dose).toEqual(planExercise(byId.get(item.exerciseId)!, item.phase).dose);
+    }
+  });
+
+  it('uses mood to choose between suitable exercises and still honors exclusions', () => {
+    const familiarIds = ['pull-a'];
+    const calm: Partial<WorkoutRequest> = { checkIn: { mood: 'calm' }, familiarIds, favoriteIds: ['pull-b'] };
+    const variety: Partial<WorkoutRequest> = { checkIn: { mood: 'variety' }, familiarIds, favoriteIds: ['pull-a'] };
+    expect(chosenIds(calm)).toContain('pull-a');
+    expect(chosenIds(variety)).toContain('pull-b');
+    expect(chosenIds({ ...calm, excludedIds: ['pull-a'] })).not.toContain('pull-a');
+    expect(generate({ checkIn: { mood: 'variety' }, familiarIds }))
+      .toEqual(generate({ checkIn: { mood: 'variety' }, familiarIds }, { ...catalog, exercises: [...catalog.exercises].reverse() }));
+  });
+});
+
 describe('exercise replacement', () => {
   const { plan } = generate({ favoriteIds: ['pull-a'], excludedIds: ['pull-b'] });
   const original = plan.items.find(({ exerciseId }) => exerciseId === 'pull-a')!;

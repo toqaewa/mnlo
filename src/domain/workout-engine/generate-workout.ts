@@ -2,6 +2,7 @@ import * as v from 'valibot';
 import { isApproved, type ExerciseCatalog } from '../catalog';
 import type { Exercise } from '../exercise';
 import { categories, workoutDurations, type WorkoutPlan, type WorkoutResult } from '../workout';
+import { postponeWorkoutMessage, workoutCheckInSchema, workoutMode, type WorkoutCheckIn } from '../workout-check-in';
 import { planExercise, type PlannedExercise } from './workout-item';
 import { isCompound, isMobility, workoutTargets, workoutTemplate } from './workout-targets';
 
@@ -12,9 +13,17 @@ const requestSchema = v.object({
   favoriteIds: ids,
   excludedIds: ids,
   seed: v.pipe(v.number(), v.safeInteger()),
+  checkIn: v.optional(workoutCheckInSchema),
+  familiarIds: v.optional(ids, []),
 });
 
 const phaseMinutes = { 30: [5, 5], 45: [5, 5], 60: [7, 5], 90: [10, 8] } as const;
+
+export function workoutPhaseBudgets(duration: (typeof workoutDurations)[number], lighter: boolean) {
+  const [warmMinutes, coolMinutes] = phaseMinutes[duration];
+  const mainSeconds = (duration - warmMinutes - coolMinutes) * 60;
+  return { warmup: warmMinutes * 60, main: lighter ? Math.floor(mainSeconds * 4 / 5) : mainSeconds, cooldown: coolMinutes * 60 };
+}
 
 type Candidate = {
   exercise: Exercise;
@@ -44,6 +53,18 @@ function comparePreference(a: Candidate, b: Candidate) {
     (a.exercise.id < b.exercise.id ? -1 : Number(a.exercise.id !== b.exercise.id));
 }
 
+function mainPreference(mood: WorkoutCheckIn['mood'], familiarIds: string[]) {
+  if (mood !== 'calm' && mood !== 'variety') return comparePreference;
+  const familiar = new Set(familiarIds);
+  function familiarity(candidate: Candidate) {
+    return Number(familiar.has(candidate.exercise.id));
+  }
+  return mood === 'calm'
+    ? (a: Candidate, b: Candidate) => familiarity(b) - familiarity(a) || comparePreference(a, b)
+    : (a: Candidate, b: Candidate) => familiarity(a) - familiarity(b) ||
+      Number(b.favorite) - Number(a.favorite) || b.tieBreak - a.tieBreak || comparePreference(a, b);
+}
+
 function warmupOptions(candidates: Candidate[], budget: number): Candidate[][] {
   const cardio = candidates.filter(({ exercise }) => exercise.type === 'cardio');
   const preparation = candidates.filter(({ exercise }) => exercise.type !== 'cardio');
@@ -71,6 +92,7 @@ function pickMain(
   budget: number,
   targets: ReturnType<typeof workoutTargets>,
   preferredPatterns: Exercise['movementPattern'][] = [],
+  compareChoices = comparePreference,
 ) {
   const chosen: Candidate[] = [];
   const uncovered = new Set(targets);
@@ -95,7 +117,7 @@ function pickMain(
     ranked.sort((a, b) => b.reachable - a.reachable || b.coverage.length - a.coverage.length ||
       Number(isCompound(b.candidate.exercise)) - Number(isCompound(a.candidate.exercise)) ||
       b.primary - a.primary || b.secondary - a.secondary || Number(b.preferred) - Number(a.preferred) ||
-      comparePreference(a.candidate, b.candidate));
+      compareChoices(a.candidate, b.candidate));
 
     const next = ranked[0];
     if (!next) break;
@@ -139,6 +161,8 @@ export function generateWorkout(input: unknown, catalog: ExerciseCatalog): Worko
   if (!parsed.success) return { ok: false, reason: 'invalid_request', message: 'Выбери категории и длительность тренировки.' };
 
   const request = parsed.output;
+  const mode = workoutMode(request.checkIn);
+  if (mode === 'postpone') return { ok: false, reason: 'postponed', message: postponeWorkoutMessage };
   const selected = categories.filter((category) => request.categories.includes(category));
   if (selected.includes('full_body') && selected.length > 1) {
     return { ok: false, reason: 'invalid_request', message: 'Выбери «Всё тело» или отдельные категории.' };
@@ -169,17 +193,21 @@ export function generateWorkout(input: unknown, catalog: ExerciseCatalog): Worko
     };
   }
 
-  const [warmMinutes, coolMinutes] = phaseMinutes[request.durationMinutes];
-  const warmSeconds = warmMinutes * 60;
-  const coolSeconds = coolMinutes * 60;
-  const mainSeconds = request.durationMinutes * 60 - warmSeconds - coolSeconds;
+  const { warmup: warmSeconds, main: mainSeconds, cooldown: coolSeconds } =
+    workoutPhaseBudgets(request.durationMinutes, mode === 'lighter');
   const anchors = pickPhases(
     warmupOptions(warmups.filter((entry) => entry.seconds <= warmSeconds), warmSeconds),
     cooldowns.filter((entry) => entry.seconds <= coolSeconds),
     main.filter((entry) => entry.seconds <= mainSeconds),
   );
   if (!anchors) {
-    return { ok: false, reason: 'time_budget', message: 'Упражнения не помещаются в выбранное время. Попробуй выбрать более долгую тренировку.' };
+    return {
+      ok: false,
+      reason: 'time_budget',
+      message: mode === 'lighter'
+        ? 'Для плана полегче не хватает подходящих упражнений в выбранное время. Попробуй выбрать другие категории.'
+        : 'Упражнения не помещаются в выбранное время. Попробуй выбрать более долгую тренировку.',
+    };
   }
 
   const unassigned = main.filter((entry) => !anchors.warmup.includes(entry) && entry !== anchors.cooldown);
@@ -194,10 +222,12 @@ export function generateWorkout(input: unknown, catalog: ExerciseCatalog): Worko
     ? Math.min(mainSeconds - shortestStrength, Math.max(Math.floor(mainSeconds / 4), shortestMobility))
     : mainSeconds;
 
-  const mobilityWork = pickMain(mobility, mobilityBudget, mobilityTargets, workoutTemplate(['mobility']).preferredPatterns);
+  const compareMain = mainPreference(request.checkIn?.mood, request.familiarIds);
+  const mobilityPatterns = workoutTemplate(['mobility']).preferredPatterns;
+  const mobilityWork = pickMain(mobility, mobilityBudget, mobilityTargets, mobilityPatterns, compareMain);
   const usedMobilitySeconds = mobilityWork.reduce((sum, entry) => sum + entry.seconds, 0);
   const mainWork = [
-    ...pickMain(strength, mainSeconds - usedMobilitySeconds, strengthTargets, template.preferredPatterns),
+    ...pickMain(strength, mainSeconds - usedMobilitySeconds, strengthTargets, template.preferredPatterns, compareMain),
     ...mobilityWork,
   ];
 

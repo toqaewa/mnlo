@@ -4,8 +4,10 @@ import { useState } from 'react';
 import layout from '../app/layout.module.css';
 import { approvedExercises, exerciseCatalog } from '../data/catalog';
 import { categories, categoryLabels, workoutDurations, type Category, type WorkoutRequest } from '../domain/workout';
+import { postponeWorkoutMessage, workoutMode, type WorkoutCheckIn } from '../domain/workout-check-in';
 import { generateWorkout } from '../domain/workout-engine/generate-workout';
 import { useExercisePreferences } from './exercise-preference-context';
+import { WorkoutCheckInFields } from './workout-check-in-fields';
 import { newWorkoutSeed, useWorkoutContext, useWorkoutSession, workoutPreferences } from './workout-context';
 import styles from './workout.module.css';
 
@@ -15,12 +17,14 @@ const durationOptions = workoutDurations.map((minutes) => ({ value: String(minut
 export function TodayScreen() {
   const { preview, setPreview } = useWorkoutContext();
   const preferences = useExercisePreferences();
-  const { active } = useWorkoutSession();
+  const { active, finished } = useWorkoutSession();
   const navigate = useNavigate();
   const [selected, setSelected] = useState<Category[]>(preview?.request?.categories ?? []);
   const [duration, setDuration] = useState<WorkoutRequest['durationMinutes']>(preview?.request?.durationMinutes ?? 30);
+  const [checkIn, setCheckIn] = useState<WorkoutCheckIn>({});
   const [error, setError] = useState('');
-  const canGenerate = available && preferences.known;
+  const postponed = workoutMode(checkIn) === 'postpone';
+  const canGenerate = available && preferences.known && !postponed;
 
   function choose(category: Category) {
     setError('');
@@ -31,7 +35,12 @@ export function TodayScreen() {
   }
 
   function build(selectedCategories: Category[]) {
-    const request = { categories: selectedCategories, durationMinutes: duration, seed: newWorkoutSeed(preview?.request?.seed) };
+    const familiarIds = [...new Set(finished.flatMap(({ progress }) => progress.steps
+      .filter((step) => step.status === 'completed' || step.completedSets > 0)
+      .map(({ item }) => item.exerciseId)))];
+    const request = {
+      categories: selectedCategories, durationMinutes: duration, seed: newWorkoutSeed(preview?.request?.seed), checkIn, familiarIds,
+    };
     const result = generateWorkout({ ...request, ...workoutPreferences(preferences.values) }, exerciseCatalog);
     if (!result.ok) {
       setError(result.message);
@@ -79,6 +88,14 @@ export function TodayScreen() {
                 setError('');
               }
             }} />
+          <details className={styles.checkIn}>
+            <summary>Как ты сегодня? <span className={layout.muted}>Можно пропустить</span></summary>
+            <WorkoutCheckInFields answers={checkIn} onChange={(answers) => {
+              setCheckIn(answers);
+              setError('');
+            }} />
+          </details>
+          {postponed && <Alert color="lavender" role="status">{postponeWorkoutMessage}</Alert>}
           {!preferences.known && (
             preferences.status === 'loading'
               ? <Text role="status">Загружаем личные отметки…</Text>

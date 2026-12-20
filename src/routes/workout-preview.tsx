@@ -1,14 +1,16 @@
-import { Alert, Button, Stack, Text, TextInput, Title } from '@mantine/core';
+import { Alert, Button, Modal, Stack, Text, TextInput, Title } from '@mantine/core';
 import { Link, useNavigate } from '@tanstack/react-router';
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import layout from '../app/layout.module.css';
 import { approvedExercises, exerciseCatalog } from '../data/catalog';
 import { workoutDurations, type WorkoutItem } from '../domain/workout';
-import { generateWorkout, workoutWarnings } from '../domain/workout-engine/generate-workout';
+import { postponeWorkoutMessage, workoutMode, type WorkoutCheckIn } from '../domain/workout-check-in';
+import { generateWorkout, workoutPhaseBudgets, workoutWarnings } from '../domain/workout-engine/generate-workout';
 import { replacementOptions } from '../domain/workout-engine/replace-exercise';
 import { useExercisePreferences } from './exercise-preference-context';
 import { SavedProgramsStatus } from './saved-programs';
-import { newWorkoutSeed, useSavedPrograms, useWorkoutContext, useWorkoutSession, workoutPreferences } from './workout-context';
+import { newWorkoutSeed, useSavedPrograms, useWorkoutContext, useWorkoutSession, workoutPreferences, type WorkoutPreview } from './workout-context';
+import { WorkoutCheckInFields } from './workout-check-in-fields';
 import { WorkoutPainModal } from './workout-pain-modal';
 import { formatWorkoutTime, WorkoutPlanSections } from './workout-plan';
 import styles from './workout.module.css';
@@ -19,11 +21,21 @@ export function WorkoutPreviewScreen() {
   const navigate = useNavigate();
   const savedPrograms = useSavedPrograms();
   const preferences = useExercisePreferences();
+  const personalPreferences = useMemo(() => workoutPreferences(preferences.values), [preferences.values]);
   const [replacementFor, setReplacementFor] = useState<string | null>(null);
   const [name, setName] = useState<string | null>(null);
   const [error, setError] = useState('');
   const [starting, setStarting] = useState(false);
   const [painOpen, setPainOpen] = useState(false);
+  const [answersDraft, setAnswersDraft] = useState<WorkoutCheckIn | null>(null);
+  const request = preview?.request;
+  const checkIn = request?.checkIn;
+  const phaseBudgets = request && workoutMode(checkIn) === 'lighter' ? workoutPhaseBudgets(request.durationMinutes, true) : null;
+  const usualMainCount = useMemo(() => {
+    if (!request || workoutMode(request.checkIn) !== 'lighter' || !preferences.known) return null;
+    const usual = generateWorkout({ ...request, checkIn: { mood: request.checkIn?.mood }, ...personalPreferences }, exerciseCatalog);
+    return usual.ok ? usual.plan.items.filter(({ phase }) => phase === 'main').length : null;
+  }, [request, personalPreferences, preferences.known]);
 
   if (!preview) {
     return (
@@ -35,16 +47,21 @@ export function WorkoutPreviewScreen() {
     );
   }
 
-  const { plan, request, saveId } = preview;
+  const { plan, saveId } = preview;
   const stored = savedPrograms.programs.find(({ workout }) => workout.id === saveId);
-  const personalPreferences = workoutPreferences(preferences.values);
   const warnings = workoutWarnings(plan, exerciseCatalog);
   const programName = name ?? plan.title;
   const excluded = new Set(personalPreferences.excludedIds);
   const conflicts = plan.items.filter((item) => !approvedExercises.has(item.exerciseId) || excluded.has(item.exerciseId));
+  const postponeDraft = workoutMode(answersDraft ?? undefined) === 'postpone';
+  const mainItems = plan.items.filter(({ phase }) => phase === 'main');
+  const mainSeconds = mainItems.reduce((seconds, item) => seconds + item.estimatedSeconds, 0);
+  const mood = checkIn?.mood;
+  const moodDescription = mood === 'calm' ? 'При равных условиях в приоритете знакомые упражнения.'
+    : mood === 'variety' ? 'При равных условиях в приоритете упражнения, которых ещё не было в твоих тренировках.' : null;
 
   async function startWorkout() {
-    if (conflicts.length || !preferences.known || starting || painOpen || session.active) return;
+    if (conflicts.length || !preferences.known || starting || painOpen || answersDraft || session.active) return;
     setStarting(true);
     setError('');
     const unilateralIds = new Set(plan.items.filter((item) => approvedExercises.get(item.exerciseId)?.unilateral)
@@ -60,18 +77,38 @@ export function WorkoutPreviewScreen() {
     void navigate({ to: '/' });
   }
 
-  function rebuild() {
-    const durationMinutes = workoutDurations.find((minutes) => minutes === plan.requestedMinutes);
-    if (!durationMinutes) return;
-    const next = { categories: request?.categories ?? plan.categories, durationMinutes, seed: newWorkoutSeed(request?.seed) };
+  function regenerate(next: NonNullable<WorkoutPreview['request']>) {
     const result = generateWorkout({ ...next, ...personalPreferences }, exerciseCatalog);
     if (!result.ok) {
       setError(result.message);
-      return;
+      return false;
     }
     setPreview({ ...preview, plan: result.plan, request: next, saveId: crypto.randomUUID() });
     setReplacementFor(null);
     setError('');
+    return true;
+  }
+
+  function rebuild() {
+    const durationMinutes = workoutDurations.find((minutes) => minutes === plan.requestedMinutes);
+    if (!durationMinutes) return;
+    regenerate({ ...request, categories: request?.categories ?? plan.categories, durationMinutes, seed: newWorkoutSeed(request?.seed) });
+  }
+
+  function closeAnswers() {
+    setAnswersDraft(null);
+    setError('');
+  }
+
+  function applyAnswers() {
+    if (!answersDraft || !request) return;
+    if (postponeDraft) {
+      closeAnswers();
+      setPreview(null);
+      void navigate({ to: '/' });
+      return;
+    }
+    if (regenerate({ ...request, checkIn: answersDraft })) closeAnswers();
   }
 
   function replacement(item: WorkoutItem) {
@@ -82,11 +119,15 @@ export function WorkoutPreviewScreen() {
       );
     }
 
-    const options = replacementOptions(plan, item.id, exerciseCatalog, personalPreferences);
+    const options = replacementOptions(plan, item.id, exerciseCatalog, personalPreferences)
+      .filter((option) => !phaseBudgets || (!option.shortened && option.plan.items
+        .filter((entry) => entry.phase === item.phase)
+        .reduce((seconds, entry) => seconds + entry.estimatedSeconds, 0) <= phaseBudgets[item.phase]));
     return (
       <Stack gap="xs" w="100%">
         <Title order={3}>Варианты замены</Title>
-        {!options.length && <Text size="sm">Подходящих замен пока нет.</Text>}
+        {!options.length && <Text size="sm">{phaseBudgets
+          ? 'Пока нет замен, которые укладываются в план полегче.' : 'Подходящих замен пока нет.'}</Text>}
         {options.map((option) => (
           <Stack key={option.exercise.id} className={layout.section} gap="xs" align="start">
             <Text fw={650}>{option.exercise.name}</Text>
@@ -117,6 +158,52 @@ export function WorkoutPreviewScreen() {
         <Text size="lg">Оценка · {formatWorkoutTime(plan.estimatedSeconds)}</Text>
         <Text size="sm" className={layout.muted}>Выбрано {plan.requestedMinutes} мин. Ожидание тренажёров может добавить время.</Text>
       </Stack>
+      {request && (
+        <Stack gap="xs" align="start">
+          {(phaseBudgets || moodDescription) && (
+            <Alert color="lavender" title={phaseBudgets ? 'Сегодня полегче' : 'Учтено настроение'} role="status">
+              <Stack gap="xs">
+                {phaseBudgets && (
+                  <>
+                    <Text size="sm">
+                      {checkIn?.wellbeing === 'easier' ? 'Ты отметила, что сегодня хочется полегче.' : 'Ты отметила, что энергии мало.'}
+                      {' '}На основную часть выделено 80% обычного времени — до {formatWorkoutTime(phaseBudgets.main)}.
+                    </Text>
+                    <Text size="sm">
+                      Основная часть · {formatWorkoutTime(mainSeconds)}. Упражнений — {mainItems.length}
+                      {usualMainCount !== null && mainItems.length < usualMainCount ? ` (в обычном плане — ${usualMainCount})` : ''}.
+                    </Text>
+                    {plan.items.some((item) => item.exerciseProfile?.type === 'cardio') && (
+                      <Text size="sm">Для кардио выбери спокойный темп, в котором легко говорить.</Text>
+                    )}
+                  </>
+                )}
+                {moodDescription && <Text size="sm">{moodDescription}</Text>}
+              </Stack>
+            </Alert>
+          )}
+          <Button size="md" variant="subtle" disabled={!preferences.known || starting}
+            onClick={() => { setError(''); setAnswersDraft(checkIn ?? {}); }}>Изменить ответы</Button>
+        </Stack>
+      )}
+      <Modal opened={answersDraft !== null} onClose={closeAnswers} title="Как ты сегодня?"
+        closeButtonProps={{ 'aria-label': 'Закрыть' }}>
+        {answersDraft && (
+          <Stack gap="md">
+            <WorkoutCheckInFields answers={answersDraft} onChange={(answers) => {
+              setAnswersDraft(answers);
+              setError('');
+            }} />
+            {postponeDraft && <Alert color="lavender" role="status">{postponeWorkoutMessage}</Alert>}
+            {error && <Alert color="red" role="alert">{error}</Alert>}
+            <div>
+              <Button size="md" disabled={!postponeDraft && !preferences.known} onClick={applyAnswers}>
+                {postponeDraft ? 'Отложить тренировку' : 'Пересчитать план'}
+              </Button>
+            </div>
+          </Stack>
+        )}
+      </Modal>
       {session.active ? (
         <Alert color="lavender">
           <Text size="sm">У тебя уже есть начатая тренировка.</Text>
@@ -137,7 +224,7 @@ export function WorkoutPreviewScreen() {
           )}
           <div className={styles.actions}>
             <Button size="md" loading={starting}
-              disabled={conflicts.length > 0 || !preferences.known || session.status === 'loading' || painOpen}
+              disabled={conflicts.length > 0 || !preferences.known || session.status === 'loading' || painOpen || answersDraft !== null}
               onClick={() => void startWorkout()}>Начать тренировку</Button>
             <Button size="md" variant="light" disabled={starting} onClick={() => setPainOpen(true)}>Мне больно</Button>
           </div>
@@ -154,7 +241,7 @@ export function WorkoutPreviewScreen() {
         </Alert>
       )}
       <WorkoutPlanSections plan={plan} actions={replacement} />
-      {error && <Alert color="red" role="alert">{error}</Alert>}
+      {error && !answersDraft && <Alert color="red" role="alert">{error}</Alert>}
       <Button size="md" variant="light" disabled={!preferences.known} onClick={rebuild}>
         Пересобрать тренировку
       </Button>

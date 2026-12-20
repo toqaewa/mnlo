@@ -6,7 +6,7 @@ import type { WorkoutPlan, WorkoutRequest } from '../domain/workout';
 
 export type WorkoutPreview = {
   plan: WorkoutPlan;
-  request?: Pick<WorkoutRequest, 'categories' | 'durationMinutes' | 'seed'>;
+  request?: Pick<WorkoutRequest, 'categories' | 'durationMinutes' | 'seed' | 'checkIn' | 'familiarIds'>;
   sourceWorkoutId?: string | null;
   saveId: string;
 };

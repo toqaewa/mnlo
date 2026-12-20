@@ -21,6 +21,20 @@
   gap: 8px;
 }
 
+.checkIn summary {
+  min-height: 44px;
+  padding-block: 10px;
+  color: var(--mnlo-accent);
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.checkIn summary span {
+  margin-inline-start: 4px;
+  font-size: 0.875rem;
+  font-weight: 400;
+}
+
 .actionLink {
   display: inline-flex;
   min-height: 44px;

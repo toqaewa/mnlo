@@ -3,11 +3,12 @@
 ## Контракт
 ```ts
 type Category = 'back'|'arms'|'chest_shoulders'|'legs'|'glutes'|'core'|'mobility'|'full_body';
-type Request = { categories: Category[]; durationMinutes: 30|45|60|90; favoriteIds: string[]; excludedIds: string[]; seed: number };
+type CheckIn = { wellbeing?: 'usual'|'easier'|'unwell'; energy?: 'low'|'usual'|'high'; mood?: 'calm'|'neutral'|'variety' };
+type Request = { categories: Category[]; durationMinutes: 30|45|60|90; favoriteIds: string[]; excludedIds: string[]; seed: number; checkIn?: CheckIn; familiarIds?: string[] };
 type Dose = { kind: 'reps'; sets: number; reps: number; restSeconds: number } | { kind: 'timed'; durationSeconds: number };
 type Item = { id: string; exerciseId: string; nameSnapshot: string; phase: 'warmup'|'main'|'cooldown'; dose: Dose; estimatedSeconds: number };
 type Plan = { schemaVersion: 1; catalogVersion: string; id: string; title: string; categories: Category[]; requestedMinutes: number; estimatedSeconds: number; items: Item[] };
-type Result = { ok: true; plan: Plan; warnings: string[] } | { ok: false; reason: 'invalid_request'|'insufficient_catalog'|'time_budget'; message: string };
+type Result = { ok: true; plan: Plan; warnings: string[] } | { ok: false; reason: 'invalid_request'|'insufficient_catalog'|'time_budget'|'postponed'; message: string };
 ```
 Генератор — чистая функция от запроса и каталога. Seed определяет tie-break и воспроизводимые ID плана/элементов (не использовать Date.now/Math.random внутри); UUID сессии создаётся отдельно. Проверять входные данные. Full body взаимоисключающий. UI генерирует новый seed для пересборки.
 
@@ -20,6 +21,13 @@ type Result = { ok: true; plan: Plan; warnings: string[] } | { ok: false; reason
 6. Использовать проверенные дозировки из каталога. Для начального опыта ориентир 1–3 подхода, комфортные 8–12 повторений для типичных силовых упражнений, отдых обычно 60–120 сек или дольше при необходимости; конкретные параметры проверяет тренер. Без отказных подходов, назначения килограммов и автопрогрессии. 90 минут — верхний бюджет, не обязанность заполнять его нагрузкой.
 7. Расчёт времени: sets × estimatedSetSeconds + max(sets−1,0) × restSeconds + setup/transitionSeconds. Для timed: durationSeconds + transitionSeconds. Для односторонних движений учесть обе стороны. Не дублировать отдых и переход. Время ожидания занятого тренажёра неизвестно.
 8. Не превышать выбранный бюджет; стремиться к 90–100% при разумном объёме. Если план короче, показать честную оценку, не добавлять лишние подходы ради заполнения времени. Если покрытие невозможно, вернуть ошибку или явно указать непокрытые категории в warnings. Не выдавать пустой main.
+
+## Адаптация плана
+
+- «Мне нездоровится» предлагает отложить тренировку. Сценарий «Мне больно» остаётся отдельным.
+- «Хочется полегче» или низкая энергия ограничивают основной блок 80% обычного бюджета. При двух таких ответах применяется один лимит. Разминка, заминка и дозировки сохраняются. Для кардио в предпросмотре есть подсказка о спокойном темпе.
+- Спокойное настроение даёт приоритет знакомым движениям, запрос на разнообразие — новым. Знакомые упражнения определяются по фактически выполненным упражнениям и подходам из истории. Приоритет применяется после оценки покрытия целей. Пустые и нейтральные ответы оставляют обычный подбор.
+- Изменение ответов в предпросмотре сохраняет категории, выбранное время и seed. Ответы используются только при подготовке текущего плана. В сохранённый план и историю попадает состав тренировки без ответов.
 
 ## Замена
 Та же фаза, тип нагрузки и близкий двигательный паттерн; совпадение основных мышц, отсутствие дубликатов и исключений. Пересчитать дозировку и время; если не укладывается — предложить короткий вариант или объяснить превышение до подтверждения. Не утверждать медицинскую эквивалентность. В активной сессии сохранять выполненные части.
