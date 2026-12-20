@@ -3,6 +3,7 @@ import pilot from '../../catalog/exercises.json';
 import { selectCatalog, validateCatalog } from './catalog';
 import { emptyCatalogFilters, filterExercises } from './catalog-search';
 import type { Exercise, StoredPreference } from './exercise';
+import { generateWorkout } from './workout-engine/generate-workout';
 import { categories, workoutPhases } from './workout';
 
 const catalog = validateCatalog(pilot);
@@ -31,13 +32,28 @@ describe('exercise catalog', () => {
       .toEqual(new Set(workoutPhases));
     const published = selectCatalog(catalog, false).exercises;
     expect(published.map(({ id }) => id)).toEqual([
-      'lat-pulldown', 'dumbbell-biceps-curl', 'leg-press', 'dead-bug', 'supported-single-leg-balance',
+      'lat-pulldown', 'dumbbell-biceps-curl', 'leg-press', 'dead-bug', 'cat-cow', 'supported-single-leg-balance',
     ]);
     const drafts = catalog.exercises.filter(({ id }) => !published.some((exercise) => exercise.id === id));
-    expect(drafts).toHaveLength(10);
+    expect(drafts).toHaveLength(9);
     expect(drafts.every(({ reviewStatus, imageReviewStatus, image }) =>
       reviewStatus === 'draft' && imageReviewStatus === 'draft' && image === '')).toBe(true);
     expect(selectCatalog(catalog, true)).toEqual(catalog);
+  });
+
+  it('can generate the default full-body workout from the published catalog', () => {
+    const result = generateWorkout({
+      categories: ['full_body'], durationMinutes: 30, seed: 1, favoriteIds: [], excludedIds: [],
+    }, selectCatalog(catalog, false));
+
+    if (!result.ok) throw new Error(result.message);
+
+    expect(new Set(result.plan.items.map(({ phase }) => phase))).toEqual(new Set(workoutPhases));
+    expect(result.plan.items).toContainEqual(expect.objectContaining({
+      exerciseId: 'cat-cow',
+      phase: 'cooldown',
+      dose: { kind: 'timed', durationSeconds: 60 },
+    }));
   });
 
   it.each([

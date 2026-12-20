@@ -1,5 +1,5 @@
 {
-  "version": "v1-pilot-3",
+  "version": "v1-pilot-4",
   "exercises": [
     {
       "id": "lat-pulldown",
@@ -699,10 +699,10 @@
         "cooldown"
       ],
       "instructions": [
-        "Встань на четвереньки, расположи ладони под плечами, колени под тазом.",
-        "Плавно округли спину, позволяя взгляду опуститься.",
-        "Мягко вернись через нейтральное положение и слегка раскрой грудную клетку.",
-        "Повторяй чередование в спокойном темпе."
+        "Встань на четвереньки. Ладони под плечами, колени под тазом, взгляд в коврик.",
+        "На выдохе плавно округли спину и направь подбородок к груди.",
+        "На вдохе пройди через нейтральное положение, слегка прогни спину и раскрой грудную клетку.",
+        "Чередуй движения в ритме дыхания. В конце вернись к ровной спине."
       ],
       "commonMistakes": [
         "Запрокидывать голову.",
@@ -711,21 +711,25 @@
       "breathing": "Выдох при округлении спины, вдох при раскрытии грудной клетки.",
       "dose": {
         "kind": "timed",
-        "durationSeconds": 40
+        "durationSeconds": 60
       },
       "unilateral": false,
       "transitionSeconds": 20,
       "alternativeIds": [],
-      "image": "",
-      "imageAlt": "",
+      "image": "exercises/cat-cow.webp",
+      "imageAlt": "Женщина на четвереньках на коврике. Слева она округляет спину и опускает взгляд, справа слегка прогибает спину и раскрывает грудную клетку.",
       "sources": [
         {
           "title": "Mayo Clinic · Cat/cow pose",
           "url": "https://www.mayoclinic.org/healthy-lifestyle/stress-management/multimedia/cat-cow-pose/vid-20453581"
+        },
+        {
+          "title": "Sharp Health Plan · Cat-Cow",
+          "url": "https://www.sharphealthplan.com/wellness/best-health/news/5-yoga-poses-for-a-healthy-back"
         }
       ],
-      "reviewStatus": "draft",
-      "imageReviewStatus": "draft"
+      "reviewStatus": "approved",
+      "imageReviewStatus": "approved"
     },
     {
       "id": "seated-chest-stretch",
