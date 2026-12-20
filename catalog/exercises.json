@@ -1,5 +1,5 @@
 {
-  "version": "v1-pilot-5",
+  "version": "v1-catalog-25",
   "exercises": [
     {
       "id": "lat-pulldown",
@@ -837,6 +837,566 @@
         {
           "title": "NHS · Balance exercises, One-leg stand",
           "url": "https://www.nhs.uk/live-well/exercise/balance-exercises/"
+        }
+      ],
+      "reviewStatus": "approved",
+      "imageReviewStatus": "approved"
+    },
+    {
+      "id": "supported-single-arm-row",
+      "slug": "supported-single-arm-row",
+      "name": "Тяга гантели одной рукой с опорой",
+      "description": "Горизонтальная тяга одной рукой с опорой ладонью и коленом на скамью.",
+      "type": "strength",
+      "primaryMuscles": [
+        "lats",
+        "upper_back"
+      ],
+      "secondaryMuscles": [
+        "biceps",
+        "abdominals"
+      ],
+      "categories": [
+        "back",
+        "arms"
+      ],
+      "equipment": [
+        "dumbbells",
+        "bench"
+      ],
+      "movementPattern": "horizontal_pull",
+      "phases": [
+        "main"
+      ],
+      "instructions": [
+        "Поставь ладонь и колено одной стороны на устойчивую скамью. Стопу другой ноги оставь на полу.",
+        "Возьми гантель свободной рукой и опусти её под плечом. Сохраняй ровное положение спины и таза.",
+        "Согни локоть и веди его назад вдоль корпуса, сохраняя плечи на одном уровне.",
+        "Плавно опусти гантель. Выполни повторы на одной стороне, затем поменяй опору и руку."
+      ],
+      "commonMistakes": [
+        "Разворачивать плечи и таз вслед за гантелью.",
+        "Поднимать гантель рывком или тянуть плечо к уху."
+      ],
+      "breathing": "Выдох при тяге, вдох при опускании.",
+      "dose": {
+        "kind": "reps",
+        "sets": 1,
+        "reps": 6,
+        "restSeconds": 90,
+        "estimatedSetSeconds": 54
+      },
+      "unilateral": true,
+      "transitionSeconds": 60,
+      "alternativeIds": [
+        "seated-row"
+      ],
+      "image": "exercises/supported-single-arm-row.webp",
+      "imageAlt": "Женщина опирается на скамью ладонью и коленом. Слева гантель опущена, справа она подтянута к корпусу.",
+      "sources": [
+        {
+          "title": "ACE · Single-arm Row",
+          "url": "https://www.acefitness.org/resources/everyone/exercise-library/126/single-arm-row/"
+        }
+      ],
+      "reviewStatus": "approved",
+      "imageReviewStatus": "approved"
+    },
+    {
+      "id": "wall-push-up",
+      "slug": "wall-push-up",
+      "name": "Отжимание от стены",
+      "description": "Жим собственным весом с опорой ладонями на стену.",
+      "type": "strength",
+      "primaryMuscles": [
+        "chest"
+      ],
+      "secondaryMuscles": [
+        "triceps",
+        "shoulders"
+      ],
+      "categories": [
+        "chest_shoulders",
+        "arms"
+      ],
+      "equipment": [
+        "wall"
+      ],
+      "movementPattern": "horizontal_push",
+      "phases": [
+        "main"
+      ],
+      "instructions": [
+        "Встань лицом к стене примерно на расстоянии вытянутых рук.",
+        "Положи ладони на стену на уровне груди, пальцами вверх.",
+        "Медленно согни руки и приблизь корпус к стене настолько, насколько удобно. Веди локти вдоль корпуса.",
+        "Мягко оттолкнись от стены и вернись в исходное положение."
+      ],
+      "commonMistakes": [
+        "Прогибаться в пояснице при приближении к стене.",
+        "Вытягивать голову вперёд или резко отталкиваться."
+      ],
+      "breathing": "Вдох при приближении к стене, выдох при отталкивании.",
+      "dose": {
+        "kind": "reps",
+        "sets": 1,
+        "reps": 6,
+        "restSeconds": 60,
+        "estimatedSetSeconds": 24
+      },
+      "unilateral": false,
+      "transitionSeconds": 30,
+      "alternativeIds": [
+        "machine-chest-press"
+      ],
+      "image": "exercises/wall-push-up.webp",
+      "imageAlt": "Слева женщина стоит у стены с вытянутыми руками, справа сгибает локти и приближает корпус к стене.",
+      "sources": [
+        {
+          "title": "NHS · Wall press-up",
+          "url": "https://www.nhs.uk/live-well/exercise/strength-exercises/#wall-press-up"
+        }
+      ],
+      "reviewStatus": "approved",
+      "imageReviewStatus": "approved"
+    },
+    {
+      "id": "machine-shoulder-press",
+      "slug": "machine-shoulder-press",
+      "name": "Жим вверх в тренажёре сидя",
+      "description": "Вертикальный жим рукоятей с опорой спины на спинку.",
+      "type": "strength",
+      "primaryMuscles": [
+        "shoulders"
+      ],
+      "secondaryMuscles": [
+        "triceps"
+      ],
+      "categories": [
+        "chest_shoulders",
+        "arms"
+      ],
+      "equipment": [
+        "machine"
+      ],
+      "movementPattern": "vertical_push",
+      "phases": [
+        "main"
+      ],
+      "instructions": [
+        "Настрой сиденье, чтобы рукояти были на уровне плеч или чуть выше.",
+        "Обопрись спиной на спинку, поставь стопы на пол или подставки и возьмись за рукояти.",
+        "Плавно выжми рукояти вверх до удобной точки, сохраняя кисти на одной линии с предплечьями.",
+        "Медленно опусти рукояти к исходному положению, сохраняя опору спины."
+      ],
+      "commonMistakes": [
+        "Выгибать поясницу или отрывать спину от спинки.",
+        "Заламывать кисти или резко опускать рукояти."
+      ],
+      "breathing": "Выдох на жиме вверх, вдох при опускании.",
+      "dose": {
+        "kind": "reps",
+        "sets": 1,
+        "reps": 8,
+        "restSeconds": 90,
+        "estimatedSetSeconds": 32
+      },
+      "unilateral": false,
+      "transitionSeconds": 60,
+      "alternativeIds": [],
+      "image": "exercises/machine-shoulder-press.webp",
+      "imageAlt": "Женщина сидит в тренажёре со спинкой. Слева рукояти на уровне плеч, справа она выжимает их вверх.",
+      "sources": [
+        {
+          "title": "ACE · Seated Shoulder Press",
+          "url": "https://www.acefitness.org/resources/everyone/exercise-library/186/seated-shoulder-press/"
+        }
+      ],
+      "reviewStatus": "approved",
+      "imageReviewStatus": "approved"
+    },
+    {
+      "id": "hammer-curl",
+      "slug": "hammer-curl",
+      "name": "Сгибание рук с гантелями хватом «молот»",
+      "description": "Одновременное сгибание рук стоя с ладонями, обращёнными друг к другу.",
+      "type": "strength",
+      "primaryMuscles": [
+        "biceps"
+      ],
+      "secondaryMuscles": [
+        "forearms"
+      ],
+      "categories": [
+        "arms"
+      ],
+      "equipment": [
+        "dumbbells"
+      ],
+      "movementPattern": "elbow_flexion",
+      "phases": [
+        "main"
+      ],
+      "instructions": [
+        "Встань устойчиво, поставив одну стопу немного впереди другой.",
+        "Опусти руки с гантелями по бокам и поверни ладони друг к другу.",
+        "Медленно согни оба локтя, сохраняя их рядом с корпусом. Кисти остаются прямыми.",
+        "Плавно опусти гантели, сохраняя то же положение ладоней."
+      ],
+      "commonMistakes": [
+        "Раскачивать корпус или подавать локти вперёд.",
+        "Разворачивать ладони вверх во время подъёма."
+      ],
+      "breathing": "Выдох при сгибании рук, вдох при опускании.",
+      "dose": {
+        "kind": "reps",
+        "sets": 1,
+        "reps": 8,
+        "restSeconds": 90,
+        "estimatedSetSeconds": 32
+      },
+      "unilateral": false,
+      "transitionSeconds": 45,
+      "alternativeIds": [
+        "dumbbell-biceps-curl"
+      ],
+      "image": "exercises/hammer-curl.webp",
+      "imageAlt": "Слева руки с гантелями опущены, справа локти согнуты. В обеих фазах ладони обращены друг к другу.",
+      "sources": [
+        {
+          "title": "ACE · Hammer Curl",
+          "url": "https://www.acefitness.org/resources/everyone/exercise-library/10/hammer-curl/"
+        }
+      ],
+      "reviewStatus": "approved",
+      "imageReviewStatus": "approved"
+    },
+    {
+      "id": "machine-leg-extension",
+      "slug": "machine-leg-extension",
+      "name": "Разгибание ног в тренажёре сидя",
+      "description": "Выпрямление ног сидя с валиком перед нижней частью голеней.",
+      "type": "strength",
+      "primaryMuscles": [
+        "quads"
+      ],
+      "secondaryMuscles": [],
+      "categories": [
+        "legs"
+      ],
+      "equipment": [
+        "machine"
+      ],
+      "movementPattern": "knee_extension",
+      "phases": [
+        "main"
+      ],
+      "instructions": [
+        "Настрой сиденье по инструкции тренажёра: колени должны находиться на уровне оси рычага.",
+        "Расположи валик перед нижней частью голеней, чуть выше щиколоток, и возьмись за боковые рукояти.",
+        "Плавно подними валик, почти выпрямляя ноги. Сохраняй контакт спины и таза с опорой.",
+        "Медленно согни колени и вернись к исходному положению."
+      ],
+      "commonMistakes": [
+        "Располагать валик на самих щиколотках или оставлять колени далеко от оси рычага.",
+        "Подбрасывать валик или отрывать таз от сиденья."
+      ],
+      "breathing": "Выдох при разгибании ног, вдох при возврате.",
+      "dose": {
+        "kind": "reps",
+        "sets": 1,
+        "reps": 8,
+        "restSeconds": 90,
+        "estimatedSetSeconds": 32
+      },
+      "unilateral": false,
+      "transitionSeconds": 60,
+      "alternativeIds": [],
+      "image": "exercises/machine-leg-extension.webp",
+      "imageAlt": "Женщина сидит в тренажёре. Слева колени согнуты, справа ноги почти выпрямлены и поднимают валик спереди.",
+      "sources": [
+        {
+          "title": "Life Fitness · Circuit Series Leg Extension (TCLE)",
+          "url": "https://www.lifefitness.com.au/sb-assets/292045577297161/x/32a609d6f0/circuit-manual-11-081a-1-27.pdf#page=11"
+        }
+      ],
+      "reviewStatus": "approved",
+      "imageReviewStatus": "approved"
+    },
+    {
+      "id": "supported-calf-raise",
+      "slug": "supported-calf-raise",
+      "name": "Подъём на носки с опорой",
+      "description": "Подъём обеих пяток стоя, с опорой руками на спинку стула.",
+      "type": "strength",
+      "primaryMuscles": [
+        "calves"
+      ],
+      "secondaryMuscles": [],
+      "categories": [
+        "legs"
+      ],
+      "equipment": [
+        "chair"
+      ],
+      "movementPattern": "calf_raise",
+      "phases": [
+        "main"
+      ],
+      "instructions": [
+        "Встань за устойчивым стулом и положи ладони на его спинку.",
+        "Поставь стопы параллельно и медленно подними обе пятки на удобную высоту.",
+        "Плавно опусти пятки на пол и восстанови устойчивую опору перед повтором."
+      ],
+      "commonMistakes": [
+        "Пружинить или резко опускать пятки.",
+        "Перекатываться на наружные края стоп."
+      ],
+      "breathing": "Выдох при подъёме, вдох при опускании.",
+      "dose": {
+        "kind": "reps",
+        "sets": 1,
+        "reps": 5,
+        "restSeconds": 60,
+        "estimatedSetSeconds": 20
+      },
+      "unilateral": false,
+      "transitionSeconds": 30,
+      "alternativeIds": [],
+      "image": "exercises/supported-calf-raise.webp",
+      "imageAlt": "Женщина держится за спинку стула. Слева стопы стоят на полу, справа обе пятки приподняты.",
+      "sources": [
+        {
+          "title": "NHS · Calf raises",
+          "url": "https://www.nhs.uk/live-well/exercise/strength-exercises/#calf-raises"
+        }
+      ],
+      "reviewStatus": "approved",
+      "imageReviewStatus": "approved"
+    },
+    {
+      "id": "supported-step-up",
+      "slug": "supported-step-up",
+      "name": "Подъём на низкую ступень с опорой",
+      "description": "Подъём и спуск с невысокой ступени с опорой рукой у стены.",
+      "type": "strength",
+      "primaryMuscles": [
+        "glutes",
+        "quads"
+      ],
+      "secondaryMuscles": [
+        "calves"
+      ],
+      "categories": [
+        "legs",
+        "glutes"
+      ],
+      "equipment": [
+        "step",
+        "wall"
+      ],
+      "movementPattern": "step_up",
+      "phases": [
+        "main"
+      ],
+      "instructions": [
+        "Встань перед низкой устойчивой ступенью рядом со стеной и положи на неё ладонь для опоры.",
+        "Поставь ведущую стопу целиком на ступень. Поднимись и приставь вторую стопу.",
+        "Спокойно спустись сначала второй ногой, затем ведущей.",
+        "Закончив повторы с одной ведущей ногой, выполни столько же с другой."
+      ],
+      "commonMistakes": [
+        "Ставить на ступень только носок.",
+        "Спрыгивать или выполнять подъём рывком."
+      ],
+      "breathing": "Выдох при подъёме, вдох при спуске.",
+      "dose": {
+        "kind": "reps",
+        "sets": 1,
+        "reps": 5,
+        "restSeconds": 75,
+        "estimatedSetSeconds": 56
+      },
+      "unilateral": true,
+      "transitionSeconds": 45,
+      "alternativeIds": [],
+      "image": "exercises/supported-step-up.webp",
+      "imageAlt": "Женщина опирается рукой о стену. Слева одна стопа на ступени, справа обе стопы стоят на ступени.",
+      "sources": [
+        {
+          "title": "NHS · Step-up с опорой",
+          "url": "https://www.nhs.uk/live-well/exercise/balance-exercises/#step-up"
+        },
+        {
+          "title": "ACE · Step-up, положение стопы и порядок спуска",
+          "url": "https://www.acefitness.org/resources/everyone/exercise-library/28/step-up/"
+        }
+      ],
+      "reviewStatus": "approved",
+      "imageReviewStatus": "approved"
+    },
+    {
+      "id": "quadruped-arm-reach",
+      "slug": "quadruped-arm-reach",
+      "name": "Вытяжение руки на четвереньках",
+      "description": "Вытяжение одной руки вперёд с опорой на вторую ладонь и оба колена.",
+      "type": "strength",
+      "primaryMuscles": [
+        "abdominals"
+      ],
+      "secondaryMuscles": [
+        "spinal_erectors",
+        "shoulders"
+      ],
+      "categories": [
+        "core"
+      ],
+      "equipment": [
+        "mat"
+      ],
+      "movementPattern": "anti_rotation",
+      "phases": [
+        "main"
+      ],
+      "instructions": [
+        "Встань на четвереньки: ладони под плечами, колени под тазом.",
+        "Медленно вытяни одну руку вперёд до удобной высоты. Оба колена остаются на коврике.",
+        "На короткой паузе сохрани плечи и таз ровно, затем плавно верни ладонь.",
+        "Чередуй руки, пока не выполнишь одинаковое число повторов на каждую сторону."
+      ],
+      "commonMistakes": [
+        "Переносить вес рывком или разворачивать грудь вслед за рукой.",
+        "Поднимать руку за счёт прогиба поясницы."
+      ],
+      "breathing": "Дыши ровно на движении и короткой паузе.",
+      "dose": {
+        "kind": "reps",
+        "sets": 1,
+        "reps": 4,
+        "restSeconds": 60,
+        "estimatedSetSeconds": 72
+      },
+      "unilateral": true,
+      "transitionSeconds": 45,
+      "alternativeIds": [],
+      "image": "exercises/quadruped-arm-reach.webp",
+      "imageAlt": "Слева женщина стоит на четвереньках. Справа вытягивает одну руку вперёд, оставляя оба колена на коврике.",
+      "sources": [
+        {
+          "title": "Mayo Clinic · Quadruped, вариант с вытяжением руки",
+          "url": "https://www.mayoclinic.org/healthy-lifestyle/fitness/in-depth/core-strength/art-20546851?s=6"
+        }
+      ],
+      "reviewStatus": "approved",
+      "imageReviewStatus": "approved"
+    },
+    {
+      "id": "upright-stationary-bike",
+      "slug": "upright-stationary-bike",
+      "name": "Велотренажёр сидя",
+      "description": "Ровное вращение педалей на вертикальном велотренажёре в спокойном темпе.",
+      "type": "cardio",
+      "primaryMuscles": [
+        "quads"
+      ],
+      "secondaryMuscles": [
+        "glutes",
+        "calves"
+      ],
+      "categories": [
+        "legs"
+      ],
+      "equipment": [
+        "stationary_bike"
+      ],
+      "movementPattern": "locomotion",
+      "phases": [
+        "warmup",
+        "main"
+      ],
+      "instructions": [
+        "До начала движения настрой и зафиксируй седло по инструкции модели. В нижней точке педали колено остаётся слегка согнутым.",
+        "Сядь, поставь стопы на педали, отрегулируй ремешки, если они есть, и возьмись за руль.",
+        "Крути педали сидя в ровном разговорном темпе, сохраняя таз устойчивым.",
+        "Перед сходом плавно замедлись и дождись полной остановки педалей."
+      ],
+      "commonMistakes": [
+        "Настраивать седло во время движения педалей.",
+        "Тянуться за педалью, выпрямляя колено до упора или раскачивая таз."
+      ],
+      "breathing": "Дыши свободно, в темпе, в котором можешь говорить.",
+      "dose": {
+        "kind": "timed",
+        "durationSeconds": 180
+      },
+      "unilateral": false,
+      "transitionSeconds": 45,
+      "alternativeIds": [
+        "treadmill-walk",
+        "elliptical"
+      ],
+      "image": "exercises/upright-stationary-bike.webp",
+      "imageAlt": "Женщина сидит на велотренажёре, держась за руль. В двух кадрах показаны противоположные положения педалей.",
+      "sources": [
+        {
+          "title": "Life Fitness · Activate, вертикальный велотренажёр OSC",
+          "url": "https://www.lftechsupport.com/c/document_library/get_file?folderId=1626505&name=DLFE-79058.pdf&p_l_id=1691375#page=16"
+        }
+      ],
+      "reviewStatus": "approved",
+      "imageReviewStatus": "approved"
+    },
+    {
+      "id": "supported-tandem-walk",
+      "slug": "supported-tandem-walk",
+      "name": "Ходьба пятка к носку у стены",
+      "description": "Короткая ходьба по прямой рядом со стеной, с возможностью опереться рукой.",
+      "type": "balance",
+      "primaryMuscles": [
+        "calves",
+        "glutes"
+      ],
+      "secondaryMuscles": [
+        "abdominals"
+      ],
+      "categories": [
+        "mobility"
+      ],
+      "equipment": [
+        "wall"
+      ],
+      "movementPattern": "tandem_walk",
+      "phases": [
+        "warmup",
+        "main"
+      ],
+      "instructions": [
+        "Встань боком к стене на свободном участке пола, чтобы до неё можно было дотянуться рукой.",
+        "Посмотри вперёд и поставь пятку одной стопы на пол прямо перед носком другой.",
+        "Сделай следующий короткий шаг другой ногой. При необходимости касайся стены пальцами.",
+        "После пяти шагов встань обеими стопами на пол в устойчивое положение."
+      ],
+      "commonMistakes": [
+        "Торопиться или делать слишком длинные шаги.",
+        "Уходить от стены, если нужна опора."
+      ],
+      "breathing": "Дыши свободно в ритме шагов.",
+      "dose": {
+        "kind": "reps",
+        "sets": 1,
+        "reps": 5,
+        "restSeconds": 60,
+        "estimatedSetSeconds": 20
+      },
+      "unilateral": false,
+      "transitionSeconds": 30,
+      "alternativeIds": [],
+      "image": "exercises/supported-tandem-walk.webp",
+      "imageAlt": "Женщина идёт вдоль стены и касается её пальцами. Слева она приподнимает заднюю пятку, справа ставит пятку передней стопы вплотную к носку задней.",
+      "sources": [
+        {
+          "title": "NHS · Heel-to-toe walk",
+          "url": "https://www.nhs.uk/live-well/exercise/balance-exercises/#heel-to-toe-walk"
         }
       ],
       "reviewStatus": "approved",

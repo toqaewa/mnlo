@@ -24,13 +24,15 @@ function approved(exercise: Exercise): Exercise {
 }
 
 describe('exercise catalog', () => {
-  it('publishes the complete reviewed v1 pilot across categories and phases', () => {
-    expect(catalog.exercises).toHaveLength(15);
-    expect(new Set(catalog.exercises.flatMap((exercise) => exercise.categories)))
+  it('publishes the reviewed catalog across categories and phases', () => {
+    const published = selectCatalog(catalog, false);
+    expect(published.exercises).toHaveLength(25);
+    expect(new Set(published.exercises.flatMap((exercise) => exercise.categories)))
       .toEqual(new Set(categories.filter((category) => category !== 'full_body')));
-    expect(new Set(catalog.exercises.flatMap((exercise) => exercise.phases)))
+    expect(new Set(published.exercises.flatMap((exercise) => exercise.phases)))
       .toEqual(new Set(workoutPhases));
-    expect(selectCatalog(catalog, false)).toEqual(catalog);
+    expect(published.exercises.every(({ reviewStatus, imageReviewStatus, image }) =>
+      reviewStatus === 'approved' && imageReviewStatus === 'approved' && image !== '')).toBe(true);
     expect(selectCatalog(catalog, true)).toEqual(catalog);
   });
 
@@ -49,8 +51,8 @@ describe('exercise catalog', () => {
       dose: { kind: 'timed', durationSeconds: 180 },
     }));
     expect(result.plan.items).toContainEqual(expect.objectContaining({
-      exerciseId: 'machine-chest-press',
       phase: 'main',
+      exerciseProfile: expect.objectContaining({ movementPattern: 'horizontal_push' }),
     }));
     expect(result.plan.items).toContainEqual(expect.objectContaining({
       exerciseId: 'cat-cow',
@@ -104,7 +106,7 @@ describe('exercise search', () => {
     expect(filterExercises(catalog.exercises, { ...emptyCatalogFilters, query: '  МЕРТВЫЙ  BUG ' }, values)
       .map(({ id }) => id)).toEqual(['dead-bug']);
     expect(filterExercises(catalog.exercises, { ...emptyCatalogFilters, query: 'гантели сгибание' }, values)
-      .map(({ id }) => id)).toEqual(['dumbbell-biceps-curl']);
+      .map(({ id }) => id)).toEqual(['dumbbell-biceps-curl', 'hammer-curl']);
   });
 
   it('combines muscle (including secondary), equipment and preference filters', () => {

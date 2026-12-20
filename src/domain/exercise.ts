@@ -26,6 +26,8 @@ export const equipmentLabels = {
   mat: 'Коврик',
   treadmill: 'Беговая дорожка',
   elliptical: 'Эллипс',
+  stationary_bike: 'Велотренажёр',
+  step: 'Ступень',
   chair: 'Стул',
   wall: 'Стена для опоры',
   none: 'Без оборудования',
@@ -51,9 +53,10 @@ export type ExercisePreference = keyof typeof preferenceLabels;
 export type StoredPreference = Exclude<ExercisePreference, 'neutral'>;
 
 const movementPatterns = [
-  'vertical_pull', 'horizontal_pull', 'horizontal_push', 'elbow_flexion',
-  'elbow_extension', 'squat', 'hip_extension', 'knee_flexion', 'anti_extension',
-  'locomotion', 'spinal_mobility', 'chest_stretch', 'single_leg_balance',
+  'vertical_pull', 'horizontal_pull', 'horizontal_push', 'vertical_push',
+  'elbow_flexion', 'elbow_extension', 'squat', 'hip_extension', 'knee_flexion',
+  'knee_extension', 'calf_raise', 'step_up', 'anti_extension', 'anti_rotation',
+  'locomotion', 'spinal_mobility', 'chest_stretch', 'single_leg_balance', 'tandem_walk',
 ] as const;
 
 const text = v.pipe(v.string(), v.trim(), v.nonEmpty());
