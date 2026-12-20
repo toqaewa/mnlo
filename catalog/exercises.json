@@ -1,5 +1,5 @@
 {
-  "version": "v1-pilot-4",
+  "version": "v1-pilot-5",
   "exercises": [
     {
       "id": "lat-pulldown",
@@ -104,16 +104,16 @@
       "unilateral": false,
       "transitionSeconds": 60,
       "alternativeIds": [],
-      "image": "",
-      "imageAlt": "",
+      "image": "exercises/seated-row.webp",
+      "imageAlt": "Женщина сидит в тренажёре с грудным упором. Слева руки вытянуты к рукоятям, справа рукояти подтянуты к корпусу.",
       "sources": [
         {
           "title": "ACE · Seated Row",
           "url": "https://www.acefitness.org/resources/everyone/exercise-library/168/seated-row/"
         }
       ],
-      "reviewStatus": "draft",
-      "imageReviewStatus": "draft"
+      "reviewStatus": "approved",
+      "imageReviewStatus": "approved"
     },
     {
       "id": "machine-chest-press",
@@ -160,16 +160,16 @@
       "unilateral": false,
       "transitionSeconds": 60,
       "alternativeIds": [],
-      "image": "",
-      "imageAlt": "",
+      "image": "exercises/machine-chest-press.webp",
+      "imageAlt": "Женщина сидит в тренажёре со спинкой. Слева держит рукояти перед грудью, справа выжимает их вперёд.",
       "sources": [
         {
           "title": "ACE · Seated Chest Press",
           "url": "https://www.acefitness.org/resources/everyone/exercise-library/188/seated-chest-press/"
         }
       ],
-      "reviewStatus": "draft",
-      "imageReviewStatus": "draft"
+      "reviewStatus": "approved",
+      "imageReviewStatus": "approved"
     },
     {
       "id": "dumbbell-biceps-curl",
@@ -268,16 +268,16 @@
       "unilateral": false,
       "transitionSeconds": 60,
       "alternativeIds": [],
-      "image": "",
-      "imageAlt": "",
+      "image": "exercises/cable-triceps-pressdown.webp",
+      "imageAlt": "Женщина стоит перед верхним блоком. Слева локти согнуты, справа она опускает прямую рукоять к бёдрам.",
       "sources": [
         {
           "title": "ACE · Cable Press-downs",
           "url": "https://www.acefitness.org/resources/pros/expert-articles/6112/6-exercises-for-stronger-triceps/"
         }
       ],
-      "reviewStatus": "draft",
-      "imageReviewStatus": "draft"
+      "reviewStatus": "approved",
+      "imageReviewStatus": "approved"
     },
     {
       "id": "leg-press",
@@ -363,8 +363,8 @@
         "main"
       ],
       "instructions": [
-        "Встань перед устойчивой скамьёй и поставь стопы примерно на ширине таза.",
-        "Согни колени и направь таз назад, пока не коснёшься скамьи.",
+        "Поставь устойчивую скамью позади себя. Поставь стопы примерно на ширине таза.",
+        "Согни колени и направь таз назад до лёгкого касания скамьи.",
         "Вернись в стойку, опираясь на всю стопу."
       ],
       "commonMistakes": [
@@ -384,16 +384,16 @@
       "alternativeIds": [
         "leg-press"
       ],
-      "image": "",
-      "imageAlt": "",
+      "image": "exercises/bench-squat.webp",
+      "imageAlt": "Женщина стоит перед устойчивой скамьёй. Во втором кадре она сгибает колени и слегка касается скамьи.",
       "sources": [
         {
-          "title": "NHS · Sit-to-stand (смежный вариант)",
-          "url": "https://www.nhs.uk/live-well/exercise/strength-exercises/"
+          "title": "Wellness for Tennessee · Chair squat",
+          "url": "https://www.tn.gov/wfhtn/resources/physical-activity/how-to-properly-squat-and-lunge.html"
         }
       ],
-      "reviewStatus": "draft",
-      "imageReviewStatus": "draft"
+      "reviewStatus": "approved",
+      "imageReviewStatus": "approved"
     },
     {
       "id": "glute-bridge",
@@ -421,7 +421,7 @@
       ],
       "instructions": [
         "Ляг на спину, согни колени и поставь стопы на ширине таза.",
-        "Опираясь на стопы, подними таз до ровной линии от плеч к коленям.",
+        "Опираясь на стопы, плавно подними таз на комфортную высоту. Плечи остаются на коврике.",
         "Плавно опусти таз на коврик."
       ],
       "commonMistakes": [
@@ -439,16 +439,16 @@
       "unilateral": false,
       "transitionSeconds": 25,
       "alternativeIds": [],
-      "image": "",
-      "imageAlt": "",
+      "image": "exercises/glute-bridge.webp",
+      "imageAlt": "Женщина лежит на спине с согнутыми коленями. Слева таз на коврике, справа приподнят, плечи и стопы остаются на опоре.",
       "sources": [
         {
           "title": "ACE · Glute Bridge",
           "url": "https://www.acefitness.org/resources/everyone/exercise-library/49/glute-bridge/"
         }
       ],
-      "reviewStatus": "draft",
-      "imageReviewStatus": "draft"
+      "reviewStatus": "approved",
+      "imageReviewStatus": "approved"
     },
     {
       "id": "lying-leg-curl",
@@ -493,16 +493,16 @@
       "unilateral": false,
       "transitionSeconds": 60,
       "alternativeIds": [],
-      "image": "",
-      "imageAlt": "",
+      "image": "exercises/lying-leg-curl.webp",
+      "imageAlt": "Женщина лежит на тренажёре животом вниз. Слева ноги почти прямые, справа она сгибает обе ноги и поднимает валик.",
       "sources": [
         {
           "title": "ACE · Lying Hamstrings Curl",
           "url": "https://www.acefitness.org/resources/everyone/exercise-library/153/lying-hamstrings-curl/"
         }
       ],
-      "reviewStatus": "draft",
-      "imageReviewStatus": "draft"
+      "reviewStatus": "approved",
+      "imageReviewStatus": "approved"
     },
     {
       "id": "dead-bug",
@@ -596,15 +596,15 @@
       "breathing": "Дыши ровно в ритме шага.",
       "dose": {
         "kind": "timed",
-        "durationSeconds": 240
+        "durationSeconds": 180
       },
       "unilateral": false,
       "transitionSeconds": 45,
       "alternativeIds": [
         "elliptical"
       ],
-      "image": "",
-      "imageAlt": "",
+      "image": "exercises/treadmill-walk.webp",
+      "imageAlt": "Женщина спокойно идёт по беговой дорожке. В двух кадрах показаны разные фазы шага и клипса аварийной остановки.",
       "sources": [
         {
           "title": "Life Fitness · Activate Series Operation Manual, Treadmill",
@@ -615,8 +615,8 @@
           "url": "https://www.mayoclinic.org/healthy-lifestyle/fitness/in-depth/walking/art-20046261"
         }
       ],
-      "reviewStatus": "draft",
-      "imageReviewStatus": "draft"
+      "reviewStatus": "approved",
+      "imageReviewStatus": "approved"
     },
     {
       "id": "elliptical",
@@ -656,23 +656,23 @@
       "breathing": "Дыши ровно и свободно.",
       "dose": {
         "kind": "timed",
-        "durationSeconds": 240
+        "durationSeconds": 180
       },
       "unilateral": false,
       "transitionSeconds": 45,
       "alternativeIds": [
         "treadmill-walk"
       ],
-      "image": "",
-      "imageAlt": "",
+      "image": "exercises/elliptical.webp",
+      "imageAlt": "Женщина движется на эллипсе, держась за подвижные рукояти. В двух кадрах видны разные положения педалей.",
       "sources": [
         {
           "title": "Life Fitness · Activate Series Operation Manual, Cross-Trainer",
           "url": "https://www.lftechsupport.com/c/document_library/get_file?folderId=1626505&name=DLFE-79058.pdf&p_l_id=1691375"
         }
       ],
-      "reviewStatus": "draft",
-      "imageReviewStatus": "draft"
+      "reviewStatus": "approved",
+      "imageReviewStatus": "approved"
     },
     {
       "id": "cat-cow",
@@ -756,7 +756,7 @@
         "cooldown"
       ],
       "instructions": [
-        "Сядь прямо на устойчивый стул, поставь стопы на пол.",
+        "Сядь прямо на устойчивый стул без колёс и подлокотников. Поставь стопы на пол.",
         "Слегка отведи плечи назад и разведи руки по сторонам.",
         "Мягко подай грудную клетку вперёд до лёгкого натяжения.",
         "Спокойно удерживай положение, затем вернись в исходную позу."
@@ -768,21 +768,21 @@
       "breathing": "Дыши спокойно, пока удерживаешь положение.",
       "dose": {
         "kind": "timed",
-        "durationSeconds": 15
+        "durationSeconds": 10
       },
       "unilateral": false,
       "transitionSeconds": 20,
       "alternativeIds": [],
-      "image": "",
-      "imageAlt": "",
+      "image": "exercises/seated-chest-stretch.webp",
+      "imageAlt": "Женщина сидит на стуле с обеими стопами на полу и мягко разводит руки в стороны.",
       "sources": [
         {
           "title": "NHS · Sitting exercises, Chest stretch",
           "url": "https://www.nhs.uk/live-well/exercise/sitting-exercises/"
         }
       ],
-      "reviewStatus": "draft",
-      "imageReviewStatus": "draft"
+      "reviewStatus": "approved",
+      "imageReviewStatus": "approved"
     },
     {
       "id": "supported-single-leg-balance",

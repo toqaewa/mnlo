@@ -24,31 +24,34 @@ function approved(exercise: Exercise): Exercise {
 }
 
 describe('exercise catalog', () => {
-  it('covers the v1 pilot, categories and phases without publishing drafts', () => {
+  it('publishes the complete reviewed v1 pilot across categories and phases', () => {
     expect(catalog.exercises).toHaveLength(15);
     expect(new Set(catalog.exercises.flatMap((exercise) => exercise.categories)))
       .toEqual(new Set(categories.filter((category) => category !== 'full_body')));
     expect(new Set(catalog.exercises.flatMap((exercise) => exercise.phases)))
       .toEqual(new Set(workoutPhases));
-    const published = selectCatalog(catalog, false).exercises;
-    expect(published.map(({ id }) => id)).toEqual([
-      'lat-pulldown', 'dumbbell-biceps-curl', 'leg-press', 'dead-bug', 'cat-cow', 'supported-single-leg-balance',
-    ]);
-    const drafts = catalog.exercises.filter(({ id }) => !published.some((exercise) => exercise.id === id));
-    expect(drafts).toHaveLength(9);
-    expect(drafts.every(({ reviewStatus, imageReviewStatus, image }) =>
-      reviewStatus === 'draft' && imageReviewStatus === 'draft' && image === '')).toBe(true);
+    expect(selectCatalog(catalog, false)).toEqual(catalog);
     expect(selectCatalog(catalog, true)).toEqual(catalog);
   });
 
-  it('can generate the default full-body workout from the published catalog', () => {
+  it('can generate the default full-body workout with cardio and a press', () => {
     const result = generateWorkout({
       categories: ['full_body'], durationMinutes: 30, seed: 1, favoriteIds: [], excludedIds: [],
     }, selectCatalog(catalog, false));
 
     if (!result.ok) throw new Error(result.message);
 
+    expect(result.warnings).toEqual([]);
     expect(new Set(result.plan.items.map(({ phase }) => phase))).toEqual(new Set(workoutPhases));
+    expect(result.plan.items).toContainEqual(expect.objectContaining({
+      phase: 'warmup',
+      exerciseProfile: expect.objectContaining({ type: 'cardio' }),
+      dose: { kind: 'timed', durationSeconds: 180 },
+    }));
+    expect(result.plan.items).toContainEqual(expect.objectContaining({
+      exerciseId: 'machine-chest-press',
+      phase: 'main',
+    }));
     expect(result.plan.items).toContainEqual(expect.objectContaining({
       exerciseId: 'cat-cow',
       phase: 'cooldown',
