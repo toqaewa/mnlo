@@ -1,5 +1,6 @@
 import * as v from 'valibot';
 import { planSchema, sessionStatuses, workoutItemSchema, type WorkoutItem, type WorkoutPlan } from '../workout';
+import { nextRestHint, restHintsSchema } from './rest-hints';
 
 const uuid = v.pipe(v.string(), v.uuid());
 const nonnegativeInteger = v.pipe(v.number(), v.safeInteger(), v.minValue(0));
@@ -36,6 +37,7 @@ export const workoutSessionSchema = v.pipe(
       elapsedMs: nonnegativeInteger,
       activeSinceMs: v.nullable(nonnegativeInteger),
       earlyFinish: v.boolean(),
+      restHints: v.optional(restHintsSchema),
     }),
   }),
   v.check(({ status, finishedAtMs, startedAtMs, progress }) => {
@@ -70,12 +72,13 @@ type StepAction =
   | { type: 'extend-timer' }
   | { type: 'skip-timer' }
   | { type: 'continue-after-rest' }
-  | { type: 'confirm' }
+  | { type: 'confirm'; restHintsEnabled?: boolean }
   | { type: 'skip-exercise' }
   | { type: 'replace'; item: WorkoutItem; unilateral: boolean };
 
 export type PlayerAction = StepAction
   | { type: 'go-to'; itemId: string }
+  | { type: 'dismiss-rest-hint' }
   | { type: 'pause' }
   | { type: 'resume' }
   | { type: 'finish'; cancel: boolean };
@@ -199,6 +202,15 @@ export function updateWorkoutSession(session: WorkoutSession, action: PlayerActi
     return progress.steps.map((entry, i) => i === index ? step : entry);
   }
 
+  function closeRestHint() {
+    return progress.restHints?.open ? { ...progress, restHints: { ...progress.restHints, open: false } } : progress;
+  }
+
+  if (action.type === 'dismiss-rest-hint') {
+    const updated = closeRestHint();
+    return updated === progress ? session : { ...session, version: nextVersion, progress: updated };
+  }
+
   if (action.type === 'pause' && session.status === 'active') {
     const timer = current?.timer;
     const steps = current && timer?.clock.state === 'running'
@@ -206,7 +218,7 @@ export function updateWorkoutSession(session: WorkoutSession, action: PlayerActi
       : progress.steps;
     return {
       ...session, version: nextVersion, status: 'paused',
-      progress: { ...progress, steps, activeSinceMs: null, elapsedMs: elapsedWorkoutTime(session, now) },
+      progress: { ...closeRestHint(), steps, activeSinceMs: null, elapsedMs: elapsedWorkoutTime(session, now) },
     };
   }
   if (action.type === 'resume' && session.status === 'paused') {
@@ -222,7 +234,7 @@ export function updateWorkoutSession(session: WorkoutSession, action: PlayerActi
     const steps = current?.timer
       ? changeStep({ ...current, timer: pausedTimer(current.timer, now, false) })
       : progress.steps;
-    return { ...session, version: nextVersion, progress: { ...progress, steps, currentId: action.itemId } };
+    return { ...session, version: nextVersion, progress: { ...closeRestHint(), steps, currentId: action.itemId } };
   }
   if (action.type === 'finish') {
     const { exercises, sets, pending } = sessionStats(session);
@@ -233,7 +245,7 @@ export function updateWorkoutSession(session: WorkoutSession, action: PlayerActi
       status: completed ? 'completed' : 'cancelled',
       finishedAtMs: Math.max(session.startedAtMs, now),
       progress: {
-        ...progress,
+        ...closeRestHint(),
         steps: progress.steps.map((step) => step.timer ? { ...step, timer: null } : step),
         currentId: null,
         elapsedMs: elapsedWorkoutTime(session, now),
@@ -255,7 +267,7 @@ export function updateWorkoutSession(session: WorkoutSession, action: PlayerActi
     next.timer = current.timer?.kind === 'rest' ? current.timer : null;
     const steps = changeStep(updateStep(current, action, now));
     steps.splice(index + 1, 0, next);
-    return { ...session, version: nextVersion, progress: { ...progress, steps, currentId: next.item.id } };
+    return { ...session, version: nextVersion, progress: { ...closeRestHint(), steps, currentId: next.item.id } };
   }
 
   const next = updateStep(current, action, now);
@@ -265,5 +277,12 @@ export function updateWorkoutSession(session: WorkoutSession, action: PlayerActi
     steps.slice(index + 1).find((step) => step.status === 'pending') ??
     steps.slice(0, index).find((step) => step.status === 'pending')
   );
-  return { ...session, version: nextVersion, progress: { ...progress, steps, currentId: following?.item.id ?? null } };
+  const leavesBreak = action.type === 'confirm' || action.type === 'continue-after-rest' || action.type === 'skip-exercise';
+  const updated = { ...(leavesBreak ? closeRestHint() : progress), steps, currentId: following?.item.id ?? null };
+  if (action.type === 'confirm' && action.restHintsEnabled &&
+    current.item.dose.kind === 'reps' && following?.item.dose.kind === 'reps') {
+    const restHints = nextRestHint(progress.restHints, elapsedWorkoutTime(session, now));
+    if (restHints) updated.restHints = restHints;
+  }
+  return { ...session, version: nextVersion, progress: updated };
 }

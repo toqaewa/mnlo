@@ -1,9 +1,11 @@
-import { Alert, Button, Group, Modal, Progress, Stack, Text, Title } from '@mantine/core';
+import { Alert, Button, Group, Modal, Progress, Stack, Switch, Text, Title } from '@mantine/core';
+import { useLocalStorage } from '@mantine/hooks';
 import { Link, useNavigate } from '@tanstack/react-router';
 import { useEffect, useRef, useState } from 'react';
 import layout from '../app/layout.module.css';
 import { approvedExercises, exerciseCatalog } from '../data/catalog';
 import { playerReplacementOptions } from '../domain/player/replacement';
+import { currentRestHint } from '../domain/player/rest-hints';
 import {
   remainingTime,
   sessionStats,
@@ -78,7 +80,12 @@ function StepTimer({ timer, paused, now, send }: {
   );
 }
 
-function CurrentExercise({ session, step, send }: { session: WorkoutSession; step: SessionStep; send: Send }) {
+function CurrentExercise({ session, step, send, restHint }: {
+  session: WorkoutSession;
+  step: SessionStep;
+  send: Send;
+  restHint?: string;
+}) {
   const heading = useRef<HTMLHeadingElement>(null);
   const [replacing, setReplacing] = useState(false);
   const { item, timer } = step;
@@ -94,7 +101,21 @@ function CurrentExercise({ session, step, send }: { session: WorkoutSession; ste
 
   useEffect(() => {
     heading.current?.focus();
-  }, []);
+  }, [restHint]);
+
+  if (restHint) {
+    const restEnded = timer?.kind === 'rest' && remaining === 0;
+    return (
+      <Stack className={layout.section} gap="md" align="start">
+        <Title ref={heading} tabIndex={-1} order={1} className={layout.title}>Между подходами</Title>
+        {timer?.kind === 'rest' && <StepTimer timer={timer} paused={paused} now={now} send={send} />}
+        <Text>{restHint}</Text>
+        <Button size="md" onClick={() => void send({ type: restEnded ? 'continue-after-rest' : 'dismiss-rest-hint' })}>
+          {restEnded ? 'К следующему подходу' : 'К тренировке'}
+        </Button>
+      </Stack>
+    );
+  }
 
   return (
     <Stack className={layout.section} gap="md">
@@ -269,6 +290,10 @@ export function WorkoutPlayerScreen() {
   const [confirmation, setConfirmation] = useState<'finish' | 'cancel' | null>(null);
   const [painSessionId, setPainSessionId] = useState<string | null>(null);
   const [painAction, setPainAction] = useState<'pausing' | 'finishing' | 'finish-error' | null>(null);
+  const [restHintsEnabled, setRestHintsEnabled] = useLocalStorage({
+    key: `${player.key}:rest-hints`, defaultValue: true, getInitialValueInEffect: false,
+    deserialize: (value) => value !== 'false',
+  });
   const navigate = useNavigate();
 
   const storageError = status === 'storage-error' && (
@@ -307,8 +332,11 @@ export function WorkoutPlayerScreen() {
   const painOpen = painSessionId === session.id;
   const painBusy = painAction === 'pausing' || painAction === 'finishing';
   const hasWork = stats.exercises > 0 || stats.sets > 0;
+  const restHint = restHintsEnabled && !paused && !painOpen && confirmation === null
+    ? currentRestHint(session.progress.restHints) : undefined;
 
-  const send: Send = (action) => player.act(session.id, session.version, action);
+  const send: Send = (action) => player.act(session.id, session.version,
+    action.type === 'confirm' ? { ...action, restHintsEnabled } : action);
 
   async function leave() {
     if (paused || await send({ type: 'pause' })) void navigate({ to: '/' });
@@ -371,7 +399,7 @@ export function WorkoutPlayerScreen() {
             <Text className={layout.muted} size="sm">Упражнение {position} из {planSteps.length}</Text>
             <Progress value={progress} aria-label="Прогресс по плану" />
           </Stack>
-          <CurrentExercise key={current.item.id} session={session} step={current} send={send} />
+          <CurrentExercise key={current.item.id} session={session} step={current} send={send} restHint={restHint} />
         </>
       ) : (
         <Stack className={layout.section}>
@@ -379,6 +407,12 @@ export function WorkoutPlayerScreen() {
           <Text>Можно завершить тренировку и посмотреть итог.</Text>
         </Stack>
       )}
+      <Switch size="md" label="Подсказки между подходами" className={styles.hintToggle} checked={restHintsEnabled}
+        onChange={(event) => {
+          const enabled = event.currentTarget.checked;
+          setRestHintsEnabled(enabled);
+          if (!enabled && session.progress.restHints?.open) void send({ type: 'dismiss-rest-hint' });
+        }} />
       <div className={styles.footer}>
         <Button size="md" variant={current ? 'subtle' : 'filled'}
           onClick={() => { if (stats.pending > 0) setConfirmation('finish'); else void finish(false); }}>

@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { generateWorkout } from '../workout-engine/generate-workout';
 import { testCatalog } from '../workout-engine/workout-test-catalog';
 import { playerReplacementOptions } from './replacement';
+import { currentRestHint } from './rest-hints';
 import {
   createWorkoutSession,
   elapsedWorkoutTime,
@@ -87,6 +88,84 @@ describe('session player', () => {
     const done = send(nextSet, { type: 'confirm' }, 90_000);
     expect(sessionStats(done)).toMatchObject({ exercises: 1, sets: 2, skipped: 0 });
     expect(current(done).item.exerciseId).not.toBe('pull-a');
+  });
+
+  it('only opens a hint after a confirmed set and uses workout time without pauses', () => {
+    const confirm = { type: 'confirm', restHintsEnabled: true } as const;
+    const timed = send(start(), { type: 'start-timer' }, 1000);
+    expect(currentRestHint(send(timed, confirm, 421_000).progress.restHints)).toBeUndefined();
+
+    const session = go(start(), 'pull-a', 2000);
+    const paused = send(session, { type: 'pause' }, 61_000);
+    expect(send(paused, confirm, 661_000)).toBe(paused);
+    const resumed = send(paused, { type: 'resume' }, 661_000);
+    expect(send(resumed, confirm, 1_020_999).progress.restHints).toBeUndefined();
+
+    const rest = send(resumed, confirm, 1_021_000);
+    expect(current(rest).timer?.kind).toBe('rest');
+    expect(currentRestHint(rest.progress.restHints)).toMatch(/воды/);
+    const sameRest = send(rest, { type: 'pause-timer' }, 1_022_000);
+    expect(sameRest.progress.restHints).toEqual(rest.progress.restHints);
+    const pausedAgain = send(sameRest, { type: 'pause' }, 1_023_000);
+    const resumedAgain = send(pausedAgain, { type: 'resume' }, 1_024_000);
+    expect(resumedAgain.progress.restHints).toMatchObject({ shown: 1, open: false, lastShownAtMs: 420_000 });
+    expect(currentRestHint(resumedAgain.progress.restHints)).toBeUndefined();
+  });
+
+  it('also shows hints between single-set exercises without replaying dismissed topics after reload', () => {
+    const items = plan.items.flatMap((item) => item.dose.kind === 'reps' ? [{ ...item, dose: { ...item.dose, sets: 1 } }] : []);
+    const session = createWorkoutSession({ ...plan, items }, sessionId, 1000, new Set());
+    const confirm = { type: 'confirm', restHintsEnabled: true } as const;
+    const disabled = send(session, { ...confirm, restHintsEnabled: false }, 421_000);
+    expect(disabled.progress.restHints).toBeUndefined();
+
+    const first = send(disabled, confirm, 422_000);
+    expect(current(first).timer).toBeNull();
+    expect(currentRestHint(first.progress.restHints)).toMatch(/воды/);
+    const dismissed = send(first, { type: 'dismiss-rest-hint' }, 423_000);
+    const reopened = v.parse(workoutSessionSchema, JSON.parse(JSON.stringify(dismissed)));
+    expect(currentRestHint(reopened.progress.restHints)).toBeUndefined();
+    const tooSoon = send(reopened, confirm, 841_999);
+    expect(currentRestHint(tooSoon.progress.restHints)).toBeUndefined();
+    const second = send(tooSoon, confirm, 842_000);
+    expect(currentRestHint(second.progress.restHints)).toMatch(/дыханию/);
+    const navigated = go(second, items[0]!.exerciseId, 843_000);
+    expect(currentRestHint(navigated.progress.restHints)).toBeUndefined();
+    expect(navigated.progress.restHints?.shown).toBe(2);
+  });
+
+  it('shows each of the three reminders once and stops at the last set', () => {
+    const confirm = { type: 'confirm', restHintsEnabled: true } as const;
+    let session = start();
+    const shown = new Set<string>();
+    let now = 421_000;
+    // Use real rest transitions so later sets can also reach the seven-minute threshold.
+    while (session.progress.currentId) {
+      const step = current(session);
+      if (step.item.dose.kind === 'timed') {
+        session = send(session, { type: 'skip-exercise' }, now);
+        continue;
+      }
+      const next = send(session, confirm, now);
+      expect(next).not.toBe(session);
+      const reminder = currentRestHint(next.progress.restHints);
+      if (reminder) {
+        expect(shown.has(reminder)).toBe(false);
+        shown.add(reminder);
+      }
+      session = send(next, { type: 'dismiss-rest-hint' }, now);
+      now += 421_000;
+      if (session.progress.currentId && current(session).timer?.kind === 'rest') {
+        session = send(session, { type: 'continue-after-rest' }, now);
+      }
+    }
+    expect(shown.size).toBe(3);
+    const last = plan.items.find(({ dose }) => dose.kind === 'reps');
+    if (!last || last.dose.kind !== 'reps') throw new Error('Expected a set');
+    const lastOnly = createWorkoutSession({ ...plan, items: [{ ...last, dose: { ...last.dose, sets: 1 } }] }, sessionId, 1000, new Set());
+    const completed = send(lastOnly, confirm, 421_000);
+    expect(completed.progress.currentId).toBeNull();
+    expect(completed.progress.restHints).toBeUndefined();
   });
 
   it('keeps elapsed time and a running timer frozen on workout pause and resumes both correctly', () => {

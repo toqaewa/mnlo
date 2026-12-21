@@ -45,3 +45,8 @@
   flex-wrap: wrap;
   gap: 8px;
 }
+
+.hintToggle :global(.mantine-Switch-body) {
+  min-height: 44px;
+  align-items: center;
+}
