@@ -1,5 +1,6 @@
 import * as v from 'valibot';
 import { planSchema, sessionStatuses, workoutItemSchema, type WorkoutItem, type WorkoutPlan } from '../workout';
+import { isShavasana } from '../yoga';
 import { nextRestHint, restHintsSchema } from './rest-hints';
 
 const uuid = v.pipe(v.string(), v.uuid());
@@ -38,6 +39,7 @@ export const workoutSessionSchema = v.pipe(
       activeSinceMs: v.nullable(nonnegativeInteger),
       earlyFinish: v.boolean(),
       restHints: v.optional(restHintsSchema),
+      shavasanaStarted: v.optional(v.literal(true)),
     }),
   }),
   v.check(({ status, finishedAtMs, startedAtMs, progress }) => {
@@ -78,6 +80,7 @@ type StepAction =
 
 export type PlayerAction = StepAction
   | { type: 'go-to'; itemId: string }
+  | { type: 'start-shavasana' }
   | { type: 'dismiss-rest-hint' }
   | { type: 'pause' }
   | { type: 'resume' }
@@ -119,10 +122,15 @@ export function elapsedWorkoutTime(session: WorkoutSession, now: number) {
   return elapsedMs + (activeSinceMs === null ? 0 : Math.max(0, now - activeSinceMs));
 }
 
+export function sessionPlanSteps(session: WorkoutSession) {
+  const { steps, shavasanaStarted } = session.progress;
+  return shavasanaStarted ? steps : steps.filter(({ item }) => !isShavasana(item));
+}
+
 export function sessionStats(session: WorkoutSession) {
-  const { steps } = session.progress;
+  const steps = sessionPlanSteps(session);
   return {
-    exercises: steps.filter((step) => step.status === 'completed').length,
+    exercises: steps.filter((step) => step.status === 'completed' && !step.item.yoga?.transition).length,
     sets: steps.reduce((sum, step) => sum + step.completedSets, 0),
     skipped: steps.filter((step) => step.status === 'skipped').length,
     pending: steps.filter((step) => step.status === 'pending').length,
@@ -147,7 +155,7 @@ function updateStep(step: SessionStep, action: StepAction, now: number): Session
 
   switch (action.type) {
     case 'start-timer':
-      return dose.kind === 'timed' && !timer
+      return dose.kind === 'timed' && !timer && !item.yoga?.transition
         ? { ...step, timer: runningTimer('work', dose.durationSeconds * 1000, now) }
         : step;
     case 'pause-timer':
@@ -174,7 +182,8 @@ function updateStep(step: SessionStep, action: StepAction, now: number): Session
       return timer?.kind === 'rest' && remaining === 0 ? { ...step, timer: null } : step;
     case 'confirm':
       if (dose.kind === 'timed') {
-        return timer?.kind === 'work' && remaining === 0 ? { ...step, status: 'completed', timer: null } : step;
+        const ready = item.yoga?.transition || (timer?.kind === 'work' && (item.yoga || remaining === 0));
+        return ready ? { ...step, status: 'completed', timer: null } : step;
       }
       if (timer) return step;
       const completedSets = step.completedSets + 1;
@@ -230,14 +239,25 @@ export function updateWorkoutSession(session: WorkoutSession, action: PlayerActi
   }
   if (action.type === 'go-to') {
     if (action.itemId === progress.currentId ||
-      !progress.steps.some((step) => step.item.id === action.itemId && step.status !== 'replaced')) return session;
+      !sessionPlanSteps(session).some((step) => step.item.id === action.itemId && step.status !== 'replaced')) return session;
     const steps = current?.timer
       ? changeStep({ ...current, timer: pausedTimer(current.timer, now, false) })
       : progress.steps;
     return { ...session, version: nextVersion, progress: { ...closeRestHint(), steps, currentId: action.itemId } };
   }
+  if (action.type === 'start-shavasana') {
+    if (!session.plan.yoga || session.status !== 'active' || progress.currentId !== null ||
+      progress.shavasanaStarted || sessionStats(session).pending > 0) return session;
+    const first = progress.steps.find(({ item }) => isShavasana(item));
+    if (!first) return session;
+    return {
+      ...session, version: nextVersion,
+      progress: { ...progress, currentId: first.item.id, shavasanaStarted: true },
+    };
+  }
   if (action.type === 'finish') {
-    const { exercises, sets, pending } = sessionStats(session);
+    const { exercises, sets } = sessionStats(session);
+    const pending = progress.steps.some(({ item, status }) => status === 'pending' && !isShavasana(item));
     const completed = !action.cancel && (exercises > 0 || sets > 0);
     return {
       ...session,
@@ -250,7 +270,7 @@ export function updateWorkoutSession(session: WorkoutSession, action: PlayerActi
         currentId: null,
         elapsedMs: elapsedWorkoutTime(session, now),
         activeSinceMs: null,
-        earlyFinish: completed && pending > 0,
+        earlyFinish: completed && pending,
       },
     };
   }
@@ -259,7 +279,7 @@ export function updateWorkoutSession(session: WorkoutSession, action: PlayerActi
   }
 
   if (action.type === 'replace') {
-    if (action.item.phase !== current.item.phase || action.item.dose.kind !== current.item.dose.kind ||
+    if (session.plan.yoga || action.item.phase !== current.item.phase || action.item.dose.kind !== current.item.dose.kind ||
       progress.steps.some(({ item }) => item.id === action.item.id || item.exerciseId === action.item.exerciseId)) return session;
     if (action.item.dose.kind === 'reps' && current.item.dose.kind === 'reps' && current.completedSets > 0 &&
       action.item.dose.sets !== current.item.dose.sets - current.completedSets) return session;
@@ -273,13 +293,14 @@ export function updateWorkoutSession(session: WorkoutSession, action: PlayerActi
   const next = updateStep(current, action, now);
   if (next === current) return session;
   const steps = changeStep(next);
+  const canAdvance = (step: SessionStep) => step.status === 'pending' &&
+    (progress.shavasanaStarted || !isShavasana(step.item));
   const following = next.status === 'pending' ? next : (
-    steps.slice(index + 1).find((step) => step.status === 'pending') ??
-    steps.slice(0, index).find((step) => step.status === 'pending')
+    steps.slice(index + 1).find(canAdvance) ?? steps.slice(0, index).find(canAdvance)
   );
   const leavesBreak = action.type === 'confirm' || action.type === 'continue-after-rest' || action.type === 'skip-exercise';
   const updated = { ...(leavesBreak ? closeRestHint() : progress), steps, currentId: following?.item.id ?? null };
-  if (action.type === 'confirm' && action.restHintsEnabled &&
+  if (action.type === 'confirm' && action.restHintsEnabled && !session.plan.yoga &&
     current.item.dose.kind === 'reps' && following?.item.dose.kind === 'reps') {
     const restHints = nextRestHint(progress.restHints, elapsedWorkoutTime(session, now));
     if (restHints) updated.restHints = restHints;

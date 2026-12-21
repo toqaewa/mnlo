@@ -6,6 +6,7 @@ import { approvedExercises, exerciseCatalog } from '../data/catalog';
 import { categories, categoryLabels, workoutDurations, type Category, type WorkoutRequest } from '../domain/workout';
 import { postponeWorkoutMessage, workoutMode, type WorkoutCheckIn } from '../domain/workout-check-in';
 import { generateWorkout } from '../domain/workout-engine/generate-workout';
+import { createYogaPlan } from '../domain/yoga';
 import { useExercisePreferences } from './exercise-preference-context';
 import { WorkoutCheckInFields } from './workout-check-in-fields';
 import { newWorkoutSeed, useWorkoutContext, useWorkoutSession, workoutPreferences } from './workout-context';
@@ -63,6 +64,14 @@ export function TodayScreen() {
           <Button component={Link} to="/workout/active" size="md">{active.status === 'paused' ? 'Открыть тренировку' : 'Продолжить тренировку'}</Button>
         </Stack>
       )}
+      <Stack className={layout.section} align="start" gap="xs">
+        <Title order={2}>Йога</Title>
+        <Text>Практика с приветствиями Солнцу и Луне, балансами и растяжкой.</Text>
+        <Button size="md" variant="light" disabled={postponed} onClick={() => {
+          setPreview({ plan: createYogaPlan(exerciseCatalog.version), saveId: crypto.randomUUID() });
+          void navigate({ to: '/workout/preview' });
+        }}>Посмотреть план йоги</Button>
+      </Stack>
       {!available ? (
         <div className={layout.section}>
           <Text>Тренировки появятся, когда будут готовы проверенные упражнения.</Text>

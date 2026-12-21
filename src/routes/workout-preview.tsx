@@ -1,4 +1,4 @@
-import { Alert, Button, Modal, Stack, Text, TextInput, Title } from '@mantine/core';
+import { Alert, Button, Modal, Stack, Switch, Text, TextInput, Title } from '@mantine/core';
 import { Link, useNavigate } from '@tanstack/react-router';
 import { useMemo, useState } from 'react';
 import layout from '../app/layout.module.css';
@@ -7,6 +7,7 @@ import { workoutDurations, type WorkoutItem } from '../domain/workout';
 import { postponeWorkoutMessage, workoutMode, type WorkoutCheckIn } from '../domain/workout-check-in';
 import { generateWorkout, workoutPhaseBudgets, workoutWarnings } from '../domain/workout-engine/generate-workout';
 import { replacementOptions } from '../domain/workout-engine/replace-exercise';
+import { createYogaPlan, shavasanaSeconds, yogaCatalogIds } from '../domain/yoga';
 import { useExercisePreferences } from './exercise-preference-context';
 import { SavedProgramsStatus } from './saved-programs';
 import { newWorkoutSeed, useSavedPrograms, useWorkoutContext, useWorkoutSession, workoutPreferences, type WorkoutPreview } from './workout-context';
@@ -49,10 +50,13 @@ export function WorkoutPreviewScreen() {
 
   const { plan, saveId } = preview;
   const stored = savedPrograms.programs.find(({ workout }) => workout.id === saveId);
-  const warnings = workoutWarnings(plan, exerciseCatalog);
+  const warnings = plan.yoga ? [] : workoutWarnings(plan, exerciseCatalog);
   const programName = name ?? plan.title;
   const excluded = new Set(personalPreferences.excludedIds);
-  const conflicts = plan.items.filter((item) => !approvedExercises.has(item.exerciseId) || excluded.has(item.exerciseId));
+  const conflicts = plan.items
+    .filter((item) => !item.yoga || yogaCatalogIds.some((id) => id === item.exerciseId))
+    .filter((item) => !approvedExercises.has(item.exerciseId) || excluded.has(item.exerciseId));
+  const conflictNames = [...new Set(conflicts.map((item) => approvedExercises.get(item.exerciseId)?.name ?? item.nameSnapshot))];
   const postponeDraft = workoutMode(answersDraft ?? undefined) === 'postpone';
   const mainItems = plan.items.filter(({ phase }) => phase === 'main');
   const mainSeconds = mainItems.reduce((seconds, item) => seconds + item.estimatedSeconds, 0);
@@ -64,7 +68,7 @@ export function WorkoutPreviewScreen() {
     if (conflicts.length || !preferences.known || starting || painOpen || answersDraft || session.active) return;
     setStarting(true);
     setError('');
-    const unilateralIds = new Set(plan.items.filter((item) => approvedExercises.get(item.exerciseId)?.unilateral)
+    const unilateralIds = new Set(plan.items.filter((item) => !item.yoga && approvedExercises.get(item.exerciseId)?.unilateral)
       .map((item) => item.exerciseId));
     const result = await player.start(plan, unilateralIds, preview?.sourceWorkoutId);
     setStarting(false);
@@ -153,10 +157,22 @@ export function WorkoutPreviewScreen() {
   return (
     <Stack gap="lg">
       <Stack gap="xs" align="start">
-        <Button component={Link} to="/" size="sm" variant="subtle">К настройкам тренировки</Button>
+        <Button component={Link} to="/" size="sm" variant="subtle">{plan.yoga ? 'На сегодня' : 'К настройкам тренировки'}</Button>
         <Title order={1} className={layout.title}>{plan.title}</Title>
         <Text size="lg">Оценка · {formatWorkoutTime(plan.estimatedSeconds)}</Text>
-        <Text size="sm" className={layout.muted}>Выбрано {plan.requestedMinutes} мин. Ожидание тренажёров может добавить время.</Text>
+        {plan.yoga ? (
+          <>
+            <Text size="sm">С шавасаной · {formatWorkoutTime(plan.estimatedSeconds + shavasanaSeconds(plan))}. Выбор будет в конце.</Text>
+            <Text>Подготовь коврик и свободное место у стены.</Text>
+            <Switch size="md" label="Использовать йога-блок в Треугольнике"
+              description="Вариант без блока — лёгкое касание голени."
+              checked={plan.yoga.useBlock} disabled={starting} onChange={(event) => {
+                const next = createYogaPlan(exerciseCatalog.version, event.currentTarget.checked);
+                setPreview({ ...preview, plan: { ...next, title: plan.title }, saveId: crypto.randomUUID() });
+                setError('');
+              }} />
+          </>
+        ) : <Text size="sm" className={layout.muted}>Выбрано {plan.requestedMinutes} мин. Ожидание тренажёров может добавить время.</Text>}
       </Stack>
       {request && (
         <Stack gap="xs" align="start">
@@ -213,7 +229,12 @@ export function WorkoutPreviewScreen() {
         <Stack gap="xs" align="start">
           {conflicts.length > 0 && (
             <Alert color="lavender" role="status">
-              Замени упражнения, которые сейчас недоступны или исключены. {conflicts.map((item) => item.nameSnapshot).join(', ')}.
+              {plan.yoga ? (
+                <Stack gap="xs">
+                  <Text size="sm">Для этой последовательности нужны упражнения, которые сейчас недоступны или исключены. {conflictNames.join(', ')}.</Text>
+                  <Link className={styles.actionLink} to="/exercises">Открыть каталог</Link>
+                </Stack>
+              ) : <>Замени упражнения, которые сейчас недоступны или исключены. {conflictNames.join(', ')}.</>}
             </Alert>
           )}
           {session.status === 'storage-error' && (
@@ -225,7 +246,7 @@ export function WorkoutPreviewScreen() {
           <div className={styles.actions}>
             <Button size="md" loading={starting}
               disabled={conflicts.length > 0 || !preferences.known || session.status === 'loading' || painOpen || answersDraft !== null}
-              onClick={() => void startWorkout()}>Начать тренировку</Button>
+              onClick={() => void startWorkout()}>{plan.yoga ? 'Начать йогу' : 'Начать тренировку'}</Button>
             <Button size="md" variant="light" disabled={starting} onClick={() => setPainOpen(true)}>Мне больно</Button>
           </div>
         </Stack>
@@ -240,11 +261,11 @@ export function WorkoutPreviewScreen() {
           </Stack>
         </Alert>
       )}
-      <WorkoutPlanSections plan={plan} actions={replacement} />
+      <WorkoutPlanSections plan={plan} actions={plan.yoga ? undefined : replacement} />
       {error && !answersDraft && <Alert color="red" role="alert">{error}</Alert>}
-      <Button size="md" variant="light" disabled={!preferences.known} onClick={rebuild}>
+      {!plan.yoga && <Button size="md" variant="light" disabled={!preferences.known} onClick={rebuild}>
         Пересобрать тренировку
-      </Button>
+      </Button>}
       <Stack gap="sm" className={layout.section} align="start">
         {stored ? (
           <>

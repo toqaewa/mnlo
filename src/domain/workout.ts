@@ -43,6 +43,9 @@ const uuid = v.pipe(v.string(), v.uuid());
 export const workoutPhases = ['warmup', 'main', 'cooldown'] as const;
 export type WorkoutPhase = (typeof workoutPhases)[number];
 
+export const yogaSections = ['setup', 'sun', 'warriors', 'balance', 'stretch', 'moon', 'shavasana'] as const;
+export type YogaSection = (typeof yogaSections)[number];
+
 const doseSchema = v.variant('kind', [
   v.object({
     kind: v.literal('reps'),
@@ -68,6 +71,11 @@ export const workoutItemSchema = v.object({
     movementPattern: text,
     primaryMuscles: v.array(text),
   })),
+  yoga: v.optional(v.object({
+    section: v.picklist(yogaSections),
+    instructions: text,
+    transition: v.optional(v.literal(true)),
+  })),
 });
 
 export const planSchema = v.object({
@@ -79,6 +87,7 @@ export const planSchema = v.object({
   requestedMinutes: positiveInteger,
   estimatedSeconds: positiveInteger,
   items: v.pipe(v.array(workoutItemSchema), v.nonEmpty()),
+  yoga: v.optional(v.object({ useBlock: v.boolean() })),
 });
 
 export type Dose = v.InferOutput<typeof doseSchema>;
