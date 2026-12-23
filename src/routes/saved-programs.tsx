@@ -1,12 +1,15 @@
 import { Alert, Button, Group, Modal, NativeSelect, Stack, Text, TextInput, Title } from '@mantine/core';
-import { Link, useNavigate } from '@tanstack/react-router';
-import { useState } from 'react';
+import { Link, useNavigate, useSearch } from '@tanstack/react-router';
+import { ArrowLeft, ChevronRight } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
 import layout from '../app/layout.module.css';
 import { approvedExercises, exerciseCatalog } from '../data/catalog';
+import type { Exercise } from '../domain/exercise';
 import type { WorkoutItem } from '../domain/workout';
 import { replacementOptions } from '../domain/workout-engine/replace-exercise';
 import { planExercise } from '../domain/workout-engine/workout-item';
 import { useExercisePreferences } from './exercise-preference-context';
+import { ExerciseTechnique } from './exercise-technique';
 import { useSavedPrograms, useWorkoutContext, workoutPreferences } from './workout-context';
 import { formatWorkoutTime, WorkoutPlanSections } from './workout-plan';
 import styles from './workout.module.css';
@@ -41,15 +44,17 @@ export function SavedProgramsScreen() {
       <Title order={1} className={layout.title}>Мои программы</Title>
       <SavedProgramsStatus />
       {visible.length > 0 ? (
-        <ul className={`${styles.list} ${styles.programs}`} role="list">
+        <ul className={`${styles.list} ${styles.workoutList}`} role="list">
           {visible.map(({ workout, pending, conflict }) => (
             <li key={workout.id}>
-              <Link className={styles.programLink} to="/workouts/$id" params={{ id: workout.id }}>
-                <Text fw={650}>{workout.name}</Text>
-                <Text size="sm" className={layout.muted}>
-                  {formatWorkoutTime(workout.plan.estimatedSeconds)}
-                  {conflict ? ' · Есть две версии' : pending ? ' · Ожидает синхронизации' : ''}
-                </Text>
+              <Link className={styles.workoutLink} to="/workouts/$id" params={{ id: workout.id }}>
+                <Stack gap={4}>
+                  <Text fw={650}>{workout.name}</Text>
+                  <Text size="sm" className={layout.muted}>Около {formatWorkoutTime(workout.plan.estimatedSeconds)}</Text>
+                  {conflict ? <Text size="sm">Есть две версии</Text>
+                    : pending && <Text size="sm">Ожидает синхронизации</Text>}
+                </Stack>
+                <ChevronRight size={20} aria-hidden="true" />
               </Link>
             </li>
           ))}
@@ -107,6 +112,7 @@ function ProgramEditor({ entry, close }: { entry: ProgramEntry; close: () => voi
   const [replacementFor, setReplacementFor] = useState<string | null>(null);
   const [error, setError] = useState('');
   const [saving, setSaving] = useState(false);
+  const [technique, setTechnique] = useState<Exercise | null>(null);
 
   function changeItems(items: WorkoutItem[]) {
     setPlan((current) => ({ ...current, items, estimatedSeconds: items.reduce((sum, item) => sum + item.estimatedSeconds, 0) }));
@@ -131,8 +137,10 @@ function ProgramEditor({ entry, close }: { entry: ProgramEntry; close: () => voi
         )}
         <Group gap="xs">
           <Button size="sm" variant="subtle" disabled={!preferences.known} aria-expanded={replace}
+            aria-label={`Заменить · ${item.nameSnapshot}`}
             onClick={() => setReplacementFor(replace ? null : item.id)}>Заменить</Button>
           <Button size="sm" variant="subtle" disabled={plan.items.length === 1 || leaveMain}
+            aria-label={`Убрать упражнение · ${item.nameSnapshot}`}
             onClick={() => changeItems(plan.items.filter((old) => old.id !== item.id))}>Убрать упражнение</Button>
         </Group>
         {replace && (
@@ -164,16 +172,20 @@ function ProgramEditor({ entry, close }: { entry: ProgramEntry; close: () => voi
       if (saved) close();
       else setError('Не удалось сохранить изменения. Если программа обновилась, открой редактор заново.');
     }}>
-      <Stack gap="lg">
+      <Stack gap="sm">
         <TextInput label="Название программы" value={name} onChange={(event) => setName(event.currentTarget.value)} required size="md" />
-        <Text>Оценка · {formatWorkoutTime(plan.estimatedSeconds)}</Text>
-        <WorkoutPlanSections plan={plan} actions={actions} />
+        <Text className={layout.muted} size="sm">Около {formatWorkoutTime(plan.estimatedSeconds)}</Text>
         {error && <Alert color="red" role="alert">{error}</Alert>}
-        <Group>
-          <Button type="submit" size="md" loading={saving} disabled={!name.trim()}>Сохранить изменения</Button>
+        <Group gap="xs" className={styles.editActions}>
+          <Button type="submit" size="sm" loading={saving} disabled={!name.trim()}>Сохранить изменения</Button>
           <Button type="button" size="sm" variant="subtle" onClick={close}>Отмена</Button>
         </Group>
+        <Stack gap="xs"><WorkoutPlanSections plan={plan} actions={actions} openTechnique={setTechnique} /></Stack>
       </Stack>
+      <Modal opened={technique !== null} onClose={() => setTechnique(null)} title={technique?.name}
+        closeButtonProps={{ 'aria-label': 'Закрыть' }}>
+        {technique && <Stack gap="sm"><ExerciseTechnique exercise={technique} /></Stack>}
+      </Modal>
     </form>
   );
 }
@@ -182,16 +194,30 @@ export function SavedProgramScreen({ id }: { id: string }) {
   const { programs, status } = useSavedPrograms();
   const { programs: store, setPreview } = useWorkoutContext();
   const navigate = useNavigate();
+  const { phase } = useSearch({ from: '/private/workouts/$id' });
   const [editing, setEditing] = useState(false);
+  const previousEditing = useRef(editing);
+  const heading = useRef<HTMLHeadingElement>(null);
   const [deleting, setDeleting] = useState(false);
   const [error, setError] = useState('');
   const entry = programs.find(({ workout }) => workout.id === id);
   const deletingOnServer = entry?.operation === 'delete';
 
+  useEffect(() => {
+    if (previousEditing.current !== editing) heading.current?.focus();
+    previousEditing.current = editing;
+  }, [editing]);
+
   return (
-    <Stack gap="lg">
-      <div><Button component={Link} to="/workouts" size="sm" variant="subtle">К моим программам</Button></div>
-      <Title order={1} className={layout.title}>{entry?.workout.name ?? 'Программа'}</Title>
+    <Stack gap="sm" className={styles.detailsScreen}>
+      <Stack gap={6} align="start">
+        <Button component={Link} to="/workouts" size="sm" variant="subtle" className={styles.backButton}
+          leftSection={<ArrowLeft size={18} aria-hidden="true" />}>К моим программам</Button>
+        <Title ref={heading} tabIndex={-1} order={1} className={`${layout.title} ${styles.compactTitle}`}>
+          {entry ? (editing ? 'Редактирование программы' : entry.workout.name)
+            : status === 'idle' ? 'Программа недоступна' : 'Программа'}
+        </Title>
+      </Stack>
       <SavedProgramsStatus />
       {entry && (
         <>
@@ -200,25 +226,28 @@ export function SavedProgramScreen({ id }: { id: string }) {
             <ProgramEditor entry={entry} close={() => setEditing(false)} />
           ) : (
             <>
-              <Text size="lg">Оценка · {formatWorkoutTime(entry.workout.plan.estimatedSeconds)}</Text>
+              <Text size="lg" fw={650}>Около {formatWorkoutTime(entry.workout.plan.estimatedSeconds)}</Text>
               {entry.pending && <Text size="sm" className={layout.muted}>Сохранена на устройстве. Ожидает синхронизации.</Text>}
               <Group gap="xs">
                 <Button size="md" onClick={() => {
                   setPreview({
                     plan: { ...entry.workout.plan, title: entry.workout.name },
-                    sourceWorkoutId: entry.workout.id, saveId: crypto.randomUUID(),
+                    sourceWorkoutId: entry.workout.id,
+                    returnTo: { kind: 'program', id: entry.workout.id },
+                    saveId: crypto.randomUUID(),
                   });
                   void navigate({ to: '/workout/preview' });
                 }}>К запуску тренировки</Button>
                 <Button size="sm" variant="light" onClick={() => setEditing(true)}>Редактировать</Button>
               </Group>
-              <WorkoutPlanSections plan={entry.workout.plan} />
+              <Stack gap="xs"><WorkoutPlanSections plan={entry.workout.plan} program={{ id, phase }} /></Stack>
               <div><Button size="sm" variant="subtle" onClick={() => { setError(''); setDeleting(true); }}>
                 Удалить программу
               </Button></div>
             </>
           )}
-          <Modal opened={deleting} onClose={() => setDeleting(false)} title="Удалить программу?">
+          <Modal opened={deleting} onClose={() => setDeleting(false)} title="Удалить программу?"
+            closeButtonProps={{ 'aria-label': 'Закрыть' }}>
             <Stack gap="sm">
               <Text>Из списка будет удалена программа «{entry.workout.name}». Проведённые тренировки останутся в истории.</Text>
               {error && <Alert color="red" role="alert">{error}</Alert>}
@@ -233,7 +262,6 @@ export function SavedProgramScreen({ id }: { id: string }) {
           </Modal>
         </>
       )}
-      {!entry && status === 'idle' && <Text>Программа недоступна. Открой список, чтобы выбрать другую.</Text>}
     </Stack>
   );
 }

@@ -47,6 +47,9 @@ export function PrivateLayout({ auth, userId }: { auth: ReadyAuth; userId: strin
     removeItem: (key) => window.localStorage.removeItem(key),
   }, supabase && createSessionRepository(supabase, userId)));
   const showTabs = !matchRoute({ to: '/workout/active' });
+  const previewTab = path === '/workout/preview' && preview
+    ? preview.returnTo?.kind === 'program' ? '/workouts' : preview.returnTo?.kind === 'history' ? '/history' : '/'
+    : undefined;
 
   useEffect(() => {
     if (!path) return;
@@ -137,35 +140,40 @@ export function PrivateLayout({ auth, userId }: { auth: ReadyAuth; userId: strin
   }
 
   return (
-    <div className={styles.shell}>
+    <div className={showTabs ? `${styles.shell} ${styles.withTabs}` : styles.shell}>
       <button className={styles.skip} onClick={() => content.current?.focus()}>
         К содержимому
       </button>
-      <header className={styles.header}>
-        <span className={styles.brand} role="img" aria-label="Мило">MNLO</span>
-        {showTabs && <Button size="md" variant="subtle" loading={pending} onClick={signOut}>Выйти</Button>}
-      </header>
+      <div id="app-scroll-pane" className={styles.scrollPane}>
+        <header className={styles.header}>
+          <span className={styles.brand} role="img" aria-label="Мило">MNLO</span>
+          {showTabs && <Button size="md" variant="subtle" loading={pending} onClick={signOut}>Выйти</Button>}
+        </header>
 
-      <main ref={content} id="main-content" className={styles.content} tabIndex={-1}>
-        {__MNLO_DEV_MOCK__ && <Text mb="md" className={styles.muted}>Режим разработки</Text>}
-        {error && <Alert mb="md" color="red" role="alert">{error}</Alert>}
-        <ExercisePreferenceContext.Provider value={preferences}>
-          <WorkoutContext.Provider value={{ preview, setPreview, programs, player }}>
-            <SessionSyncStatus />
-            <Outlet />
-          </WorkoutContext.Provider>
-        </ExercisePreferenceContext.Provider>
-      </main>
+        <main ref={content} id="main-content" className={styles.content} tabIndex={-1}>
+          {__MNLO_DEV_MOCK__ && <Text mb="md" className={styles.muted}>Режим разработки</Text>}
+          {error && <Alert mb="md" color="red" role="alert">{error}</Alert>}
+          <ExercisePreferenceContext.Provider value={preferences}>
+            <WorkoutContext.Provider value={{ preview, setPreview, programs, player }}>
+              <SessionSyncStatus />
+              <Outlet />
+            </WorkoutContext.Provider>
+          </ExercisePreferenceContext.Provider>
+        </main>
+      </div>
 
       {showTabs && (
-        <nav className={styles.tabs} aria-label="Основная навигация">
-          {tabs.map(({ to, label, Icon }) => (
-            <Link key={to} to={to} className={styles.tab} activeOptions={{ exact: to === '/' }}>
-              <Icon size={20} strokeWidth={1.6} aria-hidden="true" />
-              <span>{label}</span>
-            </Link>
-          ))}
-        </nav>
+        <div className={styles.tabBar}>
+          <nav className={styles.tabs} aria-label="Основная навигация">
+            {tabs.map(({ to, label, Icon }) => (
+              <Link key={to} to={to} className={styles.tab} activeOptions={{ exact: to === '/' }}
+                aria-current={previewTab === to ? 'location' : undefined}>
+                <Icon size={18} strokeWidth={1.6} aria-hidden="true" />
+                <span>{label}</span>
+              </Link>
+            ))}
+          </nav>
+        </div>
       )}
     </div>
   );

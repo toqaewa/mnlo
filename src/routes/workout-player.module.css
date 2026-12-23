@@ -1,3 +1,13 @@
+.screen .exercise {
+  padding: clamp(16px, 4vw, 28px);
+  border-radius: 22px;
+}
+
+.exercise .exerciseTitle {
+  font-size: clamp(2rem, 7vw, 3rem);
+  line-height: 1.04;
+}
+
 .figure {
   display: block;
   width: min(100%, 22rem);
@@ -34,10 +44,28 @@
 }
 
 .header {
-  display: flex;
-  justify-content: space-between;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.15fr) minmax(0, 1fr);
   gap: 8px;
+}
+
+.screen :global(.mantine-Button-root) {
+  height: auto;
+  max-width: 100%;
+  padding-block: 8px;
+}
+
+.screen :global(.mantine-Button-label) {
+  white-space: normal;
+  text-align: center;
+}
+
+.header :global(.mantine-Button-root) {
+  padding-inline: 3px;
+}
+
+.timerControl:global(.mantine-Button-root) {
+  padding-inline: 8px;
 }
 
 .footer {

@@ -1,20 +1,3 @@
-.choices {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr));
-  gap: 8px;
-}
-
-.choice {
-  min-height: 44px;
-  height: auto;
-  padding: 8px 10px;
-}
-
-.choice :global(.mantine-Button-label) {
-  white-space: normal;
-  text-align: center;
-}
-
 .actions {
   display: flex;
   flex-wrap: wrap;
@@ -70,9 +53,66 @@
   padding-bottom: 0;
 }
 
-.programLink {
-  display: block;
+.planPhase {
+  border: 1px solid var(--mnlo-line);
+  border-radius: 16px;
+  background: var(--mnlo-surface);
+}
+
+.planPhase summary {
+  display: flex;
+  min-height: 48px;
+  align-items: center;
+  padding: 8px 14px;
+  list-style: none;
+  border-radius: inherit;
+  cursor: pointer;
+}
+
+.planPhase summary::-webkit-details-marker {
+  display: none;
+}
+
+.planPhase .phaseHeading {
+  display: flex;
+  width: 100%;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  font-size: 1.5rem;
+  line-height: 1.1;
+}
+
+.phaseHeading > :first-child {
+  flex: 1 1 8rem;
+  min-width: 0;
+}
+
+.phaseDuration {
+  font-family: var(--mantine-font-family);
+  font-weight: 400;
+}
+
+.phaseHeading svg {
+  color: var(--mnlo-accent);
+}
+
+.planPhase[open] .phaseHeading svg {
+  transform: rotate(180deg);
+}
+
+.phaseContent {
+  margin-inline: 14px;
+  padding-block: 12px;
+  border-top: 1px solid var(--mnlo-line);
+}
+
+.workoutLink {
+  display: grid;
   min-height: 44px;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
   padding: 16px;
   border: 1px solid var(--mnlo-line);
   border-radius: 18px;
@@ -81,11 +121,39 @@
   text-decoration: none;
 }
 
-.programLink:hover {
+.workoutLink > svg {
+  color: var(--mnlo-accent);
+}
+
+.workoutLink:hover {
   border-color: var(--mnlo-accent);
 }
 
-.programs {
+.workoutList {
   display: grid;
   gap: 10px;
+}
+
+.detailsScreen .compactTitle {
+  font-size: clamp(2rem, 7vw, 3rem);
+  line-height: 1.04;
+}
+
+.detailsScreen :global(.mantine-Button-root) {
+  height: auto;
+  max-width: 100%;
+  padding-block: 8px;
+}
+
+.detailsScreen :global(.mantine-Button-label) {
+  white-space: normal;
+  text-align: center;
+}
+
+.detailsScreen .backButton {
+  padding-inline: 4px;
+}
+
+.editActions :global(.mantine-Button-root) {
+  padding-inline: 12px;
 }

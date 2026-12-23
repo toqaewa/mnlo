@@ -1,7 +1,7 @@
 import { Alert, Button, Group, Modal, Progress, Stack, Switch, Text, Title } from '@mantine/core';
 import { useLocalStorage } from '@mantine/hooks';
 import { Link, useNavigate } from '@tanstack/react-router';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import layout from '../app/layout.module.css';
 import { approvedExercises, exerciseCatalog } from '../data/catalog';
 import { playerReplacementOptions } from '../domain/player/replacement';
@@ -17,6 +17,7 @@ import {
 import { workoutPhases, yogaSections } from '../domain/workout';
 import { isShavasana, yogaSectionLabels } from '../domain/yoga';
 import { useExercisePreferences } from './exercise-preference-context';
+import { SessionResult, stepStatus } from './session-result';
 import { useWorkoutContext, useWorkoutSession, workoutPreferences } from './workout-context';
 import { WorkoutPainModal } from './workout-pain-modal';
 import styles from './workout-player.module.css';
@@ -47,36 +48,39 @@ function clockText(milliseconds: number) {
   return `${String(Math.floor(seconds / 60)).padStart(2, '0')}:${String(seconds % 60).padStart(2, '0')}`;
 }
 
-function StepTimer({ timer, paused, now, send, yoga = false }: {
+function StepTimer({ timer, paused, send, yoga = false, renderAction }: {
   timer: NonNullable<SessionStep['timer']>;
   paused: boolean;
-  now: number;
   send: Send;
   yoga?: boolean;
+  renderAction: (ended: boolean) => ReactNode;
 }) {
-  const secondsLeft = remainingTime(timer.clock, now);
+  const now = useClock(timer.clock.state === 'running');
+  const remaining = remainingTime(timer.clock, now);
+  const ended = remaining === 0;
   const title = timer.kind === 'rest' ? 'Отдых' : 'Таймер упражнения';
 
   return (
-    <Stack gap="xs" align="start">
-      <Title order={3}>{title}</Title>
-      <Text className={styles.timer} role="timer" aria-label={title} aria-live="off">{clockText(secondsLeft)}</Text>
-      {secondsLeft === 0 && <Text role="status">Отсчёт завершён</Text>}
+    <Stack gap={6}>
+      <Title order={2} size="h4">{title}</Title>
+      <Text className={styles.timer} role="timer" aria-label={title} aria-live="off">{clockText(remaining)}</Text>
+      {ended && <Text role="status">Отсчёт завершён</Text>}
+      {renderAction(ended)}
       {!paused && (
         <Group gap="xs">
-          {secondsLeft > 0 && (
+          {!ended && (
             <>
-              <Button size="sm" variant="light" onClick={() => void send({
+              <Button size="sm" variant="light" className={styles.timerControl} onClick={() => void send({
                 type: timer.clock.state === 'running' ? 'pause-timer' : 'resume-timer',
               })}>
                 {timer.clock.state === 'running' ? 'Пауза таймера' : 'Продолжить отсчёт'}
               </Button>
-              {!yoga && <Button size="sm" variant="subtle" onClick={() => void send({ type: 'skip-timer' })}>
+              {!yoga && <Button size="sm" variant="subtle" className={styles.timerControl} onClick={() => void send({ type: 'skip-timer' })}>
                 Пропустить отсчёт
               </Button>}
             </>
           )}
-          {!yoga && <Button size="sm" variant="subtle" onClick={() => void send({ type: 'extend-timer' })}>Ещё 15 сек</Button>}
+          {!yoga && <Button size="sm" variant="subtle" className={styles.timerControl} onClick={() => void send({ type: 'extend-timer' })}>Ещё 15 сек</Button>}
         </Group>
       )}
     </Stack>
@@ -94,8 +98,7 @@ function CurrentExercise({ session, step, send, restHint }: {
   const { item, timer } = step;
   const { dose, yoga } = item;
   const paused = session.status === 'paused';
-  const now = useClock(timer?.clock.state === 'running');
-  const remaining = timer ? remainingTime(timer.clock, now) : 0;
+  const now = useClock(replacing && timer?.clock.state === 'running');
   const exercise = approvedExercises.get(item.exerciseId);
   const preferences = useExercisePreferences();
   const options = !yoga && replacing && preferences.known
@@ -106,36 +109,69 @@ function CurrentExercise({ session, step, send, restHint }: {
     heading.current?.focus();
   }, [restHint]);
 
+  const panel = `${layout.section} ${styles.exercise}`;
   if (restHint) {
-    const restEnded = timer?.kind === 'rest' && remaining === 0;
-    return (
-      <Stack className={layout.section} gap="md" align="start">
-        <Title ref={heading} tabIndex={-1} order={1} className={layout.title}>Между подходами</Title>
-        {timer?.kind === 'rest' && <StepTimer timer={timer} paused={paused} now={now} send={send} />}
+    const renderHint = (restEnded: boolean) => (
+      <>
         <Text>{restHint}</Text>
         <Button size="md" onClick={() => void send({ type: restEnded ? 'continue-after-rest' : 'dismiss-rest-hint' })}>
           {restEnded ? 'К следующему подходу' : 'К тренировке'}
         </Button>
+      </>
+    );
+    return (
+      <Stack className={panel} gap="sm">
+        <Title ref={heading} tabIndex={-1} order={1} className={`${layout.title} ${styles.exerciseTitle}`}>Между подходами</Title>
+        {timer?.kind === 'rest'
+          ? <StepTimer timer={timer} paused={paused} send={send} renderAction={renderHint} />
+          : renderHint(false)}
       </Stack>
     );
   }
 
-  return (
-    <Stack className={layout.section} gap="md">
-      <Text className={layout.muted} size="sm">{yoga ? yogaSectionLabels[yoga.section] : phaseLabels[item.phase]}</Text>
-      <Title ref={heading} tabIndex={-1} order={1} className={layout.title}>{item.nameSnapshot}</Title>
-      {exercise?.image && <img className={styles.figure} src={import.meta.env.BASE_URL + exercise.image} alt={exercise.imageAlt} />}
-      <Text size="lg" fw={650}>
-        {yoga ? formatYogaDose(item) : dose.kind === 'reps'
-          ? step.status !== 'pending'
-            ? `${dose.sets} × ${dose.reps} повторений${step.unilateral ? ' на сторону' : ''}`
-            : timer
-            ? `Выполнено подходов · ${step.completedSets} из ${dose.sets}`
-            : `Подход ${step.completedSets + 1} из ${dose.sets} · ${dose.reps} повторений${step.unilateral ? ' на сторону' : ''}`
-          : formatWorkoutTime(dose.durationSeconds)}
-      </Text>
+  const canAct = step.status === 'pending' && !paused;
+  function confirm(label: string, variant: 'filled' | 'light' = 'filled') {
+    return <Button size="md" variant={variant} onClick={() => void send({ type: 'confirm' })}>{label}</Button>;
+  }
 
-      {yoga ? <Text>{yoga.instructions}</Text> : exercise ? (
+  return (
+    <Stack className={panel} gap="sm">
+      <Stack gap={6}>
+        <Text className={layout.muted} size="sm">{yoga ? yogaSectionLabels[yoga.section] : phaseLabels[item.phase]}</Text>
+        <Title ref={heading} tabIndex={-1} order={1} className={`${layout.title} ${styles.exerciseTitle}`}>{item.nameSnapshot}</Title>
+        <Text size="lg" fw={650}>
+          {yoga ? formatYogaDose(item) : dose.kind === 'reps'
+            ? step.status !== 'pending'
+              ? `${dose.sets} × ${dose.reps} повторений${step.unilateral ? ' на сторону' : ''}`
+              : timer
+              ? `Выполнено подходов · ${step.completedSets} из ${dose.sets}`
+              : `Подход ${step.completedSets + 1} из ${dose.sets} · ${dose.reps} повторений${step.unilateral ? ' на сторону' : ''}`
+            : formatWorkoutTime(dose.durationSeconds)}
+        </Text>
+      </Stack>
+
+      {yoga && <Text>{yoga.instructions}</Text>}
+      {step.status !== 'pending' ? <Text role="status">{stepStatus(step)}</Text>
+        : paused && <Text role="status">Тренировка на паузе</Text>}
+      {timer ? (
+        <StepTimer timer={timer} paused={paused} send={send} yoga={Boolean(yoga)} renderAction={(ended) => {
+          if (!canAct) return null;
+          if (timer.kind === 'rest') {
+            return ended && (
+              <Button size="md" onClick={() => void send({ type: 'continue-after-rest' })}>К следующему подходу</Button>
+            );
+          }
+          if (yoga) return ended ? confirm('Готово') : confirm('Закончить раньше', 'light');
+          return ended && confirm('Подтвердить выполнение');
+        }} />
+      ) : canAct && (
+        yoga?.transition ? confirm('Готово') : dose.kind === 'reps' ? confirm('Подход выполнен') : (
+          <Button size="md" onClick={() => void send({ type: 'start-timer' })}>Начать отсчёт</Button>
+        )
+      )}
+
+      {exercise?.image && <img className={styles.figure} src={import.meta.env.BASE_URL + exercise.image} alt={exercise.imageAlt} />}
+      {!yoga && (exercise ? (
         <details className={styles.technique}>
           <summary>Техника</summary>
           <Stack gap="xs" mt="xs">
@@ -145,28 +181,10 @@ function CurrentExercise({ session, step, send, restHint }: {
             <Text><strong>Дыхание</strong> · {exercise.breathing}</Text>
           </Stack>
         </details>
-      ) : <Text size="sm" className={layout.muted}>Карточка техники сейчас недоступна.</Text>}
+      ) : <Text size="sm" className={layout.muted}>Карточка техники сейчас недоступна.</Text>)}
 
-      {timer && <StepTimer timer={timer} paused={paused} now={now} send={send} yoga={Boolean(yoga)} />}
-      {step.status !== 'pending' ? (
-        <Text role="status">{stepStatus(step)}</Text>
-      ) : paused ? (
-        <Text role="status">Тренировка на паузе</Text>
-      ) : (
+      {canAct && (
         <>
-          {timer?.kind === 'rest' && remaining === 0 && (
-            <Button size="md" onClick={() => void send({ type: 'continue-after-rest' })}>К следующему подходу</Button>
-          )}
-          {!timer && dose.kind === 'timed' && !yoga?.transition && (
-            <Button size="md" onClick={() => void send({ type: 'start-timer' })}>Начать отсчёт</Button>
-          )}
-          {(yoga?.transition || (dose.kind === 'reps' && !timer) || (timer?.kind === 'work' && (yoga || remaining === 0))) && (
-            <Button size="md" variant={yoga && timer && remaining > 0 ? 'light' : 'filled'} onClick={() => void send({ type: 'confirm' })}>
-              {yoga
-                ? (timer && remaining > 0 ? 'Закончить раньше' : 'Готово')
-                : (dose.kind === 'reps' ? 'Подход выполнен' : 'Подтвердить выполнение')}
-            </Button>
-          )}
           <Group gap="xs">
             <Button size="sm" variant="subtle" onClick={() => void send({ type: 'skip-exercise' })}>
               {yoga ? 'Пропустить шаг' : 'Пропустить упражнение'}
@@ -207,31 +225,25 @@ function CurrentExercise({ session, step, send, restHint }: {
   );
 }
 
-function stepStatus(step: SessionStep) {
-  const { dose } = step.item;
-  const sets = dose.kind === 'reps' ? `${step.completedSets} из ${dose.sets} подходов` : '';
-  switch (step.status) {
-    case 'completed': return sets ? `Выполнено · ${sets}` : 'Выполнено';
-    case 'skipped': return step.completedSets ? `Пропущено · ${sets}` : 'Пропущено';
-    case 'replaced': return step.completedSets ? `Заменено · ${sets}` : 'Заменено';
-    case 'pending': return step.completedSets ? sets : 'В плане';
-  }
-}
-
 function SessionPlan({ session, select, leave }: {
   session: WorkoutSession;
   select: (id: string) => void;
   leave: () => void;
 }) {
+  const heading = useRef<HTMLHeadingElement>(null);
   const steps = sessionPlanSteps(session);
   const sections = session.plan.yoga
     ? yogaSections.map((section) => ({ label: yogaSectionLabels[section], steps: steps.filter(({ item }) => item.yoga?.section === section) }))
       .filter((section) => section.steps.length > 0)
     : workoutPhases.map((phase) => ({ label: phaseLabels[phase], steps: steps.filter(({ item }) => item.phase === phase) }));
 
+  useEffect(() => {
+    heading.current?.focus();
+  }, []);
+
   return (
     <Stack gap="md">
-      <Title order={1} className={layout.title}>План тренировки</Title>
+      <Title ref={heading} tabIndex={-1} order={1} className={layout.title}>План тренировки</Title>
       {sections.map(({ label, steps: sectionSteps }) => (
           <Stack className={layout.section} key={label} gap="xs">
             <Title order={2}>{label}</Title>
@@ -255,43 +267,6 @@ function SessionPlan({ session, select, leave }: {
           </Stack>
       ))}
       <Button size="md" variant="subtle" onClick={leave}>На сегодня</Button>
-    </Stack>
-  );
-}
-
-export function SessionResult({ session, history = false }: { session: WorkoutSession; history?: boolean }) {
-  const stats = sessionStats(session);
-  const completed = session.status === 'completed';
-  const yoga = Boolean(session.plan.yoga);
-  const steps = sessionPlanSteps(session);
-  const recorded = history ? steps : steps.filter((step) =>
-    step.status === 'completed' || step.status === 'skipped' || step.completedSets > 0);
-  return (
-    <Stack gap="lg">
-      <Title order={1} className={layout.title}>{yoga ? (completed ? 'Практика завершена' : 'Практика отменена')
-        : (completed ? 'Тренировка завершена' : 'Тренировка отменена')}</Title>
-      <Stack className={layout.section} gap="xs">
-        <Title order={2}>{session.plan.title}</Title>
-        {session.progress.earlyFinish && <Text size="sm" className={layout.muted}>Досрочное завершение</Text>}
-        <Text>Время без пауз · {formatWorkoutTime(Math.floor(session.progress.elapsedMs / 1000))}</Text>
-        <Text>{yoga ? 'Выполнено поз и упражнений' : 'Выполнено упражнений'} · {stats.exercises}</Text>
-        {!yoga && <Text>Выполнено подходов · {stats.sets}</Text>}
-        <Text>{yoga ? 'Пропущено шагов' : 'Пропущено упражнений'} · {stats.skipped}</Text>
-      </Stack>
-      {recorded.length > 0 && (
-        <Stack className={layout.section} gap="sm">
-          <Title order={2}>{history ? 'Ход тренировки' : 'Что получилось сделать'}</Title>
-          <ul className={styles.list} role="list">
-            {recorded.map((step) => (
-              <li key={step.item.id} className={styles.row}>
-                <Text fw={650}>{step.item.nameSnapshot}</Text>
-                <Text size="sm" className={layout.muted}>{stepStatus(step)}</Text>
-              </li>
-            ))}
-          </ul>
-        </Stack>
-      )}
-      {!history && <div><Button component={Link} to="/" size="md">На сегодня</Button></div>}
     </Stack>
   );
 }
@@ -391,16 +366,17 @@ export function WorkoutPlayerScreen() {
   }
 
   return (
-    <Stack gap="lg">
+    <Stack gap="sm" className={styles.screen}>
       <div className={styles.header}>
-        <Button size="md" variant="subtle" onClick={() => setShowPlan((value) => !value)}>
+        <Button size="sm" variant="subtle" aria-expanded={showPlan} onClick={() => setShowPlan((value) => !value)}>
           {showPlan ? (yoga ? 'К практике' : 'К упражнению') : 'Весь план'}
         </Button>
-        <Button size="md" variant={paused ? 'filled' : 'light'}
+        <Button size="sm" variant={paused ? 'filled' : 'light'}
+          aria-label={paused ? 'Продолжить тренировку' : 'Пауза тренировки'}
           onClick={() => void send({ type: paused ? 'resume' : 'pause' })}>
-          {paused ? 'Продолжить тренировку' : 'Пауза тренировки'}
+          {paused ? 'Продолжить' : 'Пауза'}
         </Button>
-        <Button size="md" variant="light" onClick={reportPain}>Мне больно</Button>
+        <Button size="sm" variant="subtle" onClick={reportPain}>Мне больно</Button>
       </div>
       {storageError}
       {showPlan ? (
@@ -410,9 +386,9 @@ export function WorkoutPlayerScreen() {
         }} />
       ) : current ? (
         <>
-          <Stack gap="xs">
+          <Stack gap={4}>
             <Text className={layout.muted} size="sm">{yoga ? 'Шаг' : 'Упражнение'} {position} из {planSteps.length}</Text>
-            <Progress value={progress} aria-label="Прогресс по плану" />
+            <Progress size="sm" value={progress} aria-label="Прогресс по плану" />
           </Stack>
           <CurrentExercise key={current.item.id} session={session} step={current} send={send} restHint={restHint} />
           {current === firstShavasanaStep && current.status === 'pending' && (

@@ -1,7 +1,7 @@
-import { Alert, Anchor, Button, NativeSelect, Stack, Text, TextInput, Title } from '@mantine/core';
-import { Link } from '@tanstack/react-router';
-import { ArrowLeft, ChevronRight, Search } from 'lucide-react';
-import { useState } from 'react';
+import { Alert, Anchor, Button, Group, NativeSelect, Stack, Text, TextInput, Title } from '@mantine/core';
+import { Link, useNavigate, useSearch } from '@tanstack/react-router';
+import { ArrowLeft, ChevronDown, ChevronRight, Search } from 'lucide-react';
+import { useRef } from 'react';
 import { exerciseCatalog } from '../data/catalog';
 import { isApproved } from '../domain/catalog';
 import { emptyCatalogFilters, filterExercises, type CatalogFilters } from '../domain/catalog-search';
@@ -12,9 +12,13 @@ import {
   preferenceLabels,
   type Exercise,
 } from '../domain/exercise';
+import type { WorkoutPhase } from '../domain/workout';
 import layout from '../app/layout.module.css';
 import styles from './exercise-catalog.module.css';
 import { useExercisePreferences } from './exercise-preference-context';
+import { ExercisePreferenceStatus } from './exercise-preference-status';
+import { ExerciseTechnique } from './exercise-technique';
+import { useWorkoutContext } from './workout-context';
 
 const { exercises } = exerciseCatalog;
 
@@ -36,41 +40,21 @@ const preferenceOptions = [
   { value: 'excluded', label: preferenceLabels.excluded },
 ];
 
-function PreferenceStatus({ preferences }: { preferences: ReturnType<typeof useExercisePreferences> }) {
-  if (preferences.status === 'sync-error' || preferences.status === 'storage-error') {
-    return (
-      <Alert color="red" role="alert">
-        <Stack gap="xs" align="start">
-          <Text size="sm">
-            {preferences.status === 'storage-error'
-              ? 'Не удалось прочитать или сохранить отметки на этом устройстве.'
-              : preferences.unsynced
-                ? 'Отметки сохранены на устройстве. Синхронизация пока недоступна.'
-                : 'Не удалось загрузить отметки. Проверь интернет.'}
-          </Text>
-          <Button size="sm" variant="subtle" onClick={preferences.refresh}>Повторить</Button>
-        </Stack>
-      </Alert>
-    );
-  }
-  if (preferences.status === 'loading') return <Text role="status" size="sm">Загружаем отметки…</Text>;
-  if (preferences.status === 'saving' && preferences.unsynced) {
-    return <Text role="status" size="sm">Сохраняем отметки…</Text>;
-  }
-  return null;
-}
-
-function ExerciseLink({ exercise }: { exercise: Exercise }) {
+function ExerciseLink({ exercise, search }: {
+  exercise: Exercise;
+  search?: Partial<CatalogFilters> & { planPhase?: WorkoutPhase; programId?: string };
+}) {
   const { values } = useExercisePreferences();
   const preference = values.get(exercise.id);
   return (
-    <Link className={styles.exerciseLink} to="/exercises/$id" params={{ id: exercise.id }}>
+    <Link className={styles.exerciseLink} to="/exercises/$id" params={{ id: exercise.id }} search={search}>
       <div>
         <div className={styles.exerciseTitle}>{exercise.name}</div>
         <Text size="sm" className={layout.muted}>
           {exercise.equipment.map((item) => equipmentLabels[item]).join(', ')}
         </Text>
         {preference && <Text size="sm" className={styles.indicator}>{preferenceLabels[preference]}</Text>}
+        {!isApproved(exercise) && <Text size="sm" className={layout.muted}>Черновик</Text>}
       </div>
       <ChevronRight size={20} aria-hidden="true" />
     </Link>
@@ -78,17 +62,31 @@ function ExerciseLink({ exercise }: { exercise: Exercise }) {
 }
 
 export function ExerciseCatalogScreen() {
-  const [filters, setFilters] = useState(emptyCatalogFilters);
+  const search = useSearch({ from: '/private/exercises' });
+  const navigate = useNavigate({ from: '/exercises' });
+  const searchInput = useRef<HTMLInputElement>(null);
   const preferences = useExercisePreferences();
+  const filters: CatalogFilters = {
+    query: search.query ?? emptyCatalogFilters.query,
+    muscle: search.muscle ?? null,
+    equipment: search.equipment ?? null,
+    preference: search.preference ?? null,
+  };
   const found = filterExercises(exercises, filters, preferences.values);
-  const hasFilters = Boolean(filters.query || filters.muscle || filters.equipment || filters.preference);
+  const selectedLabels = [
+    filters.muscle && muscleLabels[filters.muscle],
+    filters.equipment && equipmentLabels[filters.equipment],
+    filters.preference && preferenceLabels[filters.preference],
+  ].filter(Boolean);
+  const hasFilters = Boolean(filters.query || selectedLabels.length);
+  const resultsReady = !filters.preference || preferences.known;
 
   function setFilter<K extends keyof CatalogFilters>(name: K, value: CatalogFilters[K]) {
-    setFilters((current) => ({ ...current, [name]: value }));
+    void navigate({ to: '/exercises', search: { ...search, [name]: value || undefined }, replace: true, resetScroll: false });
   }
 
   return (
-    <Stack gap="lg">
+    <Stack gap="sm" className={styles.catalog}>
       <Title order={1} className={layout.title}>Упражнения</Title>
       {!exercises.length ? (
         <div className={layout.section}>
@@ -96,17 +94,21 @@ export function ExerciseCatalogScreen() {
         </div>
       ) : (
         <>
-          {__MNLO_DEV_MOCK__ && (
-            <Alert color="lavender" title="Проверка каталога">
-              Пилотные карточки доступны для просмотра. Технику и иллюстрации предстоит утвердить.
-            </Alert>
-          )}
-          <Stack className={styles.filters} gap="sm">
-            <TextInput
-              type="search" label="Поиск упражнений" placeholder="Например, тяга"
-              value={filters.query} onChange={(event) => setFilter('query', event.currentTarget.value)}
-              size="md" leftSection={<Search size={18} aria-hidden="true" />}
-            />
+          <TextInput
+            ref={searchInput} type="search" label="Поиск упражнений" placeholder="Например, тяга"
+            value={filters.query} onChange={(event) => setFilter('query', event.currentTarget.value)}
+            size="md" leftSection={<Search size={18} aria-hidden="true" />}
+          />
+          <details className={styles.filters}>
+            <summary>
+              <span>
+                <Text component="span" fw={650}>Фильтры</Text>
+                {selectedLabels.length > 0 && (
+                  <Text component="span" display="block" size="sm" className={layout.muted}>{selectedLabels.join(' · ')}</Text>
+                )}
+              </span>
+              <ChevronDown size={18} aria-hidden="true" />
+            </summary>
             <div className={styles.filterFields}>
               <NativeSelect
                 label="Мышцы" data={muscleOptions} size="md" value={filters.muscle ?? ''}
@@ -122,22 +124,28 @@ export function ExerciseCatalogScreen() {
                 onChange={(event) => setFilter('preference', (event.currentTarget.value || null) as CatalogFilters['preference'])}
               />
             </div>
-            {hasFilters && (
-              <Button size="sm" variant="subtle" onClick={() => setFilters(emptyCatalogFilters)}>
-                Сбросить фильтры
-              </Button>
+          </details>
+          <ExercisePreferenceStatus preferences={preferences} />
+          <Group justify="space-between" gap={4}>
+            {resultsReady && (
+              <Text size="sm" className={layout.muted} role="status">{found.length ? `Найдено упражнений · ${found.length}` : 'Ничего не найдено'}</Text>
             )}
-          </Stack>
-          <PreferenceStatus preferences={preferences} />
-          {found.length ? (
+            {hasFilters && (
+              <Button size="sm" variant="subtle" onClick={(event) => {
+                if (event.detail === 0) searchInput.current?.focus({ preventScroll: true });
+                void navigate({ to: '/exercises', search: {}, replace: true, resetScroll: false });
+              }}>Сбросить фильтры</Button>
+            )}
+          </Group>
+          {resultsReady && (found.length ? (
             <ul className={styles.list} aria-label="Результаты поиска" role="list">
-              {found.map((exercise) => <li key={exercise.id}><ExerciseLink exercise={exercise} /></li>)}
+              {found.map((exercise) => <li key={exercise.id}><ExerciseLink exercise={exercise} search={search} /></li>)}
             </ul>
           ) : (
             <div className={layout.section}>
-              <Text role="status">Ничего не найдено. Попробуй изменить поиск или фильтры.</Text>
+              <Text>Попробуй изменить поиск или сбросить фильтры.</Text>
             </div>
-          )}
+          ))}
         </>
       )}
     </Stack>
@@ -146,11 +154,24 @@ export function ExerciseCatalogScreen() {
 
 export function ExerciseDetailScreen({ id }: { id: string }) {
   const preferences = useExercisePreferences();
+  const { preview } = useWorkoutContext();
+  const { planPhase, programId, ...catalogFilters } = useSearch({ from: '/private/exercises/$id' });
   const exercise = exercises.find((candidate) => candidate.id === id);
-  const back = (
-    <Button component={Link} to="/exercises" size="md" variant="subtle" leftSection={<ArrowLeft size={18} aria-hidden="true" />}>
+  const back = programId ? (
+    <Link to="/workouts/$id" params={{ id: programId }} search={{ phase: planPhase }} className={styles.back}>
+      <ArrowLeft size={18} aria-hidden="true" />
+      К программе
+    </Link>
+  ) : planPhase && preview ? (
+    <Link to="/workout/preview" search={{ phase: planPhase }} className={styles.back}>
+      <ArrowLeft size={18} aria-hidden="true" />
+      К плану тренировки
+    </Link>
+  ) : (
+    <Link to="/exercises" search={catalogFilters} className={styles.back}>
+      <ArrowLeft size={18} aria-hidden="true" />
       К упражнениям
-    </Button>
+    </Link>
   );
 
   if (!exercise) {
@@ -194,25 +215,20 @@ export function ExerciseDetailScreen({ id }: { id: string }) {
         {preference === 'excluded' && (
           <Text size="sm" className={layout.muted}>Мило пропустит упражнение при подборе тренировок.</Text>
         )}
-        <PreferenceStatus preferences={preferences} />
+        <ExercisePreferenceStatus preferences={preferences} />
       </Stack>
 
       <Stack className={layout.section} gap="md">
-        <Title order={2}>Техника</Title>
-        <ol className={styles.steps}>{exercise.instructions.map((step) => <li key={step}>{step}</li>)}</ol>
-        <Title order={2}>Дыхание</Title>
-        <Text>{exercise.breathing}</Text>
-        <Title order={2}>Частые ошибки</Title>
-        <ul className={styles.steps}>
-          {exercise.commonMistakes.map((mistake) => <li key={mistake}>{mistake}</li>)}
-        </ul>
+        <ExerciseTechnique exercise={exercise} />
       </Stack>
 
       <Stack gap="sm">
         <Title order={2}>Альтернативы</Title>
         {alternatives.length ? (
           <ul className={styles.list} role="list">
-            {alternatives.map((alternative) => <li key={alternative.id}><ExerciseLink exercise={alternative} /></li>)}
+            {alternatives.map((alternative) => <li key={alternative.id}>
+              <ExerciseLink exercise={alternative} search={{ ...catalogFilters, planPhase, programId }} />
+            </li>)}
           </ul>
         ) : <Text className={layout.muted}>В каталоге пока нет альтернатив.</Text>}
       </Stack>

@@ -1,0 +1,39 @@
+.screen .title {
+  font-size: clamp(2rem, 7vw, 3rem);
+  line-height: 1.04;
+}
+
+.screen :global(.mantine-Button-root) {
+  height: auto;
+  max-width: 100%;
+  padding-block: 8px;
+}
+
+.screen :global(.mantine-Button-label) {
+  white-space: normal;
+  text-align: center;
+}
+
+.screen .back {
+  padding-inline: 4px;
+}
+
+.launchActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: 8px;
+}
+
+.launchActions .start {
+  flex: 1 1 10rem;
+  padding-inline: 12px;
+}
+
+.launchActions .pain {
+  padding-inline: 10px;
+}
+
+.saveForm {
+  width: 100%;
+}

@@ -1,14 +1,67 @@
 .filters {
-  padding: clamp(16px, 4vw, 24px);
   border: 1px solid var(--mnlo-line);
-  border-radius: 22px;
+  border-radius: 16px;
   background: var(--mnlo-surface);
+}
+
+.filters summary {
+  display: grid;
+  min-height: 44px;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+  list-style: none;
+  color: var(--mnlo-accent);
+  cursor: pointer;
+  border-radius: inherit;
+}
+
+.filters summary::-webkit-details-marker {
+  display: none;
+}
+
+.filters[open] summary svg {
+  transform: rotate(180deg);
 }
 
 .filterFields {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
   gap: 12px;
+  padding: 0 14px 14px;
+}
+
+.back {
+  display: inline-flex;
+  max-width: 100%;
+  min-height: 44px;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 4px;
+  border-radius: 12px;
+  color: var(--mnlo-accent);
+  font-size: 0.875rem;
+  font-weight: 650;
+  text-decoration: none;
+}
+
+.back svg {
+  flex-shrink: 0;
+}
+
+.back:hover {
+  background: var(--mnlo-lavender);
+}
+
+.catalog :global(.mantine-Button-root) {
+  height: auto;
+  max-width: 100%;
+  padding-block: 8px;
+}
+
+.catalog :global(.mantine-Button-label) {
+  white-space: normal;
 }
 
 .list {

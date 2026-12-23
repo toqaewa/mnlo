@@ -97,12 +97,12 @@ export function useAuth(): AuthState {
       const { error } = await client.auth.signInWithPassword({ email, password });
       if (error) {
         if (error.code === 'invalid_credentials') {
-          throw new Error('Проверьте почту и пароль.');
+          throw new Error('Проверь почту и пароль.');
         }
         if (isAuthRetryableFetchError(error)) {
-          throw new Error('Не удалось подключиться. Проверьте интернет и попробуйте ещё раз.');
+          throw new Error('Не удалось подключиться. Проверь интернет и попробуй ещё раз.');
         }
-        throw new Error('Не удалось войти. Попробуйте ещё раз.');
+        throw new Error('Не удалось войти. Попробуй ещё раз.');
       }
     },
     async signOut() {

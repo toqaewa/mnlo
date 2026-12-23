@@ -1,5 +1,6 @@
 import { Alert, Button, Modal, Stack, Switch, Text, TextInput, Title } from '@mantine/core';
-import { Link, useNavigate } from '@tanstack/react-router';
+import { Link, useNavigate, useSearch } from '@tanstack/react-router';
+import { ArrowLeft } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import layout from '../app/layout.module.css';
 import { approvedExercises, exerciseCatalog } from '../data/catalog';
@@ -9,17 +10,20 @@ import { generateWorkout, workoutPhaseBudgets, workoutWarnings } from '../domain
 import { replacementOptions } from '../domain/workout-engine/replace-exercise';
 import { createYogaPlan, shavasanaSeconds, yogaCatalogIds } from '../domain/yoga';
 import { useExercisePreferences } from './exercise-preference-context';
+import { ExercisePreferenceStatus } from './exercise-preference-status';
 import { SavedProgramsStatus } from './saved-programs';
 import { newWorkoutSeed, useSavedPrograms, useWorkoutContext, useWorkoutSession, workoutPreferences, type WorkoutPreview } from './workout-context';
 import { WorkoutCheckInFields } from './workout-check-in-fields';
 import { WorkoutPainModal } from './workout-pain-modal';
 import { formatWorkoutTime, WorkoutPlanSections } from './workout-plan';
+import previewStyles from './workout-preview.module.css';
 import styles from './workout.module.css';
 
 export function WorkoutPreviewScreen() {
   const { preview, setPreview, programs, player } = useWorkoutContext();
   const session = useWorkoutSession();
   const navigate = useNavigate();
+  const { phase } = useSearch({ from: '/private/workout/preview' });
   const savedPrograms = useSavedPrograms();
   const preferences = useExercisePreferences();
   const personalPreferences = useMemo(() => workoutPreferences(preferences.values), [preferences.values]);
@@ -27,6 +31,8 @@ export function WorkoutPreviewScreen() {
   const [name, setName] = useState<string | null>(null);
   const [error, setError] = useState('');
   const [starting, setStarting] = useState(false);
+  const [failedStartId, setFailedStartId] = useState<string | null>(null);
+  const [failedSaveId, setFailedSaveId] = useState<string | null>(null);
   const [painOpen, setPainOpen] = useState(false);
   const [answersDraft, setAnswersDraft] = useState<WorkoutCheckIn | null>(null);
   const request = preview?.request;
@@ -48,7 +54,7 @@ export function WorkoutPreviewScreen() {
     );
   }
 
-  const { plan, saveId } = preview;
+  const { plan, saveId, returnTo } = preview;
   const stored = savedPrograms.programs.find(({ workout }) => workout.id === saveId);
   const warnings = plan.yoga ? [] : workoutWarnings(plan, exerciseCatalog);
   const programName = name ?? plan.title;
@@ -57,6 +63,8 @@ export function WorkoutPreviewScreen() {
     .filter((item) => !item.yoga || yogaCatalogIds.some((id) => id === item.exerciseId))
     .filter((item) => !approvedExercises.has(item.exerciseId) || excluded.has(item.exerciseId));
   const conflictNames = [...new Set(conflicts.map((item) => approvedExercises.get(item.exerciseId)?.name ?? item.nameSnapshot))];
+  const openPhases = new Set(conflicts.map((item) => item.phase));
+  if (phase) openPhases.add(phase);
   const postponeDraft = workoutMode(answersDraft ?? undefined) === 'postpone';
   const mainItems = plan.items.filter(({ phase }) => phase === 'main');
   const mainSeconds = mainItems.reduce((seconds, item) => seconds + item.estimatedSeconds, 0);
@@ -65,15 +73,15 @@ export function WorkoutPreviewScreen() {
     : mood === 'variety' ? 'При равных условиях в приоритете упражнения, которых ещё не было в твоих тренировках.' : null;
 
   async function startWorkout() {
-    if (conflicts.length || !preferences.known || starting || painOpen || answersDraft || session.active) return;
+    if (conflicts.length || !preferences.known || starting || painOpen || answersDraft || session.active || session.status !== 'ready') return;
     setStarting(true);
-    setError('');
+    setFailedStartId(null);
     const unilateralIds = new Set(plan.items.filter((item) => !item.yoga && approvedExercises.get(item.exerciseId)?.unilateral)
       .map((item) => item.exerciseId));
     const result = await player.start(plan, unilateralIds, preview?.sourceWorkoutId);
     setStarting(false);
     if (result === 'started') void navigate({ to: '/workout/active' });
-    if (result === 'error') setError('Не удалось сохранить сессию на этом устройстве. Попробуй ещё раз.');
+    if (result === 'error') setFailedStartId(saveId);
   }
 
   function postponeWorkout() {
@@ -155,52 +163,54 @@ export function WorkoutPreviewScreen() {
   }
 
   return (
-    <Stack gap="lg">
-      <Stack gap="xs" align="start">
-        <Button component={Link} to="/" size="sm" variant="subtle">{plan.yoga ? 'На сегодня' : 'К настройкам тренировки'}</Button>
-        <Title order={1} className={layout.title}>{plan.title}</Title>
-        <Text size="lg">Оценка · {formatWorkoutTime(plan.estimatedSeconds)}</Text>
+    <Stack gap="sm" className={previewStyles.screen}>
+      <Stack gap={6} align="start">
+        <Button size="sm" variant="subtle" className={previewStyles.back}
+          leftSection={<ArrowLeft size={18} aria-hidden="true" />}
+          renderRoot={(props) => returnTo
+            ? <Link {...props} to={returnTo.kind === 'program' ? '/workouts/$id' : '/history/$id'} params={{ id: returnTo.id }} />
+            : <Link {...props} to="/" />}>
+          {returnTo?.kind === 'program' ? 'К программе' : returnTo?.kind === 'history' ? 'К результату'
+            : plan.yoga ? 'На сегодня' : 'К настройкам тренировки'}
+        </Button>
+        <Title order={1} className={`${layout.title} ${previewStyles.title}`}>{plan.title}</Title>
+        <Text size="lg" fw={650}>Около {formatWorkoutTime(plan.estimatedSeconds)}</Text>
         {plan.yoga ? (
           <>
             <Text size="sm">С шавасаной · {formatWorkoutTime(plan.estimatedSeconds + shavasanaSeconds(plan))}. Выбор будет в конце.</Text>
             <Text>Подготовь коврик и свободное место у стены.</Text>
             <Switch size="md" label="Использовать йога-блок в Треугольнике"
               description="Вариант без блока — лёгкое касание голени."
+              styles={{ description: { color: 'var(--mnlo-muted)' } }}
               checked={plan.yoga.useBlock} disabled={starting} onChange={(event) => {
                 const next = createYogaPlan(exerciseCatalog.version, event.currentTarget.checked);
                 setPreview({ ...preview, plan: { ...next, title: plan.title }, saveId: crypto.randomUUID() });
                 setError('');
               }} />
           </>
-        ) : <Text size="sm" className={layout.muted}>Выбрано {plan.requestedMinutes} мин. Ожидание тренажёров может добавить время.</Text>}
+        ) : <Text size="sm" className={layout.muted}>Выбрано {plan.requestedMinutes} мин</Text>}
       </Stack>
-      {request && (
-        <Stack gap="xs" align="start">
-          {(phaseBudgets || moodDescription) && (
-            <Alert color="lavender" title={phaseBudgets ? 'Сегодня полегче' : 'Учтено настроение'} role="status">
-              <Stack gap="xs">
-                {phaseBudgets && (
-                  <>
-                    <Text size="sm">
-                      {checkIn?.wellbeing === 'easier' ? 'Ты отметила, что сегодня хочется полегче.' : 'Ты отметила, что энергии мало.'}
-                      {' '}На основную часть выделено 80% обычного времени — до {formatWorkoutTime(phaseBudgets.main)}.
-                    </Text>
-                    <Text size="sm">
-                      Основная часть · {formatWorkoutTime(mainSeconds)}. Упражнений — {mainItems.length}
-                      {usualMainCount !== null && mainItems.length < usualMainCount ? ` (в обычном плане — ${usualMainCount})` : ''}.
-                    </Text>
-                    {plan.items.some((item) => item.exerciseProfile?.type === 'cardio') && (
-                      <Text size="sm">Для кардио выбери спокойный темп, в котором легко говорить.</Text>
-                    )}
-                  </>
+      {request && (phaseBudgets || moodDescription) && (
+        <Alert color="lavender" title={phaseBudgets ? 'Сегодня полегче' : 'Учтено настроение'} role="status">
+          <Stack gap="xs">
+            {phaseBudgets && (
+              <>
+                <Text size="sm">
+                  {checkIn?.wellbeing === 'easier' ? 'Ты отметила, что сегодня хочется полегче.' : 'Ты отметила, что энергии мало.'}
+                  {' '}На основную часть выделено 80% обычного времени — до {formatWorkoutTime(phaseBudgets.main)}.
+                </Text>
+                <Text size="sm">
+                  Основная часть · {formatWorkoutTime(mainSeconds)}. Упражнений — {mainItems.length}
+                  {usualMainCount !== null && mainItems.length < usualMainCount ? ` (в обычном плане — ${usualMainCount})` : ''}.
+                </Text>
+                {plan.items.some((item) => item.exerciseProfile?.type === 'cardio') && (
+                  <Text size="sm">Для кардио выбери спокойный темп, в котором легко говорить.</Text>
                 )}
-                {moodDescription && <Text size="sm">{moodDescription}</Text>}
-              </Stack>
-            </Alert>
-          )}
-          <Button size="md" variant="subtle" disabled={!preferences.known || starting}
-            onClick={() => { setError(''); setAnswersDraft(checkIn ?? {}); }}>Изменить ответы</Button>
-        </Stack>
+              </>
+            )}
+            {moodDescription && <Text size="sm">{moodDescription}</Text>}
+          </Stack>
+        </Alert>
       )}
       <Modal opened={answersDraft !== null} onClose={closeAnswers} title="Как ты сегодня?"
         closeButtonProps={{ 'aria-label': 'Закрыть' }}>
@@ -226,7 +236,7 @@ export function WorkoutPreviewScreen() {
           <Button component={Link} to="/workout/active" variant="subtle">Открыть текущую тренировку</Button>
         </Alert>
       ) : (
-        <Stack gap="xs" align="start">
+        <Stack gap="xs">
           {conflicts.length > 0 && (
             <Alert color="lavender" role="status">
               {plan.yoga ? (
@@ -237,17 +247,23 @@ export function WorkoutPreviewScreen() {
               ) : <>Замени упражнения, которые сейчас недоступны или исключены. {conflictNames.join(', ')}.</>}
             </Alert>
           )}
-          {session.status === 'storage-error' && (
+          {(session.status === 'storage-error' || failedStartId === saveId) && (
             <Alert color="red" role="alert">
-              Не удалось прочитать данные тренировки на этом устройстве.
-              <Button variant="subtle" onClick={player.reload}>Повторить</Button>
+              <Text size="sm">{failedStartId === saveId ? 'Не удалось сохранить тренировку на этом устройстве.'
+                : 'Не удалось прочитать данные тренировки на этом устройстве.'}</Text>
+              <Button size="sm" variant="subtle" onClick={() => {
+                player.reload();
+                setFailedStartId(null);
+              }}>Повторить проверку</Button>
             </Alert>
           )}
-          <div className={styles.actions}>
-            <Button size="md" loading={starting}
-              disabled={conflicts.length > 0 || !preferences.known || session.status === 'loading' || painOpen || answersDraft !== null}
+          <ExercisePreferenceStatus preferences={preferences} />
+          <div className={previewStyles.launchActions}>
+            <Button size="md" className={previewStyles.start} loading={starting}
+              disabled={conflicts.length > 0 || !preferences.known || session.status !== 'ready' || painOpen || answersDraft !== null}
               onClick={() => void startWorkout()}>{plan.yoga ? 'Начать йогу' : 'Начать тренировку'}</Button>
-            <Button size="md" variant="light" disabled={starting} onClick={() => setPainOpen(true)}>Мне больно</Button>
+            <Button size="sm" variant="light" className={previewStyles.pain} disabled={starting}
+              onClick={() => setPainOpen(true)}>Мне больно</Button>
           </div>
         </Stack>
       )}
@@ -261,11 +277,20 @@ export function WorkoutPreviewScreen() {
           </Stack>
         </Alert>
       )}
-      <WorkoutPlanSections plan={plan} actions={plan.yoga ? undefined : replacement} />
+      <Stack gap="xs">
+        <WorkoutPlanSections plan={plan} actions={plan.yoga ? undefined : replacement} preview={{ openPhases }} />
+      </Stack>
+      {!plan.yoga && <Text size="sm" className={layout.muted}>Ожидание тренажёров может добавить время.</Text>}
       {error && !answersDraft && <Alert color="red" role="alert">{error}</Alert>}
-      {!plan.yoga && <Button size="md" variant="light" disabled={!preferences.known} onClick={rebuild}>
-        Пересобрать тренировку
-      </Button>}
+      {!plan.yoga && (
+        <div className={styles.actions}>
+          <Button size="sm" variant="light" disabled={!preferences.known} onClick={rebuild}>Пересобрать тренировку</Button>
+          {request && (
+            <Button size="sm" variant="subtle" disabled={!preferences.known || starting}
+              onClick={() => { setError(''); setAnswersDraft(checkIn ?? {}); }}>Изменить ответы</Button>
+          )}
+        </div>
+      )}
       <Stack gap="sm" className={layout.section} align="start">
         {stored ? (
           <>
@@ -273,18 +298,21 @@ export function WorkoutPreviewScreen() {
             <Link className={styles.actionLink} to="/workouts/$id" params={{ id: saveId }}>Открыть программу</Link>
           </>
         ) : (
-          <form onSubmit={(event) => {
+          <form className={previewStyles.saveForm} onSubmit={(event) => {
             event.preventDefault();
-            programs.save(saveId, programName, plan);
+            setFailedSaveId(programs.save(saveId, programName, plan) ? null : saveId);
           }}>
             <Stack gap="sm" align="start">
-              <TextInput label="Название программы" size="md" value={programName} required
+              <TextInput label="Название программы" size="md" value={programName} required w="100%"
                 onChange={(event) => setName(event.currentTarget.value)} />
+              {failedSaveId === saveId && (
+                <Alert color="red" role="alert">Не удалось сохранить программу на этом устройстве. Попробуй ещё раз.</Alert>
+              )}
               <Button type="submit" size="md" disabled={!programName.trim()}>Сохранить программу</Button>
             </Stack>
           </form>
         )}
-        <SavedProgramsStatus />
+        {(failedSaveId !== saveId || savedPrograms.status !== 'storage-error') && <SavedProgramsStatus />}
       </Stack>
     </Stack>
   );

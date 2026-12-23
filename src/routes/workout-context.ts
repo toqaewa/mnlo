@@ -8,6 +8,7 @@ export type WorkoutPreview = {
   plan: WorkoutPlan;
   request?: Pick<WorkoutRequest, 'categories' | 'durationMinutes' | 'seed' | 'checkIn' | 'familiarIds'>;
   sourceWorkoutId?: string | null;
+  returnTo?: { kind: 'program' | 'history'; id: string };
   saveId: string;
 };
 

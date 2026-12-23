@@ -1,0 +1,40 @@
+.screen .section {
+  padding: clamp(16px, 4vw, 28px);
+  border-radius: 22px;
+}
+
+.choices {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 4.75rem), 1fr));
+  gap: 8px;
+}
+
+.preset,
+.mobility {
+  grid-column: 1 / -1;
+}
+
+.preset {
+  margin-bottom: 4px;
+}
+
+.screen :global(.mantine-Button-root) {
+  height: auto;
+  max-width: 100%;
+  padding-block: 8px;
+}
+
+.screen :global(.mantine-Button-label) {
+  white-space: normal;
+  text-align: center;
+}
+
+.choices :global(.mantine-Button-root) {
+  padding-inline: 4px;
+}
+
+.actions {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+  gap: 8px;
+}

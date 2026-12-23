@@ -1,13 +1,13 @@
 import { Alert, Button, Stack, Text, Title } from '@mantine/core';
 import { Link, useNavigate } from '@tanstack/react-router';
+import { ArrowLeft, ChevronRight } from 'lucide-react';
 import layout from '../app/layout.module.css';
+import { finishedSessionLabel, SessionResult } from './session-result';
 import { useWorkoutContext, useWorkoutSession } from './workout-context';
 import { formatWorkoutTime } from './workout-plan';
 import styles from './workout.module.css';
-import { SessionResult } from './workout-player';
 
-const dateFormat = new Intl.DateTimeFormat('ru', { dateStyle: 'medium', timeStyle: 'short' });
-const statusLabels = { completed: 'Завершена', cancelled: 'Отменена' };
+const dateFormat = new Intl.DateTimeFormat('ru', { dateStyle: 'short', timeStyle: 'short' });
 
 function HistoryStorageStatus() {
   const { finished, status, syncStatus } = useWorkoutSession();
@@ -31,23 +31,29 @@ export function WorkoutHistoryScreen() {
       <Title order={1} className={layout.title}>История</Title>
       <HistoryStorageStatus />
       {finished.length > 0 ? (
-        <ul className={`${styles.list} ${styles.programs}`} role="list">
+        <ul className={`${styles.list} ${styles.workoutList}`} role="list">
           {finished.map((session) => (
             <li key={session.id}>
-              <Link className={styles.programLink} to="/history/$id" params={{ id: session.id }}>
-                <Text fw={650}>{session.plan.title}</Text>
-                <Text size="sm" className={layout.muted}>{dateFormat.format(session.startedAtMs)}</Text>
-                <Text size="sm">
-                  {session.status === 'completed' ? statusLabels.completed : statusLabels.cancelled}
-                  {' · '}{formatWorkoutTime(Math.floor(session.progress.elapsedMs / 1000))}
-                  {session.progress.earlyFinish && ' · Досрочно'}
-                </Text>
+              <Link className={styles.workoutLink} to="/history/$id" params={{ id: session.id }}>
+                <Stack gap={4}>
+                  <Text fw={650}>{session.plan.title}</Text>
+                  <Text component="time" dateTime={new Date(session.startedAtMs).toISOString()} size="sm" className={layout.muted}>
+                    {dateFormat.format(session.startedAtMs)}
+                  </Text>
+                  <Text size="sm">
+                    {finishedSessionLabel(session)} · {formatWorkoutTime(Math.floor(session.progress.elapsedMs / 1000))}
+                  </Text>
+                </Stack>
+                <ChevronRight size={20} aria-hidden="true" />
               </Link>
             </li>
           ))}
         </ul>
       ) : status === 'ready' && syncStatus !== 'error' && syncStatus !== 'syncing' && (
-        <div className={layout.section}><Text>Здесь появятся итоги твоих тренировок.</Text></div>
+        <Stack className={layout.section} align="start">
+          <Text>Здесь появятся итоги твоих тренировок.</Text>
+          <Button component={Link} to="/" size="md">К подбору тренировки</Button>
+        </Stack>
       )}
     </Stack>
   );
@@ -60,21 +66,28 @@ export function WorkoutHistoryDetail({ id }: { id: string }) {
   const session = finished.find((entry) => entry.id === id);
 
   return (
-    <Stack gap="lg" align="stretch">
-      <div><Button component={Link} to="/history" variant="subtle">К истории</Button></div>
+    <Stack gap="sm" className={styles.detailsScreen}>
+      <div>
+        <Button component={Link} to="/history" size="sm" variant="subtle" className={styles.backButton}
+          leftSection={<ArrowLeft size={18} aria-hidden="true" />}>К истории</Button>
+      </div>
       <HistoryStorageStatus />
       {session ? (
-        <>
-          <Text className={layout.muted}>{dateFormat.format(session.startedAtMs)}</Text>
-          <SessionResult session={session} history />
-          <div>
-            <Button size="md" onClick={() => {
-              setPreview({ plan: session.plan, sourceWorkoutId: session.sourceWorkoutId, saveId: crypto.randomUUID() });
-              void navigate({ to: '/workout/preview' });
-            }}>Повторить тренировку</Button>
-          </div>
-        </>
-      ) : status === 'ready' && syncStatus !== 'error' && syncStatus !== 'syncing' && <Text>Эта тренировка недоступна.</Text>}
+        <SessionResult session={session} history={{
+          date: dateFormat.format(session.startedAtMs),
+          repeat: () => {
+            setPreview({
+              plan: session.plan,
+              sourceWorkoutId: session.sourceWorkoutId,
+              returnTo: { kind: 'history', id: session.id },
+              saveId: crypto.randomUUID(),
+            });
+            void navigate({ to: '/workout/preview' });
+          },
+        }} />
+      ) : status === 'ready' && syncStatus !== 'error' && syncStatus !== 'syncing' && (
+        <Title order={1} className={`${layout.title} ${styles.compactTitle}`}>Тренировка недоступна</Title>
+      )}
     </Stack>
   );
 }

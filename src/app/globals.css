@@ -11,10 +11,6 @@
   --mantine-color-text: var(--mnlo-ink);
 }
 
-html {
-  scroll-padding-bottom: calc(84px + env(safe-area-inset-bottom));
-}
-
 body {
   min-width: 280px;
   min-height: 100dvh;
