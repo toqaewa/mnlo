@@ -10,6 +10,9 @@
 - docs/SUPABASE.md и supabase/migrations/ — backend.
 При противоречии остановись и обозначь его; не придумывай медицинские рекомендации.
 
+## Работа с интерфейсом
+Для проектирования, реализации, полировки и ревью интерфейса используй проектный скил [`mnlo-ui`](.agents/skills/mnlo-ui/SKILL.md).
+
 ## Стек и ограничения
 React, TypeScript strict, Vite, Mantine, TanStack Router с hash history, Supabase JS, Vitest, vite-plugin-pwa, CSS Modules. Valibot для проверки внешних данных при необходимости. Без собственного сервера, ORM, AI API, Redux и лишних абстракций. Библиотека и генератор локальные. Supabase только для Auth и пользовательских данных. Русский интерфейс. GitHub Pages с корректным Vite base; пути ассетов учитывать BASE_URL. Не помещать секретные ключи в VITE_*.
 

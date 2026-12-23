@@ -1,0 +1,13 @@
+# Источники обвязки
+
+Рекомендации ниже адаптированы к продуктовой спецификации Мило, текущим токенам Mantine и сценариям PWA. Обвязка работает на локальных Markdown-файлах. Для обновления сверяй конкретную рекомендацию с проектом и соответствующим первоисточником.
+
+| Источник | Что использовано в Мило |
+| --- | --- |
+| [Impeccable, Paul Bakaus](https://github.com/pbakaus/impeccable) | Формулировка задачи пользователя до реализации, отдельные проходы ревью и полировки, проверка отрисованного экрана. |
+| [UI UX Pro Max](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill) · [релиз v2.15.0](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/releases/tag/v2.15.0) | Одна общая система с решениями по отдельным экранам. Из релиза взяты темы для проверки устойчивости интерфейса: длинный текст, увеличение масштаба, обратная связь у элементов, фокус и состояния загрузки. Токены берём из кода Мило. |
+| [Taste Skill 2.6, Leonxlnx](https://github.com/Leonxlnx/taste-skill/blob/main/skills/taste-skill/SKILL.md) | Направление строится вокруг реального содержимого и нужного действия. Проверяем состояние в браузере с телефона и клавиатуры. Приёмы оформления маркетинговых страниц оставляем в их исходном контексте. |
+| [Vercel Agent Skills](https://github.com/vercel-labs/agent-skills) · [React Best Practices](https://github.com/vercel-labs/agent-skills/tree/main/skills/react-best-practices) | Для клиентского React проверяем область обновлений, владение состоянием и загрузку кода. Рекомендации Next.js, SSR и React Native лежат вне стека проекта. |
+| [Vercel Web Design Guidelines](https://github.com/vercel-labs/agent-skills/tree/main/skills/web-design-guidelines) · [правила, снимок Vercel](https://github.com/vercel-labs/web-interface-guidelines/blob/434b7f91364665f2f733b310ec54809bf8f37937/command.md) | Имена контролов, видимый фокус, адаптация к сенсорному вводу, safe areas, reduced motion и замечания с координатами в коде. Особенности hash-маршрутов и хранения сессии берём из проекта. |
+| [Unslop, Damir Sokolovsky (@heydamir)](https://github.com/heydamir/unslop) · [карточка AgenticSkills](https://agenticskills.io/skills/unslop) | Точечная полировка по наблюдаемым проблемам и спокойная оболочка вокруг функционального содержимого. Оригинальный скил опубликован под [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). |
+| [Frontend Design, Anthropic](https://github.com/anthropics/skills/tree/main/skills/frontend-design) · [карточка AgenticSkills](https://agenticskills.io/skills/frontend-design) | Композиция и типографика помогают разобраться в задаче. Самобытность опирается на материалы Мило и редакционную подачу, заданную продуктом. |
