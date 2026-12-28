@@ -4,6 +4,7 @@ import { defineConfig, loadEnv } from 'vite';
 import { VitePWA } from 'vite-plugin-pwa';
 import exercises from './catalog/exercises.json' with { type: 'json' };
 import { readSupabaseConfig } from './config/supabase-env.ts';
+import { selectYogaImages } from './config/yoga-images.ts';
 import { selectCatalog, validateCatalog } from './src/domain/catalog.ts';
 
 export default defineConfig(({ command, isPreview, mode }) => {
@@ -11,12 +12,13 @@ export default defineConfig(({ command, isPreview, mode }) => {
   const useDevMock = command === 'serve' && !isPreview && env.VITE_DEV_MOCK === 'true';
   const supabase = useDevMock ? null : readSupabaseConfig(env);
   const catalog = selectCatalog(validateCatalog(exercises), useDevMock);
+  const yogaImages = selectYogaImages(useDevMock);
   const base = command === 'build' || isPreview ? '/mnlo/' : '/';
 
   if (command === 'build') {
     const directory = new URL('./public/exercises/', import.meta.url);
     const files = new Set(existsSync(directory) ? readdirSync(directory) : []);
-    for (const { image } of catalog.exercises) {
+    for (const { image } of [...catalog.exercises, ...yogaImages]) {
       if (!files.delete(image.slice('exercises/'.length))) {
         throw new Error(`Отсутствует утверждённая иллюстрация: ${image}`);
       }
@@ -64,6 +66,7 @@ export default defineConfig(({ command, isPreview, mode }) => {
       __MNLO_SUPABASE__: JSON.stringify(supabase),
       __MNLO_DEV_MOCK__: JSON.stringify(useDevMock),
       __MNLO_CATALOG__: JSON.stringify(catalog),
+      __MNLO_YOGA_IMAGES__: JSON.stringify(yogaImages),
     },
   };
 });

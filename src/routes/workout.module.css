@@ -53,6 +53,69 @@
   padding-bottom: 0;
 }
 
+.yogaRow {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.yogaThumbnail {
+  flex: 0 0 clamp(5rem, 28%, 6rem);
+  min-height: 44px;
+}
+
+.yogaThumbnail span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  margin-top: 4px;
+  font-size: 0.875rem;
+  color: var(--mnlo-accent);
+}
+
+.yogaFigure {
+  width: min(100%, 22rem);
+  margin: 0 auto;
+}
+
+.yogaThumbnail img,
+.yogaFigure img {
+  display: block;
+  width: 100%;
+  height: auto;
+  object-fit: contain;
+  border-radius: 12px;
+}
+
+.mirror {
+  transform: scaleX(-1);
+}
+
+.frames {
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+}
+
+.frames button {
+  flex: 0 1 4.75rem;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 2px;
+  border: 2px solid transparent;
+  border-radius: 16px;
+}
+
+.frames button[aria-pressed="true"] {
+  border-color: var(--mnlo-accent);
+}
+
+.frames + figcaption {
+  margin-block: 8px;
+}
+
 .planPhase {
   border: 1px solid var(--mnlo-line);
   border-radius: 16px;

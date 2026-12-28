@@ -22,6 +22,7 @@ import { useWorkoutContext, useWorkoutSession, workoutPreferences } from './work
 import { WorkoutPainModal } from './workout-pain-modal';
 import styles from './workout-player.module.css';
 import { formatWorkoutTime, formatYogaDose, phaseLabels } from './workout-plan';
+import { YogaFigure } from './yoga-figure';
 
 type Send = (action: PlayerAction) => Promise<boolean>;
 
@@ -170,7 +171,9 @@ function CurrentExercise({ session, step, send, restHint }: {
         )
       )}
 
-      {exercise?.image && <img className={styles.figure} src={import.meta.env.BASE_URL + exercise.image} alt={exercise.imageAlt} />}
+      {yoga ? <YogaFigure plan={session.plan} item={item} /> : exercise?.image && (
+        <img className={styles.figure} src={import.meta.env.BASE_URL + exercise.image} alt={exercise.imageAlt} />
+      )}
       {!yoga && (exercise ? (
         <details className={styles.technique}>
           <summary>Техника</summary>

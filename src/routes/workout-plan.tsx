@@ -1,13 +1,14 @@
-import { Button, Stack, Text, Title } from '@mantine/core';
+import { Button, Modal, Stack, Text, Title } from '@mantine/core';
 import { Link } from '@tanstack/react-router';
 import { ChevronDown } from 'lucide-react';
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import layout from '../app/layout.module.css';
 import { approvedExercises } from '../data/catalog';
 import type { Exercise } from '../domain/exercise';
 import { workoutPhases, yogaSections, type WorkoutItem, type WorkoutPhase, type WorkoutPlan } from '../domain/workout';
 import { yogaSectionLabels } from '../domain/yoga';
 import styles from './workout.module.css';
+import { YogaFigure } from './yoga-figure';
 
 export const phaseLabels = { warmup: 'Разминка', main: 'Основная часть', cooldown: 'Заминка' };
 
@@ -31,8 +32,9 @@ export function WorkoutPlanSections({ plan, actions, preview, program, openTechn
   program?: { id: string; phase?: WorkoutPhase };
   openTechnique?: (exercise: Exercise) => void;
 }) {
+  const [pose, setPose] = useState<WorkoutItem | null>(null);
   if (plan.yoga) {
-    return yogaSections.map((section) => {
+    const sections = yogaSections.map((section) => {
       const items = plan.items.filter(({ yoga }) => yoga?.section === section);
       if (!items.length) return null;
       const seconds = items.reduce((sum, item) => sum + item.estimatedSeconds, 0);
@@ -41,15 +43,27 @@ export function WorkoutPlanSections({ plan, actions, preview, program, openTechn
           <summary>{yogaSectionLabels[section]} · {formatWorkoutTime(seconds)}</summary>
           <ol className={styles.list} role="list">
             {items.map((item) => (
-              <li key={item.id} className={styles.planItem}>
-                <Text fw={650}>{item.nameSnapshot}</Text>
-                <Text size="sm" className={layout.muted}>{formatYogaDose(item)}</Text>
+              <li key={item.id} className={`${styles.planItem} ${styles.yogaRow}`}>
+                <div>
+                  <Text fw={650}>{item.nameSnapshot}</Text>
+                  <Text size="sm" className={layout.muted}>{formatYogaDose(item)}</Text>
+                </div>
+                <YogaFigure plan={plan} item={item} onOpen={() => setPose(item)} />
               </li>
             ))}
           </ol>
         </details>
       );
     });
+    return (
+      <>
+        {sections}
+        <Modal opened={pose !== null} onClose={() => setPose(null)} title={pose?.nameSnapshot}
+          closeButtonProps={{ 'aria-label': 'Закрыть' }} centered>
+          {pose && <YogaFigure key={pose.id} plan={plan} item={pose} />}
+        </Modal>
+      </>
+    );
   }
 
   return workoutPhases.map((phase) => {
