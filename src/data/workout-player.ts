@@ -34,7 +34,7 @@ const playerStorageSchema = v.pipe(
 type PlayerStorage = v.InferOutput<typeof playerStorageSchema>;
 type SyncEntry = v.InferOutput<typeof syncEntrySchema>;
 type SyncStatus = 'local' | 'idle' | 'syncing' | 'error';
-type PlayerSnapshot = PlayerStorage & { status: 'loading' | 'ready' | 'storage-error'; syncStatus: SyncStatus };
+type PlayerSnapshot = PlayerStorage & { status: 'loading' | 'ready' | 'storage-error'; syncStatus: SyncStatus; unsynced: boolean };
 
 function isActive(session: WorkoutSession) {
   return session.status === 'active' || session.status === 'paused';
@@ -44,6 +44,10 @@ function getSession(value: PlayerStorage, id: string) {
   return value.active?.id === id ? value.active : value.finished.find((session) => session.id === id);
 }
 
+function newestFirst(a: WorkoutSession, b: WorkoutSession) {
+  return (b.finishedAtMs ?? 0) - (a.finishedAtMs ?? 0);
+}
+
 function setSession(value: PlayerStorage, session: WorkoutSession) {
   const active = isActive(session);
   const finished = value.finished.filter(({ id }) => id !== session.id);
@@ -51,7 +55,7 @@ function setSession(value: PlayerStorage, session: WorkoutSession) {
   return {
     ...value,
     active: active ? session : value.active?.id === session.id ? null : value.active,
-    finished: finished.sort((a, b) => (b.finishedAtMs ?? 0) - (a.finishedAtMs ?? 0)),
+    finished: finished.sort(newestFirst),
   };
 }
 
@@ -87,31 +91,59 @@ export function createWorkoutPlayer(
   const key = `mnlo:workout-player:${mock ? 'dev' : 'account'}:${userId}`;
   const empty: PlayerStorage = { schemaVersion: 1, active: null, finished: [], syncEntries: [] };
   const listeners = new Set<() => void>();
-  let snapshot: PlayerSnapshot = { ...empty, status: 'loading', syncStatus: repository ? 'idle' : 'local' };
+  let snapshot: PlayerSnapshot = { ...empty, status: 'loading', syncStatus: repository ? 'idle' : 'local', unsynced: false };
+  let history: WorkoutSession[] = [];
   let owner: AbortController | null = null;
   let running: AbortController | null = null;
   let shouldReadRemote = false;
   let refreshVersion = 0;
   let loaded: { raw: string | null; value: PlayerStorage } | undefined;
 
-  function publish(value: PlayerStorage, status: PlayerSnapshot['status'], syncStatus = snapshot.syncStatus) {
-    snapshot = { ...value, status, syncStatus };
+  function publish(changes: Partial<PlayerSnapshot>) {
+    snapshot = { ...snapshot, ...changes };
     listeners.forEach((listener) => listener());
+  }
+
+  function publishReady(value: PlayerStorage) {
+    const finished = value.finished.length ? [...value.finished, ...history].sort(newestFirst) : history;
+    const unsynced = value.finished.length > 0 || (value.active !== null &&
+      !value.syncEntries.some((entry) => entry.id === value.active?.id && !entry.pending));
+    publish({ ...value, finished, status: 'ready', unsynced });
   }
 
   function load() {
     const raw = storage.getItem(key);
     if (loaded?.raw === raw) return loaded.value;
+    if (raw === null) history = [];
     const value = raw === null ? empty : v.parse(playerStorageSchema, JSON.parse(raw));
     loaded = { raw, value };
     return value;
   }
 
-  function persist(value: PlayerStorage) {
+  function persist(value: PlayerStorage, confirmed: WorkoutSession[] = []) {
+    // Completed server rows are immutable. Only the active session and the outbox need to survive a reload.
+    if (repository && value.finished.length) {
+      const synced = new Set(value.syncEntries.filter((entry) =>
+        !entry.pending && !entry.conflict && !entry.attempt && entry.revision !== null && entry.id !== value.active?.id
+      ).map(({ id }) => id));
+      if (synced.size) {
+        confirmed.push(...value.finished.filter(({ id }) => synced.has(id)));
+        value = {
+          ...value,
+          finished: value.finished.filter(({ id }) => !synced.has(id)),
+          syncEntries: value.syncEntries.filter(({ id }) => !synced.has(id)),
+        };
+      }
+    }
     const raw = JSON.stringify(value);
-    storage.setItem(key, raw);
+    if (loaded?.raw !== raw) storage.setItem(key, raw);
+    if (confirmed.length) {
+      const byId = new Map(history.map((session) => [session.id, session]));
+      for (const session of confirmed) byId.set(session.id, session);
+      history = [...byId.values()].sort(newestFirst);
+    }
     loaded = { raw, value };
-    publish(value, 'ready');
+    publishReady(value);
   }
 
   async function transaction<Result>(change: () => Result, onError: Result): Promise<Result> {
@@ -120,16 +152,16 @@ export function createWorkoutPlayer(
         ? await navigator.locks.request(key, async () => change())
         : change();
     } catch {
-      publish(snapshot, 'storage-error');
+      publish({ status: 'storage-error' });
       return onError;
     }
   }
 
   function reload() {
     try {
-      publish(load(), 'ready');
+      publishReady(load());
     } catch {
-      publish(snapshot, 'storage-error');
+      publish({ status: 'storage-error' });
     }
   }
 
@@ -140,13 +172,19 @@ export function createWorkoutPlayer(
     const { signal } = controller;
     const refreshAtStart = refreshVersion;
     running = controller;
-    publish(snapshot, snapshot.status, 'syncing');
+    publish({ syncStatus: 'syncing' });
 
     async function flush() {
       while (!signal.aborted) {
         const job = await transaction(() => {
           if (signal.aborted) return null;
           let value = load();
+
+          // Compact older caches even if the next network request fails.
+          if (value.finished.length && value.syncEntries.some((entry) => !entry.pending && entry.id !== value.active?.id)) {
+            persist(value);
+            value = load();
+          }
 
           // Local sessions from before server sync was enabled enter the same queue.
           const legacy = [value.active, ...value.finished].find((session) =>
@@ -211,6 +249,7 @@ export function createWorkoutPlayer(
                 value = setEntry(value, { ...entry, conflict: null });
               }
             }
+            const confirmed: WorkoutSession[] = [];
             // Apply terminal rows first, so a newly started session cannot hide the previous result.
             for (const row of [...rows.filter(({ session }) => !isActive(session)), ...(remoteActive ? [remoteActive] : [])]) {
               const entry = value.syncEntries.find(({ id }) => id === row.session.id);
@@ -218,6 +257,10 @@ export function createWorkoutPlayer(
                 if (entry.conflict?.kind === 'revision') {
                   value = setEntry(value, { ...entry, conflict: { kind: 'revision', remote: row } });
                 }
+                continue;
+              }
+              if (!isActive(row.session) && !entry && value.active?.id !== row.session.id) {
+                confirmed.push(row.session);
                 continue;
               }
               if (isActive(row.session) && value.active && value.active.id !== row.session.id) {
@@ -229,7 +272,7 @@ export function createWorkoutPlayer(
               }
               value = takeRemote(value, row);
             }
-            persist(value);
+            persist(value, confirmed);
             return true;
           }, false);
           if (!written) return;
@@ -243,11 +286,11 @@ export function createWorkoutPlayer(
       ? navigator.locks.request(`${key}:sync`, { signal }, flush)
       : flush();
     void operation.then(() => {
-      if (!signal.aborted) publish(snapshot, snapshot.status, 'idle');
+      if (!signal.aborted) publish({ syncStatus: 'idle' });
     }).catch(() => {
       if (!signal.aborted) {
         shouldReadRemote = true;
-        publish(snapshot, snapshot.status, 'error');
+        publish({ syncStatus: 'error' });
       }
     }).finally(() => {
       if (running === controller) running = null;
@@ -299,7 +342,7 @@ export function createWorkoutPlayer(
         if (!current || current.signal.aborted) return 'error';
         const value = load();
         if (value.active) {
-          publish(value, 'ready');
+          publishReady(value);
           return 'existing';
         }
         const active = createWorkoutSession(plan, crypto.randomUUID(), Date.now(), unilateralIds, sourceWorkoutId);
@@ -316,7 +359,7 @@ export function createWorkoutPlayer(
         const value = load();
         const active = value.active;
         if (!active || active.id !== id || active.version !== version) {
-          publish(value, 'ready');
+          publishReady(value);
           return false;
         }
         const next = updateWorkoutSession(active, action, Date.now());
@@ -360,7 +403,8 @@ export function createWorkoutPlayer(
       return transaction(() => {
         storage.removeItem(key);
         loaded = undefined;
-        publish(empty, 'ready', repository ? 'idle' : 'local');
+        history = [];
+        publish({ ...empty, status: 'ready', syncStatus: repository ? 'idle' : 'local', unsynced: false });
         return true;
       }, false);
     },

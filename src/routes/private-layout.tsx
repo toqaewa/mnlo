@@ -60,7 +60,13 @@ export function PrivateLayout({ auth, userId }: { auth: ReadyAuth; userId: strin
   useEffect(() => {
     const disconnect = player.connect();
     function reload(event: StorageEvent) {
-      if (event.key === player.key || event.key === null) player.reload();
+      if (event.key !== player.key && event.key !== null) return;
+      const before = player.getSnapshot();
+      player.reload();
+      const after = player.getSnapshot();
+      // Another tab can remove an uploaded result from the shared queue.
+      if (event.newValue && (after.finished.length < before.finished.length ||
+        (before.active && !after.active && after.finished.length === before.finished.length))) player.refresh();
     }
 
     window.addEventListener('storage', reload);
@@ -111,11 +117,8 @@ export function PrivateLayout({ auth, userId }: { auth: ReadyAuth; userId: strin
     preferences.reload();
     programs.reload();
     player.reload();
-    const sessions = player.getSnapshot();
-    const unsyncedSession = [sessions.active, ...sessions.finished].some((session) =>
-      session && !sessions.syncEntries.some((entry) => entry.id === session.id && !entry.pending));
     if ((preferences.getSnapshot().unsynced || programs.getSnapshot().programs.some((entry) => entry.pending) ||
-      unsyncedSession) &&
+      player.getSnapshot().unsynced) &&
       !window.confirm('Есть данные, которые ещё не синхронизированы. Выйти и удалить их с этого устройства?')) return;
 
     setPending(true);

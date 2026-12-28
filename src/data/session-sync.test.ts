@@ -74,6 +74,72 @@ function mockServer() {
 }
 
 describe('session synchronization', () => {
+  it('keeps confirmed history on the server and only current progress on disk', async () => {
+    const disk = memoryStorage();
+    const server = mockServer();
+    const player = createWorkoutPlayer(userId, false, disk, server.repo);
+    for (let i = 0; i < 250; i++) {
+      const active = createWorkoutSession(plan, crypto.randomUUID(), timestamp + i, new Set());
+      const session = updateWorkoutSession(active, { type: 'finish', cancel: true }, 4000 + i);
+      server.records.set(session.id, { revision: 1, session });
+    }
+    player.connect();
+    await vi.waitFor(() => expect(player.getSnapshot().finished).toHaveLength(250));
+    await player.start(plan, new Set());
+    const current = player.getSnapshot().active!;
+    await player.act(current.id, current.version, { type: 'pause' });
+    await vi.waitFor(() => expect(server.records.get(current.id)?.session.status).toBe('paused'));
+    expect(JSON.parse(disk.getItem(player.key)!)).toMatchObject({
+      active: { id: current.id, status: 'paused' }, finished: [], syncEntries: [{ id: current.id }],
+    });
+    player.disconnect();
+
+    server.offline(true);
+    const reopened = createWorkoutPlayer(userId, false, disk, server.repo);
+    reopened.connect();
+    await vi.waitFor(() => expect(reopened.getSnapshot().syncStatus).toBe('error'));
+    expect(reopened.getSnapshot()).toMatchObject({ active: { status: 'paused' }, finished: [] });
+    server.offline(false);
+    reopened.refresh();
+    await vi.waitFor(() => expect(reopened.getSnapshot().finished).toHaveLength(250));
+    expect(reopened.getSnapshot().finished[0]?.finishedAtMs).toBe(4249);
+    reopened.disconnect();
+  });
+
+  it('compacts an old cache offline without losing a workout that still needs uploading', async () => {
+    const disk = memoryStorage();
+    const server = mockServer();
+    const player = createWorkoutPlayer(userId, false, disk, server.repo);
+    const first = createWorkoutSession(plan, remoteId, timestamp, new Set());
+    const confirmed = updateWorkoutSession(first, { type: 'finish', cancel: true }, 4000);
+    const second = createWorkoutSession(plan, crypto.randomUUID(), 5000, new Set());
+    const pending = updateWorkoutSession(second, { type: 'finish', cancel: true }, 6000);
+    server.records.set(remoteId, { revision: 1, session: confirmed });
+    disk.setItem(player.key, JSON.stringify({
+      schemaVersion: 1, active: null, finished: [pending, confirmed],
+      syncEntries: [{ id: remoteId, revision: 1, pending: false, attempt: null, conflict: null }],
+    }));
+    server.offline(true);
+    player.connect();
+    await vi.waitFor(() => expect(player.getSnapshot().syncStatus).toBe('error'));
+    expect(player.getSnapshot().unsynced).toBe(true);
+    expect(JSON.parse(disk.getItem(player.key)!)).toMatchObject({
+      finished: [pending], syncEntries: [{ id: pending.id, pending: true }],
+    });
+    player.disconnect();
+
+    server.offline(false);
+    const reopened = createWorkoutPlayer(userId, false, disk, server.repo);
+    reopened.connect();
+    await vi.waitFor(() => expect(reopened.getSnapshot().finished).toHaveLength(2));
+    expect(reopened.getSnapshot().unsynced).toBe(false);
+    expect(server.writes).toEqual(['insert:active', 'update:cancelled']);
+    expect(JSON.parse(disk.getItem(player.key)!)).toMatchObject({ finished: [], syncEntries: [] });
+    reopened.disconnect();
+    await reopened.clear();
+    expect(reopened.getSnapshot().finished).toEqual([]);
+  });
+
   it('inserts active before terminal for multiple offline workouts and preserves the same UUIDs', async () => {
     const disk = memoryStorage();
     const server = mockServer();
@@ -119,7 +185,8 @@ describe('session synchronization', () => {
     server.offline(false);
     const recovered = createWorkoutPlayer(userId, false, disk, server.repo);
     recovered.connect();
-    await vi.waitFor(() => expect(recovered.getSnapshot().syncEntries[0]).toMatchObject({ pending: false, revision: 2 }));
+    await vi.waitFor(() => expect(recovered.getSnapshot().syncEntries).toEqual([]));
+    expect(server.records.get(before.id)?.revision).toBe(2);
     expect(server.writes).toEqual(['insert:active', 'update:paused', 'update:cancelled']);
     expect(recovered.getSnapshot().finished[0]?.id).toBe(before.id);
     recovered.disconnect();
@@ -140,7 +207,8 @@ describe('session synchronization', () => {
     player.refresh();
     failUpload(new Error('offline'));
 
-    await vi.waitFor(() => expect(player.getSnapshot().syncEntries[0]).toMatchObject({ pending: false, revision: 1 }));
+    await vi.waitFor(() => expect(player.getSnapshot().syncEntries).toEqual([]));
+    expect(server.records.get(session.id)?.revision).toBe(1);
     expect(insert.mock.calls.map(([attempt]) => attempt.id)).toEqual([session.id, session.id]);
     expect(server.writes).toEqual(['insert:active', 'update:cancelled']);
     player.disconnect();

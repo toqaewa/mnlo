@@ -15,6 +15,9 @@ function HistoryStorageStatus() {
   if (status === 'loading' || (syncStatus === 'syncing' && !finished.length)) {
     return <Text role="status">Загружаем историю…</Text>;
   }
+  if (syncStatus === 'error' && status === 'ready') {
+    return <Text role="status">Для загрузки всей истории нужен интернет.</Text>;
+  }
   if (status !== 'storage-error') return null;
   return (
     <Alert color="red" role="alert">
