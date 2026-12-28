@@ -3,7 +3,7 @@ import { Link } from '@tanstack/react-router';
 import { ChevronDown } from 'lucide-react';
 import type { ReactNode } from 'react';
 import layout from '../app/layout.module.css';
-import { approvedExercises, exerciseCatalog } from '../data/catalog';
+import { approvedExercises } from '../data/catalog';
 import type { Exercise } from '../domain/exercise';
 import { workoutPhases, yogaSections, type WorkoutItem, type WorkoutPhase, type WorkoutPlan } from '../domain/workout';
 import { yogaSectionLabels } from '../domain/yoga';
@@ -59,7 +59,7 @@ export function WorkoutPlanSections({ plan, actions, preview, program, openTechn
         {items.map((item) => {
           const exercise = approvedExercises.get(item.exerciseId);
           const dose = item.dose;
-          const perSide = exercise?.unilateral && plan.catalogVersion === exerciseCatalog.version;
+          const perSide = item.exerciseProfile?.unilateral ?? exercise?.unilateral;
           return (
             <li key={item.id} className={styles.planItem}>
               <Stack gap={4}>

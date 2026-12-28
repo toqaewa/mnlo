@@ -104,7 +104,7 @@ export function createWorkoutSession(
     finishedAtMs: null,
     progress: {
       schemaVersion: 1,
-      steps: snapshot.items.map((item) => freshStep(item, unilateralIds.has(item.exerciseId))),
+      steps: snapshot.items.map((item) => freshStep(item, item.exerciseProfile?.unilateral ?? unilateralIds.has(item.exerciseId))),
       currentId: snapshot.items[0]?.id,
       elapsedMs: 0,
       activeSinceMs: now,

@@ -11,6 +11,7 @@ export function planExercise(exercise: Exercise, phase: WorkoutPhase, sets?: num
     phase,
     exerciseProfile: {
       type: exercise.type, movementPattern: exercise.movementPattern, primaryMuscles: [...exercise.primaryMuscles],
+      unilateral: exercise.unilateral,
     },
   };
   if (dose.kind === 'timed') {

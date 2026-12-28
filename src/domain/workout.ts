@@ -70,6 +70,7 @@ export const workoutItemSchema = v.object({
     type: v.picklist(['strength', 'cardio', 'mobility', 'stretching', 'balance']),
     movementPattern: text,
     primaryMuscles: v.array(text),
+    unilateral: v.optional(v.boolean()),
   })),
   yoga: v.optional(v.object({
     section: v.picklist(yogaSections),
