@@ -1,9 +1,28 @@
 import { Alert, Button, Group, Text } from '@mantine/core';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useRegisterSW } from 'virtual:pwa-register/react';
 import styles from './layout.module.css';
 
+// Workbox only reloads tabs that already had a controller at registration.
+export function watchFirstInstall() {
+  const workers = navigator.serviceWorker;
+  if (!workers || workers.controller) return;
+
+  let first: ServiceWorker | null = null;
+  function onChange() {
+    if (!workers.controller) return;
+    first ??= workers.controller;
+    if (workers.controller !== first) {
+      workers.removeEventListener('controllerchange', onChange);
+      window.location.reload();
+    }
+  }
+  workers.addEventListener('controllerchange', onChange);
+  return () => workers.removeEventListener('controllerchange', onChange);
+}
+
 export function PwaUpdate() {
+  useEffect(watchFirstInstall, []);
   const [unavailable, setUnavailable] = useState(false);
   const [updateFailed, setUpdateFailed] = useState(false);
   const [updating, setUpdating] = useState(false);
