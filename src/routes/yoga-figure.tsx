@@ -4,22 +4,34 @@ import { useState } from 'react';
 import layout from '../app/layout.module.css';
 import { approvedExercises } from '../data/catalog';
 import type { WorkoutItem, WorkoutPlan } from '../domain/workout';
+import { yogaCatalogIds } from '../domain/yoga';
 import styles from './workout.module.css';
+
+// Both saved and new yoga plans prescribe the right side first, then the left.
+function poseSide(plan: WorkoutPlan, item: WorkoutItem) {
+  const pair = plan.items.filter((step) => step.exerciseId === item.exerciseId);
+  if (pair.length !== 2) return;
+  return pair[0]?.id === item.id ? 'right' : pair[1]?.id === item.id ? 'left' : null;
+}
 
 export function yogaIllustration(plan: WorkoutPlan, item: WorkoutItem, images = __MNLO_YOGA_IMAGES__) {
   if (!plan.yoga || !item.yoga || item.yoga.transition) return;
-  const exercise = approvedExercises.get(item.exerciseId);
-  if (exercise) return { image: exercise.image, imageAlt: exercise.imageAlt, draft: false, mirror: false };
-
-  const slug = item.exerciseId === 'yoga-triangle' && plan.yoga.useBlock ? 'yoga-triangle-block' : item.exerciseId;
+  let slug = item.exerciseId;
+  if (slug === yogaCatalogIds[0]) slug = 'yoga-tandem-walk';
+  if (slug === yogaCatalogIds[1]) {
+    const side = poseSide(plan, item);
+    if (side) slug = `yoga-calf-${side}`;
+  }
+  if (slug === 'yoga-triangle' && plan.yoga.useBlock) slug = 'yoga-triangle-block';
   const pose = images.find((entry) => entry.slug === slug);
-  if (!pose) return;
+  if (!pose) {
+    const exercise = approvedExercises.get(item.exerciseId);
+    if (exercise) return { image: exercise.image, imageAlt: exercise.imageAlt, draft: false, mirror: false };
+    return;
+  }
   if (!pose.sourceSide) return { ...pose, mirror: false };
 
-  // Both saved and new yoga plans prescribe the right side first, then the left.
-  const pair = plan.items.filter((step) => step.exerciseId === item.exerciseId);
-  if (pair.length !== 2) return;
-  const side = pair[0]?.id === item.id ? 'right' : pair[1]?.id === item.id ? 'left' : null;
+  const side = poseSide(plan, item);
   if (!side) return;
   return { ...pose, mirror: pose.sourceSide !== side };
 }
@@ -82,7 +94,8 @@ export function transitionFrames(plan: WorkoutPlan, item: WorkoutItem, images = 
       return sequence(from, frame('goddess-ready'), to);
     case 'yoga-transition-16': {
       const triangle = next?.exerciseId === 'yoga-triangle' ? to : from;
-      return sequence(from, frame('warrior-2-ready', triangle?.mirror), to);
+      const ready = plan.yoga.useBlock ? 'triangle-block-ready' : 'warrior-2-ready';
+      return sequence(from, frame(ready, triangle?.mirror), to);
     }
     case 'yoga-transition-17':
       return sequence(frame('seated'), frame('side-rest'), to);
@@ -101,7 +114,6 @@ export function YogaFigure({ plan, item, onOpen }: {
   const [failed, setFailed] = useState(false);
   const [current, setCurrent] = useState(0);
   if (item.yoga?.transition) {
-    if (!__MNLO_DEV_MOCK__) return null;
     if (failed) return <Text role="status">Не удалось загрузить кадры перехода.</Text>;
     const frames = transitionFrames(plan, item);
     const selected = frames[current];
@@ -128,7 +140,7 @@ export function YogaFigure({ plan, item, onOpen }: {
           ))}
         </div>
         <Text component="figcaption" aria-live="polite" size="sm" ta="center" className={layout.muted}>
-          Эскиз {current + 1} из {frames.length} · {label}
+          {selected.draft ? 'Эскиз' : 'Кадр'} {current + 1} из {frames.length} · {label}
         </Text>
         <img key={current} src={import.meta.env.BASE_URL + selected.image} alt={selected.imageAlt}
           width={768} height={768} className={selected.mirror ? styles.mirror : undefined}

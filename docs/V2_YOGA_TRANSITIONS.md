@@ -1,8 +1,8 @@
-# Йога · эскизы переходов V2.1
+# Йога · иллюстрации переходов V2.1
 
-В дополнение к [эскизам поз](V2_YOGA_ILLUSTRATIONS.md) подготовлены 12 промежуточных кадров. Их порядок следует [карточкам переходов](V2_YOGA_REVIEW.md#карточки-переходов). Все новые PNG и последовательности имеют статус `draft`, поле `reviewer` пустое. Встроенный ImageGen использовал указанные иллюстрации проекта как референсы.
+Для переходов подготовлены 13 кадров. Два из них используются также для [растяжки икры П09](V2_YOGA_ILLUSTRATIONS.md). Всего в двух листах 28 разных иллюстраций. Их порядок следует [карточкам переходов](V2_YOGA_REVIEW.md#карточки-переходов). Владелица проекта согласовала все 13 кадров и 39 последовательностей второй редакции, включая зеркальные варианты и Треугольник с блоком и без него. Для каждого кадра и последовательности статус — `approved`, проверяющий — Владелица проекта. Встроенный ImageGen использовал указанные иллюстрации проекта как референсы.
 
-Для просмотра запусти `VITE_DEV_MOCK=true npm run dev`, войди в тестовый аккаунт и открой план йоги. Раскрой раздел и нажми на число кадров. В плеере выбор миниатюры меняет только иллюстрацию. Переход завершается кнопкой «Готово».
+Открой план йоги на экране «На сегодня». Раскрой раздел и нажми на число кадров. В плеере выбор миниатюры меняет только иллюстрацию. Переход завершается кнопкой «Готово».
 
 ## Лист проверки
 
@@ -15,21 +15,24 @@
 | 17, 18 | [<img src="illustration-drafts/yoga-v21/yoga-side-rest.png" alt="Женщина лежит на боку с согнутыми коленями, одна ладонь на коврике перед грудью." width="145">](illustration-drafts/yoga-v21/yoga-side-rest.png) | Женщина лежит на боку с согнутыми коленями, одна ладонь на коврике перед грудью. | [shavasana](illustration-drafts/yoga-v21/yoga-shavasana.png) |
 | 18 | [<img src="illustration-drafts/yoga-v21/yoga-knees-bent.png" alt="Женщина лежит на спине, колени согнуты, обе стопы стоят на коврике." width="145">](illustration-drafts/yoga-v21/yoga-knees-bent.png) | Женщина лежит на спине, колени согнуты, обе стопы стоят на коврике. | [shavasana](illustration-drafts/yoga-v21/yoga-shavasana.png) |
 | 06 | [<img src="illustration-drafts/yoga-v21/yoga-warrior-1-ready.png" alt="Одна нога впереди, обе стопы на полу, корпус направлен вперёд, руки на тазе." width="145">](illustration-drafts/yoga-v21/yoga-warrior-1-ready.png) | Одна нога впереди, обе стопы на полу, корпус направлен вперёд, руки на тазе. | [warrior-1](illustration-drafts/yoga-v21/yoga-warrior-1.png) |
-| 06, 16 | [<img src="illustration-drafts/yoga-v21/yoga-warrior-2-ready.png" alt="В широкой стойке одна стопа развёрнута в сторону, корпус обращён вперёд, обе руки на тазе." width="145">](illustration-drafts/yoga-v21/yoga-warrior-2-ready.png) | В широкой стойке одна стопа развёрнута в сторону, корпус обращён вперёд, обе руки на тазе. | [warrior-2](illustration-drafts/yoga-v21/yoga-warrior-2.png) |
+| 06, 16 без блока | [<img src="illustration-drafts/yoga-v21/yoga-warrior-2-ready.png" alt="В широкой стойке одна стопа развёрнута в сторону, корпус обращён вперёд, обе руки на тазе." width="145">](illustration-drafts/yoga-v21/yoga-warrior-2-ready.png) | В широкой стойке одна стопа развёрнута в сторону, корпус обращён вперёд, обе руки на тазе. | [warrior-2](illustration-drafts/yoga-v21/yoga-warrior-2.png) |
+| 16 с блоком | [<img src="illustration-drafts/yoga-v21/yoga-triangle-block-ready.png" alt="Женщина стоит прямо, руки на тазе. Рядом с развёрнутой стопой стоит йога-блок." width="145">](illustration-drafts/yoga-v21/yoga-triangle-block-ready.png) | Женщина стоит прямо, руки на тазе. Рядом с развёрнутой стопой стоит йога-блок. | [warrior-2-ready](illustration-drafts/yoga-v21/yoga-warrior-2-ready.png), [triangle-block](illustration-drafts/yoga-v21/yoga-triangle-block.png) |
 | 15 | [<img src="illustration-drafts/yoga-v21/yoga-goddess-ready.png" alt="В широкой стойке носки слегка развёрнуты наружу, ноги выпрямлены, руки на тазе." width="145">](illustration-drafts/yoga-v21/yoga-goddess-ready.png) | В широкой стойке носки слегка развёрнуты наружу, ноги выпрямлены, руки на тазе. | [goddess](illustration-drafts/yoga-v21/yoga-goddess.png) |
 | calf-side | [<img src="illustration-drafts/yoga-v21/yoga-calf-right.png" alt="Обе ладони на стене, правая нога сзади, пятка на полу." width="145">](illustration-drafts/yoga-v21/yoga-calf-right.png) | Обе ладони на стене, правая нога сзади, пятка на полу. | [wall-front](illustration-drafts/yoga-v21/yoga-wall-front.png) |
 | calf-side, 11 | [<img src="illustration-drafts/yoga-v21/yoga-calf-left.png" alt="Обе ладони на стене, левая нога сзади, пятка на полу." width="145">](illustration-drafts/yoga-v21/yoga-calf-left.png) | Обе ладони на стене, левая нога сзади, пятка на полу. | [wall-front](illustration-drafts/yoga-v21/yoga-wall-front.png) |
 | 08 | [<img src="illustration-drafts/yoga-v21/yoga-heel-to-toe.png" alt="После шага у стены одна стопа перед другой, ладонь касается стены." width="145">](illustration-drafts/yoga-v21/yoga-heel-to-toe.png) | После шага у стены одна стопа перед другой, ладонь касается стены. | [wall-side](illustration-drafts/yoga-v21/yoga-wall-side.png) |
 
-## Что проверить с тренером
+## Проверка при изменениях
 
-- Для ПР02–ПР06 и ПР13–ПР16 сверить вход и выход, положение ладоней и стоп, обе стороны и оба варианта Треугольника. В ПР16 проверить, подходит ли промежуточная стойка из ПР06. Перестановка блока описана текстом.
-- У стены сверить контакт стоп с полом, смену опоры и порядок разворота. Дополнительные переходы `calf-side` и `hamstring-side` относятся к растяжке. Для ходьбы и растяжки икры сравнить эскизы босиком с двумя ранее выпущенными карточками в обуви.
+- Для ПР02–ПР06 и ПР13–ПР16 сверить вход и выход, положение ладоней и стоп, обе стороны и оба варианта Треугольника. В ПР16 с блоком проверить, что он виден у одной и той же стопы перед наклоном, в позе и при подъёме. Перестановка блока между сторонами описана текстом.
+- У стены сверить контакт стоп с полом, смену опоры и порядок разворота. Проверить непрерывность шага П07 → ПР08 и соответствие каждой ноги до и после смены в П09. Дополнительные переходы `calf-side` и `hamstring-side` относятся к растяжке.
 - В ПР17 первый кадр показывает положение сидя. Способ спуска на пол индивидуален. В ПР18 проверить порядок выхода через бок с опорой на руки.
 - Подготовка места ПР01 и проверка свободного пространства перед Воинами ПР07 остаются текстовыми. Для второго варианта ПР07 показан подход к стене.
-- Зафиксировать решение и имя проверившего для каждого кадра и последовательности. До приёмки переходы видны только в тестовом режиме.
+- При изменении кадра или порядка показа повторить проверку затронутых последовательностей до публикации.
 
 ## Промпты
+
+**yoga-triangle-block-ready** Make ONE square educational illustration. EDIT THE FIRST IMAGE (woman upright with BOTH hands on her hips) by adding a single upright rectangular cork yoga block, copying exactly the size, colour, upright orientation and placement of the block behind her foot at viewer RIGHT in the second image. Keep the entire upright woman from image 1 unchanged. This is the moment before Triangle. She is still standing TALL, head centered above pelvis, BOTH hands still on hips, arms not reaching toward block. Feet set wide apart, foot on viewer's RIGHT points toward viewer's right. Keep block exactly as in the second image, standing tall immediately behind the turned-out foot, its bottom obscured by the foot and top slightly below knee height, visible from above, unoccupied. Keep scale, alignment, cream background, floor shadow and clothing of the first image, entire head and both feet in frame. No text, graphics or other changes.
 
 Общая часть для всех кадров
 

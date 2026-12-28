@@ -27,11 +27,14 @@ it.each([false, true])('matches poses, sides and transitions with useBlock=%s', 
     expect(pose.imageAlt.trim()).not.toBe('');
     expect(existsSync(pose.draft ? pose.image : 'public/' + pose.image)).toBe(true);
     const published = yogaIllustration(plan, item, released);
-    expect(published).toEqual(pose.draft ? undefined : pose);
     if (yogaCatalogIds.some((id) => id === item.exerciseId)) {
-      expect(pose.draft).toBe(false);
+      expect(published?.draft).toBe(false);
+      const fallback = yogaIllustration(plan, item, []);
+      expect(fallback?.image).toBe(`exercises/${item.exerciseId}.webp`);
+      expect(published).toEqual(pose.draft ? fallback : pose);
       continue;
     }
+    expect(published).toEqual(pose.draft ? undefined : pose);
     sources.add(pose.image);
     if (item.exerciseId === 'yoga-triangle') {
       expect(pose.image).toContain(useBlock ? 'yoga-triangle-block.' : 'yoga-triangle.');
@@ -45,9 +48,25 @@ it.each([false, true])('matches poses, sides and transitions with useBlock=%s', 
   expect(sources.size).toBe(13);
 });
 
+it('uses barefoot yoga artwork for walking and each calf stretch, including saved plans', () => {
+  const plan = createYogaPlan('test');
+  const images = selectYogaImages(false);
+  const [walk, right, left] = plan.items.filter((item) => yogaCatalogIds.some((id) => id === item.exerciseId))
+    .map((item) => yogaIllustration(plan, { ...item, nameSnapshot: 'Сохранённый шаг' }, images));
+  expect(walk?.image).toContain('yoga-tandem-walk.');
+  expect(right?.image).toContain('yoga-calf-right.');
+  expect(left?.image).toContain('yoga-calf-left.');
+  expect(right?.mirror).toBe(false);
+  expect(left?.mirror).toBe(false);
+  const change = plan.items.find((item) => item.exerciseId === 'yoga-transition-calf-side')!;
+  const frames = transitionFrames(plan, change, images);
+  expect(frames[0]).toEqual(right);
+  expect(frames[2]).toEqual(left);
+});
+
 it.each([false, true])('shows complete ordered transitions for both sides with useBlock=%s', (useBlock) => {
   const plan = createYogaPlan('test', useBlock);
-  const images = selectYogaImages(true);
+  const images = selectYogaImages(false);
   const transitions = plan.items.filter((item) => item.yoga?.transition);
   const textOnly = [];
   for (const item of transitions) {
@@ -55,7 +74,8 @@ it.each([false, true])('shows complete ordered transitions for both sides with u
     if (!frames.length) textOnly.push(item.nameSnapshot);
     else expect(frames.length).toBeGreaterThanOrEqual(2);
     for (const entry of frames) {
-      expect(existsSync(entry.image)).toBe(true);
+      expect(entry.draft).toBe(false);
+      expect(existsSync('public/' + entry.image)).toBe(true);
       expect(entry.imageAlt.trim()).not.toBe('');
     }
     expect(transitionFrames(plan, item, [])).toEqual([]);
@@ -71,11 +91,19 @@ it.each([false, true])('shows complete ordered transitions for both sides with u
     }
   }
   const triangles = sequences('16');
+  expect(triangles[0]?.[1]?.image).toContain(useBlock ? 'triangle-block-ready.' : 'warrior-2-ready.');
+  expect(sequences('06')[4]?.[1]?.image).toContain('warrior-2-ready.');
+  if (useBlock) {
+    const withoutReady = images.filter(({ slug }) => slug !== 'yoga-triangle-block-ready');
+    for (const step of transitions.filter((item) => item.exerciseId === 'yoga-transition-16')) {
+      expect(transitionFrames(plan, step, withoutReady)).toEqual([]);
+    }
+  }
   expect(triangles[0]?.[2]?.image).toContain(useBlock ? 'triangle-block.' : 'triangle.');
   expect(triangles[0]?.map(({ mirror }) => mirror)).toEqual([false, true, true]);
   expect(triangles[2]?.map(({ mirror }) => mirror)).toEqual([false, false, false]);
   expect(sequences('18')[0]?.map(({ image }) => image.split('/').pop())).toEqual([
-    'yoga-shavasana.png', 'yoga-knees-bent.png', 'yoga-side-rest.png', 'yoga-seated.png',
+    'yoga-shavasana.webp', 'yoga-knees-bent.webp', 'yoga-side-rest.webp', 'yoga-seated.webp',
   ]);
   const tree = transitions.find(({ exerciseId }) => exerciseId === 'yoga-transition-09')!;
   expect(transitionFrames(plan, tree, images.filter(({ slug }) => slug !== 'yoga-wall-side'))).toEqual([]);
