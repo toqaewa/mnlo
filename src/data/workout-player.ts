@@ -7,7 +7,9 @@ import {
   type WorkoutSession,
 } from '../domain/player/session';
 import type { WorkoutPlan } from '../domain/workout';
-import { remoteSessionSchema, sameSession, type RemoteSession, type SessionRepository } from './session-repository';
+import {
+  remoteSessionSchema, sameSession, type HistoryOverview, type HistoryPage, type RemoteSession, type SessionRepository,
+} from './session-repository';
 
 const conflictSchema = v.object({ kind: v.picklist(['revision', 'other-active']), remote: remoteSessionSchema });
 const syncEntrySchema = v.object({
@@ -34,7 +36,15 @@ const playerStorageSchema = v.pipe(
 type PlayerStorage = v.InferOutput<typeof playerStorageSchema>;
 type SyncEntry = v.InferOutput<typeof syncEntrySchema>;
 type SyncStatus = 'local' | 'idle' | 'syncing' | 'error';
-type PlayerSnapshot = PlayerStorage & { status: 'loading' | 'ready' | 'storage-error'; syncStatus: SyncStatus; unsynced: boolean };
+type PlayerSnapshot = PlayerStorage & {
+  status: 'loading' | 'ready' | 'storage-error';
+  syncStatus: SyncStatus;
+  unsynced: boolean;
+  overview: HistoryOverview | null;
+  overviewError: boolean;
+  history: HistoryPage | null;
+  historyStatus: 'idle' | 'loading' | 'error';
+};
 
 function isActive(session: WorkoutSession) {
   return session.status === 'active' || session.status === 'paused';
@@ -91,12 +101,18 @@ export function createWorkoutPlayer(
   const key = `mnlo:workout-player:${mock ? 'dev' : 'account'}:${userId}`;
   const empty: PlayerStorage = { schemaVersion: 1, active: null, finished: [], syncEntries: [] };
   const listeners = new Set<() => void>();
-  let snapshot: PlayerSnapshot = { ...empty, status: 'loading', syncStatus: repository ? 'idle' : 'local', unsynced: false };
-  let history: WorkoutSession[] = [];
+  const initial: PlayerSnapshot = {
+    ...empty, status: 'loading', syncStatus: repository ? 'idle' : 'local', unsynced: false,
+    overview: null, overviewError: false, history: null, historyStatus: 'idle',
+  };
+  let snapshot = initial;
+  let lastResult: WorkoutSession | null = null;
   let owner: AbortController | null = null;
   let running: AbortController | null = null;
   let shouldReadRemote = false;
   let refreshVersion = 0;
+  let overviewVersion = 0;
+  let pageVersion = 0;
   let loaded: { raw: string | null; value: PlayerStorage } | undefined;
 
   function publish(changes: Partial<PlayerSnapshot>) {
@@ -105,7 +121,7 @@ export function createWorkoutPlayer(
   }
 
   function publishReady(value: PlayerStorage) {
-    const finished = value.finished.length ? [...value.finished, ...history].sort(newestFirst) : history;
+    const finished = lastResult ? [...value.finished, lastResult].sort(newestFirst) : value.finished;
     const unsynced = value.finished.length > 0 || (value.active !== null &&
       !value.syncEntries.some((entry) => entry.id === value.active?.id && !entry.pending));
     publish({ ...value, finished, status: 'ready', unsynced });
@@ -114,20 +130,25 @@ export function createWorkoutPlayer(
   function load() {
     const raw = storage.getItem(key);
     if (loaded?.raw === raw) return loaded.value;
-    if (raw === null) history = [];
+    if (raw === null) {
+      lastResult = null;
+      snapshot = initial;
+    }
     const value = raw === null ? empty : v.parse(playerStorageSchema, JSON.parse(raw));
     loaded = { raw, value };
     return value;
   }
 
-  function persist(value: PlayerStorage, confirmed: WorkoutSession[] = []) {
+  function persist(value: PlayerStorage) {
+    let result = lastResult;
     // Completed server rows are immutable. Only the active session and the outbox need to survive a reload.
     if (repository && value.finished.length) {
       const synced = new Set(value.syncEntries.filter((entry) =>
         !entry.pending && !entry.conflict && !entry.attempt && entry.revision !== null && entry.id !== value.active?.id
       ).map(({ id }) => id));
       if (synced.size) {
-        confirmed.push(...value.finished.filter(({ id }) => synced.has(id)));
+        const latest = value.finished.find(({ id }) => synced.has(id));
+        if (latest && (!result || newestFirst(latest, result) <= 0)) result = latest;
         value = {
           ...value,
           finished: value.finished.filter(({ id }) => !synced.has(id)),
@@ -137,11 +158,8 @@ export function createWorkoutPlayer(
     }
     const raw = JSON.stringify(value);
     if (loaded?.raw !== raw) storage.setItem(key, raw);
-    if (confirmed.length) {
-      const byId = new Map(history.map((session) => [session.id, session]));
-      for (const session of confirmed) byId.set(session.id, session);
-      history = [...byId.values()].sort(newestFirst);
-    }
+    if (result !== lastResult) overviewVersion++;
+    lastResult = result;
     loaded = { raw, value };
     publishReady(value);
   }
@@ -162,6 +180,29 @@ export function createWorkoutPlayer(
       publishReady(load());
     } catch {
       publish({ status: 'storage-error' });
+    }
+  }
+
+  // Reading the archive must not hold the cross-tab lock for progress uploads.
+  async function refreshOverview(client: SessionRepository, signal: AbortSignal) {
+    const version = ++overviewVersion;
+    try {
+      const overview = await client.overview(snapshot.overview?.total ?? -1, signal);
+      if (signal.aborted || version !== overviewVersion) return;
+      if (overview) {
+        let { finished } = snapshot;
+        if (lastResult && overview.latestId !== lastResult.id) {
+          finished = finished.filter((item) => item !== lastResult);
+          lastResult = null;
+        }
+        // The first page may already be loading alongside the initial overview.
+        if (snapshot.overview || snapshot.overviewError) {
+          pageVersion++;
+          publish({ finished, overview, overviewError: false, history: null, historyStatus: 'idle' });
+        } else publish({ finished, overview });
+      } else if (snapshot.overviewError) publish({ overviewError: false });
+    } catch {
+      if (!signal.aborted && version === overviewVersion) publish({ overviewError: true });
     }
   }
 
@@ -230,16 +271,16 @@ export function createWorkoutPlayer(
               ...entry, attempt: null, revision: result.row.revision,
               pending: !sameSession(latest, result.row.session),
             }));
-            if (!isActive(result.row.session) && value.syncEntries.some(({ conflict }) =>
-              conflict?.kind === 'other-active' && conflict.remote.session.id === result.row.session.id)) {
-              shouldReadRemote = true;
-            }
+            if (!isActive(result.row.session)) shouldReadRemote = true;
             return true;
           }, false);
           if (!written) return;
         } else if (shouldReadRemote) {
           shouldReadRemote = false;
-          const rows = await client.list(signal);
+          // A session active on this device may already be finished on another one.
+          const watched = snapshot.syncEntries.filter((entry) =>
+            entry.id === snapshot.active?.id || entry.conflict?.kind === 'revision');
+          const rows = await client.syncRows(watched.map(({ id }) => id), signal);
           const written = await transaction(() => {
             if (signal.aborted) return false;
             let value = load();
@@ -249,7 +290,6 @@ export function createWorkoutPlayer(
                 value = setEntry(value, { ...entry, conflict: null });
               }
             }
-            const confirmed: WorkoutSession[] = [];
             // Apply terminal rows first, so a newly started session cannot hide the previous result.
             for (const row of [...rows.filter(({ session }) => !isActive(session)), ...(remoteActive ? [remoteActive] : [])]) {
               const entry = value.syncEntries.find(({ id }) => id === row.session.id);
@@ -257,10 +297,6 @@ export function createWorkoutPlayer(
                 if (entry.conflict?.kind === 'revision') {
                   value = setEntry(value, { ...entry, conflict: { kind: 'revision', remote: row } });
                 }
-                continue;
-              }
-              if (!isActive(row.session) && !entry && value.active?.id !== row.session.id) {
-                confirmed.push(row.session);
                 continue;
               }
               if (isActive(row.session) && value.active && value.active.id !== row.session.id) {
@@ -272,10 +308,11 @@ export function createWorkoutPlayer(
               }
               value = takeRemote(value, row);
             }
-            persist(value, confirmed);
+            persist(value);
             return true;
           }, false);
           if (!written) return;
+          void refreshOverview(client, signal);
         } else {
           return;
         }
@@ -313,6 +350,7 @@ export function createWorkoutPlayer(
   function disconnect() {
     owner?.abort();
     owner = null;
+    if (snapshot.historyStatus === 'loading') publish({ historyStatus: 'idle' });
   }
 
   function markPending(value: PlayerStorage, id: string) {
@@ -336,6 +374,22 @@ export function createWorkoutPlayer(
     disconnect,
     reload,
     refresh,
+    async loadHistory() {
+      const { history, historyStatus } = snapshot;
+      if (!repository || !owner || historyStatus === 'loading' || (history && !history.next)) return;
+      const { signal } = owner;
+      const version = pageVersion;
+      publish({ historyStatus: 'loading' });
+      try {
+        const page = await repository.history(history?.next ?? null, signal);
+        if (signal.aborted || version !== pageVersion) return;
+        const items = history ? [...history.items, ...page.items] : page.items;
+        publish({ history: { items, next: page.next }, historyStatus: 'idle' });
+      } catch {
+        if (!signal.aborted && version === pageVersion) publish({ historyStatus: 'error' });
+      }
+    },
+    detail: repository?.detail,
     async start(plan: WorkoutPlan, unilateralIds: ReadonlySet<string>, sourceWorkoutId: string | null = null) {
       const current = owner;
       const result = await transaction<'started' | 'existing' | 'error'>(() => {
@@ -403,8 +457,8 @@ export function createWorkoutPlayer(
       return transaction(() => {
         storage.removeItem(key);
         loaded = undefined;
-        history = [];
-        publish({ ...empty, status: 'ready', syncStatus: repository ? 'idle' : 'local', unsynced: false });
+        lastResult = null;
+        publish({ ...initial, status: 'ready' });
         return true;
       }, false);
     },

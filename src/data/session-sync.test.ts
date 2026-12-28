@@ -4,7 +4,7 @@ import { createWorkoutSession, updateWorkoutSession, type WorkoutSession } from 
 import { generateWorkout } from '../domain/workout-engine/generate-workout';
 import { testCatalog } from '../domain/workout-engine/workout-test-catalog';
 import type { Database } from './database';
-import { createSessionRepository, type RemoteSession, type SessionRepository } from './session-repository';
+import { createSessionRepository, historyPageSize, type RemoteSession, type SessionRepository } from './session-repository';
 import { createWorkoutPlayer } from './workout-player';
 
 const result = generateWorkout({
@@ -33,11 +33,31 @@ function mockServer() {
   let offline = false;
   let loseUpdate = false;
   const active = (session: WorkoutSession) => session.status === 'active' || session.status === 'paused';
+  const finished = () => [...records.values()].map(({ session }) => session).filter((session) => !active(session))
+    .sort((a, b) => b.finishedAtMs! - a.finishedAtMs! || b.id.localeCompare(a.id));
 
   const repo: SessionRepository = {
-    async list() {
+    async syncRows(watched) {
       if (offline) throw new Error('offline');
-      return [...records.values()];
+      return [...records.values()].filter(({ session }) => active(session) || watched.includes(session.id));
+    },
+    async overview(knownCount) {
+      const items = finished();
+      return items.length === knownCount ? null : { total: items.length, latestId: items[0]?.id ?? null, familiarIds: [] };
+    },
+    async history(cursor) {
+      if (offline) throw new Error('offline');
+      const all = finished();
+      const offset = cursor ? all.findIndex(({ id }) => id === cursor.id) + 1 : 0;
+      const items = all.slice(offset, offset + historyPageSize);
+      const last = items.at(-1);
+      return {
+        items,
+        next: last && offset + items.length < all.length ? { finishedAt: new Date(last.finishedAtMs!).toISOString(), id: last.id } : null,
+      };
+    },
+    async detail(id) {
+      return finished().find((item) => item.id === id) ?? null;
     },
     async insert(session) {
       if (offline) throw new Error('offline');
@@ -83,8 +103,27 @@ describe('session synchronization', () => {
       const session = updateWorkoutSession(active, { type: 'finish', cancel: true }, 4000 + i);
       server.records.set(session.id, { revision: 1, session });
     }
+    const history = vi.spyOn(server.repo, 'history');
+    const detail = vi.spyOn(server.repo, 'detail');
     player.connect();
-    await vi.waitFor(() => expect(player.getSnapshot().finished).toHaveLength(250));
+    await vi.waitFor(() => expect(player.getSnapshot().overview?.total).toBe(250));
+    expect(player.getSnapshot().finished).toEqual([]);
+    expect(history).not.toHaveBeenCalled();
+    expect(detail).not.toHaveBeenCalled();
+    await Promise.all([player.loadHistory(), player.loadHistory()]);
+    expect(player.getSnapshot().history?.items).toHaveLength(20);
+    expect(history).toHaveBeenCalledTimes(1);
+    server.offline(true);
+    await player.loadHistory();
+    expect(player.getSnapshot().historyStatus).toBe('error');
+    expect(player.getSnapshot().history?.items).toHaveLength(20);
+    server.offline(false);
+    await player.loadHistory();
+    expect(history.mock.calls[2]?.[0]).toEqual(history.mock.calls[1]?.[0]);
+    player.refresh();
+    await vi.waitFor(() => expect(player.getSnapshot().syncStatus).toBe('idle'));
+    expect(player.getSnapshot().history?.items).toHaveLength(40);
+    expect(history).toHaveBeenCalledTimes(3);
     await player.start(plan, new Set());
     const current = player.getSnapshot().active!;
     await player.act(current.id, current.version, { type: 'pause' });
@@ -101,9 +140,50 @@ describe('session synchronization', () => {
     expect(reopened.getSnapshot()).toMatchObject({ active: { status: 'paused' }, finished: [] });
     server.offline(false);
     reopened.refresh();
-    await vi.waitFor(() => expect(reopened.getSnapshot().finished).toHaveLength(250));
-    expect(reopened.getSnapshot().finished[0]?.finishedAtMs).toBe(4249);
+    await vi.waitFor(() => expect(reopened.getSnapshot().overview?.total).toBe(250));
+    expect(reopened.getSnapshot().history).toBeNull();
+    await reopened.loadHistory();
+    expect(reopened.getSnapshot().history?.items[0]?.finishedAtMs).toBe(4249);
     reopened.disconnect();
+  });
+
+  it('refreshes a finished session from another device and ignores an outdated history page', async () => {
+    const server = mockServer();
+    const first = createWorkoutSession(plan, remoteId, timestamp, new Set());
+    server.records.set(remoteId, { session: first, revision: 0 });
+    const player = createWorkoutPlayer(userId, false, memoryStorage(), server.repo);
+    player.connect();
+    await vi.waitFor(() => expect(player.getSnapshot().overview?.total).toBe(0));
+    let respond!: () => void;
+    vi.spyOn(server.repo, 'history').mockImplementationOnce(() => new Promise((resolve) => {
+      respond = () => resolve({ items: [], next: null });
+    }));
+    const request = player.loadHistory();
+    const done = updateWorkoutSession(first, { type: 'finish', cancel: true }, 4000);
+    const second = createWorkoutSession(plan, crypto.randomUUID(), 5000, new Set());
+    server.records.set(remoteId, { session: done, revision: 1 });
+    server.records.set(second.id, { session: second, revision: 0 });
+    player.refresh();
+    await vi.waitFor(() => expect(player.getSnapshot().overview?.total).toBe(1));
+    respond();
+    await request;
+    expect(player.getSnapshot()).toMatchObject({
+      active: { id: second.id }, finished: [{ id: remoteId }], history: null, historyStatus: 'idle',
+    });
+    player.disconnect();
+  });
+
+  it('keeps synchronizing progress when the history overview fails', async () => {
+    const server = mockServer();
+    vi.spyOn(server.repo, 'overview').mockRejectedValueOnce(new Error('unavailable'));
+    const player = createWorkoutPlayer(userId, false, memoryStorage(), server.repo);
+    player.connect();
+    await vi.waitFor(() => expect(player.getSnapshot().overviewError).toBe(true));
+    await player.start(plan, new Set());
+    await vi.waitFor(() => expect(server.writes).toEqual(['insert:active']));
+    player.refresh();
+    await vi.waitFor(() => expect(player.getSnapshot().overviewError).toBe(false));
+    player.disconnect();
   });
 
   it('compacts an old cache offline without losing a workout that still needs uploading', async () => {
@@ -131,7 +211,9 @@ describe('session synchronization', () => {
     server.offline(false);
     const reopened = createWorkoutPlayer(userId, false, disk, server.repo);
     reopened.connect();
-    await vi.waitFor(() => expect(reopened.getSnapshot().finished).toHaveLength(2));
+    await vi.waitFor(() => expect(reopened.getSnapshot().overview?.total).toBe(2));
+    await reopened.loadHistory();
+    expect(reopened.getSnapshot().history?.items).toHaveLength(2);
     expect(reopened.getSnapshot().unsynced).toBe(false);
     expect(server.writes).toEqual(['insert:active', 'update:cancelled']);
     expect(JSON.parse(disk.getItem(player.key)!)).toMatchObject({ finished: [], syncEntries: [] });
@@ -256,7 +338,8 @@ describe('session synchronization', () => {
     expect(player.getSnapshot().syncEntries.find(({ id }) => id === local.id)?.conflict?.kind).toBe('other-active');
     await player.act(active.id, active.version, { type: 'finish', cancel: true });
     await vi.waitFor(() => expect(server.records.get(local.id)?.session.status).toBe('cancelled'));
-    expect(player.getSnapshot().finished.map(({ id }) => id)).toEqual(expect.arrayContaining([remoteId, local.id]));
+    await player.loadHistory();
+    expect(player.getSnapshot().history?.items.map(({ id }) => id)).toEqual(expect.arrayContaining([remoteId, local.id]));
     player.disconnect();
   });
 
@@ -282,6 +365,36 @@ describe('session synchronization', () => {
 });
 
 describe('session repository', () => {
+  it('pages only summary fields using the exact timestamp and UUID of the last visible row', async () => {
+    const time = '2026-01-02T03:04:05.123456+00:00';
+    const rows = Array.from({ length: 21 }, () => ({
+      id: crypto.randomUUID(), status: 'completed', started_at: time, finished_at: time,
+      title: plan.title, elapsed: 0, early: false,
+    }));
+    const fetch = vi.fn<typeof globalThis.fetch>()
+      .mockResolvedValueOnce(Response.json(rows))
+      .mockResolvedValueOnce(Response.json(rows.slice(20)));
+    const client = createClient<Database>('https://mnlo.example', 'sb_publishable_test', {
+      auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
+      global: { fetch },
+    });
+    const repo = createSessionRepository(client, userId);
+    const { signal } = new AbortController();
+    const first = await repo.history(null, signal);
+    const second = await repo.history(first.next, signal);
+    expect(first.items).toHaveLength(20);
+    expect(second.next).toBeNull();
+    const query = new URL(String(fetch.mock.calls[1]?.[0])).searchParams;
+    expect(query.get('user_id')).toBe('eq.' + userId);
+    expect(query.get('limit')).toBe('21');
+    expect(query.get('select')?.split(',')).not.toContain('plan');
+    expect(query.get('select')?.split(',')).not.toContain('progress');
+    expect(query.get('order')).toBe('finished_at.desc,id.desc');
+    expect(query.get('or')).toBe(`(finished_at.lt.${time},and(finished_at.eq.${time},id.lt.${rows[19]!.id}))`);
+    expect(await repo.detail('invalid', signal)).toBeNull();
+    expect(fetch).toHaveBeenCalledTimes(2);
+  });
+
   it('uses the owner and revision filters and verifies the row after a lost response', async () => {
     const initial = createWorkoutSession(plan, remoteId, timestamp, new Set(), serverSource);
     const session = updateWorkoutSession(initial, { type: 'pause' }, 4000);

@@ -27,6 +27,12 @@ export function SessionSyncStatus() {
           <Button size="sm" variant="subtle" onClick={player.refresh}>Повторить</Button>
         </Alert>
       )}
+      {!unavailable && state.overviewError && (
+        <Alert color="red" role="alert" mb="md">
+          <Text size="sm">Не удалось обновить сведения о прошлых тренировках.</Text>
+          <Button size="sm" variant="subtle" onClick={player.refresh}>Повторить</Button>
+        </Alert>
+      )}
       {!unavailable && pending && <Text mb="sm" size="sm" role="status">Тренировки ожидают синхронизации</Text>}
       {conflicts.map(({ id, conflict }) => {
         if (!conflict) return null;

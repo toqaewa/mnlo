@@ -21,7 +21,7 @@ const durationOptions = workoutDurations.map((minutes) => ({ value: String(minut
 export function TodayScreen() {
   const { preview, setPreview } = useWorkoutContext();
   const preferences = useExercisePreferences();
-  const { active, finished } = useWorkoutSession();
+  const { active, finished, overview } = useWorkoutSession();
   const navigate = useNavigate();
   const [selected, setSelected] = useState<Category[]>(preview?.request?.categories ?? []);
   const [duration, setDuration] = useState<WorkoutRequest['durationMinutes']>(preview?.request?.durationMinutes ?? 30);
@@ -39,9 +39,10 @@ export function TodayScreen() {
   }
 
   function build(selectedCategories: Category[]) {
-    const familiarIds = [...new Set(finished.flatMap(({ progress }) => progress.steps
+    const localIds = finished.flatMap(({ progress }) => progress.steps
       .filter((step) => step.status === 'completed' || step.completedSets > 0)
-      .map(({ item }) => item.exerciseId)))];
+      .map(({ item }) => item.exerciseId));
+    const familiarIds = [...new Set([...(overview?.familiarIds ?? []), ...localIds])];
     const request = {
       categories: selectedCategories, durationMinutes: duration, seed: newWorkoutSeed(preview?.request?.seed), checkIn, familiarIds,
     };

@@ -17,7 +17,7 @@ import {
 import { workoutPhases, yogaSections } from '../domain/workout';
 import { isShavasana, yogaSectionLabels } from '../domain/yoga';
 import { useExercisePreferences } from './exercise-preference-context';
-import { SessionResult, stepStatus } from './session-result';
+import { FinishedSession, SessionResult, stepStatus } from './session-result';
 import { useWorkoutContext, useWorkoutSession, workoutPreferences } from './workout-context';
 import { WorkoutPainModal } from './workout-pain-modal';
 import styles from './workout-player.module.css';
@@ -276,7 +276,7 @@ function SessionPlan({ session, select, leave }: {
 
 export function WorkoutPlayerScreen() {
   const { player } = useWorkoutContext();
-  const { active, finished, status } = useWorkoutSession();
+  const { active, finished, overview, overviewError, status, syncStatus } = useWorkoutSession();
   const [showPlan, setShowPlan] = useState(false);
   const [confirmation, setConfirmation] = useState<'finish' | 'cancel' | null>(null);
   const [painSessionId, setPainSessionId] = useState<string | null>(null);
@@ -295,12 +295,13 @@ export function WorkoutPlayerScreen() {
   );
 
   if (!active) {
-    const last = finished[0];
+    const last = finished[0]?.id ?? overview?.latestId;
+    const waiting = !last && (syncStatus === 'syncing' || (syncStatus === 'idle' && !overview && !overviewError));
     return (
       <Stack gap="md" align="stretch">
         {storageError}
-        {status === 'loading' ? <Text role="status">Проверяем сохранённый прогресс…</Text> : last ? (
-          <SessionResult session={last} />
+        {status === 'loading' || (status === 'ready' && waiting) ? <Text role="status">Проверяем сохранённый прогресс…</Text> : last ? (
+          <FinishedSession key={last} id={last}>{(session) => <SessionResult session={session} />}</FinishedSession>
         ) : (
           <Stack align="start" gap="md">
             <Title order={1} className={layout.title}>Тренировка</Title>

@@ -1,4 +1,4 @@
-// Database shape from supabase/migrations/001_initial.sql.
+// Database shape from supabase/migrations/.
 export type Json = string | number | boolean | null | Json[] | { [key: string]: Json | undefined };
 
 type PreferenceRow = {
@@ -54,7 +54,12 @@ export type Database = {
       };
     };
     Views: Record<never, never>;
-    Functions: Record<never, never>;
+    Functions: {
+      mnlo_history_overview: {
+        Args: { owner_id: string; known_count: number };
+        Returns: Json;
+      };
+    };
     Enums: Record<never, never>;
     CompositeTypes: Record<never, never>;
   };

@@ -1,9 +1,12 @@
-import { Button, Group, Stack, Text, Title } from '@mantine/core';
+import { Alert, Button, Group, Stack, Text, Title } from '@mantine/core';
 import { Link } from '@tanstack/react-router';
 import { ChevronDown } from 'lucide-react';
+import { useEffect, useState, type ReactNode } from 'react';
 import layout from '../app/layout.module.css';
+import type { HistoryItem } from '../data/session-repository';
 import { sessionPlanSteps, sessionStats, type SessionStep, type WorkoutSession } from '../domain/player/session';
 import resultStyles from './session-result.module.css';
+import { useWorkoutContext, useWorkoutSession } from './workout-context';
 import { formatWorkoutTime } from './workout-plan';
 import styles from './workout.module.css';
 
@@ -18,9 +21,41 @@ export function stepStatus(step: SessionStep) {
   }
 }
 
-export function finishedSessionLabel(session: WorkoutSession) {
+export function finishedSessionLabel(session: HistoryItem) {
   if (session.status === 'cancelled') return 'Отменена';
   return session.progress.earlyFinish ? 'Завершена досрочно' : 'Завершена';
+}
+
+export function FinishedSession({ id, children }: { id: string; children: (session: WorkoutSession) => ReactNode }) {
+  const { player } = useWorkoutContext();
+  const { finished, status, syncStatus } = useWorkoutSession();
+  const local = finished.find((entry) => entry.id === id);
+  const [result, setResult] = useState<WorkoutSession | null | 'error'>();
+
+  useEffect(() => {
+    if (local || !player.detail || result !== undefined || status !== 'ready') return;
+    const controller = new AbortController();
+    const { signal } = controller;
+    void player.detail(id, signal).then(
+      (session) => { if (!signal.aborted) setResult(session); },
+      () => { if (!signal.aborted) setResult('error'); },
+    );
+    return () => controller.abort();
+  }, [player, id, local, result, status]);
+
+  if (local) return children(local);
+  if (result === 'error') return (
+    <Alert color="red" role="alert">
+      <Text size="sm">Не удалось загрузить итог тренировки.</Text>
+      <Button size="sm" variant="subtle" onClick={() => setResult(undefined)}>Повторить</Button>
+    </Alert>
+  );
+  if (result) return children(result);
+  if (status === 'storage-error') return null;
+  if (status === 'loading' || (result === undefined && syncStatus !== 'local')) {
+    return <Text role="status">Загружаем итог тренировки…</Text>;
+  }
+  return <Title order={1} className={`${layout.title} ${styles.compactTitle}`}>Тренировка недоступна</Title>;
 }
 
 export function SessionResult({ session, history }: {

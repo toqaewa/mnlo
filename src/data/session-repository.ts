@@ -12,6 +12,31 @@ export type RemoteSession = v.InferOutput<typeof remoteSessionSchema>;
 type SessionRow = Database['public']['Tables']['workout_sessions']['Row'];
 type SessionColumns = Omit<SessionRow, 'user_id' | 'updated_at'>;
 const fields = 'id, source_workout_id, status, plan, progress, revision, started_at, finished_at';
+const uuid = v.pipe(v.string(), v.uuid());
+const nonnegative = v.pipe(v.number(), v.safeInteger(), v.minValue(0));
+const timestamp = v.pipe(v.string(), v.isoTimestamp(), v.check((value) => Number.isFinite(Date.parse(value))));
+const summarySchema = v.object({
+  id: uuid,
+  status: v.picklist(['completed', 'cancelled']),
+  started_at: timestamp,
+  finished_at: timestamp,
+  title: v.pipe(v.string(), v.nonEmpty()),
+  elapsed: nonnegative,
+  early: v.boolean(),
+});
+const overviewSchema = v.object({
+  total: nonnegative,
+  latestId: v.nullable(uuid),
+  familiarIds: v.array(v.pipe(v.string(), v.nonEmpty())),
+});
+export type HistoryOverview = v.InferOutput<typeof overviewSchema>;
+export type HistoryCursor = { finishedAt: string; id: string };
+export type HistoryItem = Pick<WorkoutSession, 'id' | 'status' | 'startedAtMs' | 'finishedAtMs'> & {
+  plan: Pick<WorkoutSession['plan'], 'title'>;
+  progress: Pick<WorkoutSession['progress'], 'earlyFinish' | 'elapsedMs'>;
+};
+export type HistoryPage = { items: HistoryItem[]; next: HistoryCursor | null };
+export const historyPageSize = 20;
 
 function readSession(row: SessionColumns) {
   return v.parse(remoteSessionSchema, {
@@ -46,17 +71,52 @@ export function createSessionRepository(client: SupabaseClient<Database>, userId
   }
 
   return {
-    async list(signal: AbortSignal) {
-      const sessions: RemoteSession[] = [];
-      const pageSize = 200;
-      for (let offset = 0; ; offset += pageSize) {
-        const { data, error } = await table().select(fields).eq('user_id', userId)
-          .order('started_at', { ascending: false }).order('id')
-          .range(offset, offset + pageSize - 1).abortSignal(signal);
-        if (error) throw error;
-        sessions.push(...data.map(readSession));
-        if (data.length < pageSize) return sessions;
+    async syncRows(watched: string[], signal: AbortSignal) {
+      const query = table().select(fields).eq('user_id', userId);
+      if (watched.length) {
+        const ids = v.parse(v.array(uuid), watched);
+        query.or(`status.in.(active,paused),id.in.(${ids.join(',')})`);
+      } else {
+        query.in('status', ['active', 'paused']);
       }
+      const { data, error } = await query.abortSignal(signal);
+      if (error) throw error;
+      return data.map(readSession);
+    },
+    async overview(knownCount: number, signal: AbortSignal) {
+      const { data, error } = await client.rpc('mnlo_history_overview', {
+        owner_id: userId, known_count: knownCount,
+      }).abortSignal(signal);
+      if (error) throw error;
+      return v.parse(v.nullable(overviewSchema), data);
+    },
+    async history(cursor: HistoryCursor | null, signal: AbortSignal): Promise<HistoryPage> {
+      const query = table()
+        .select('id,status,started_at,finished_at,title:plan->>title,elapsed:progress->elapsedMs,early:progress->earlyFinish')
+        .eq('user_id', userId).in('status', ['completed', 'cancelled'])
+        .order('finished_at', { ascending: false }).order('id', { ascending: false });
+      if (cursor) {
+        const time = v.parse(timestamp, cursor.finishedAt);
+        const id = v.parse(uuid, cursor.id);
+        query.or(`finished_at.lt.${time},and(finished_at.eq.${time},id.lt.${id})`);
+      }
+      const { data, error } = await query.limit(historyPageSize + 1).abortSignal(signal);
+      if (error) throw error;
+      const rows = v.parse(v.array(summarySchema), data);
+      const last = rows[historyPageSize - 1];
+      return {
+        items: rows.slice(0, historyPageSize).map((row) => ({
+          id: row.id, status: row.status, plan: { title: row.title },
+          progress: { elapsedMs: row.elapsed, earlyFinish: row.early },
+          startedAtMs: Date.parse(row.started_at), finishedAtMs: Date.parse(row.finished_at),
+        })),
+        next: last && rows.length > historyPageSize ? { finishedAt: last.finished_at, id: last.id } : null,
+      };
+    },
+    async detail(id: string, signal: AbortSignal) {
+      if (!v.is(uuid, id)) return null;
+      const row = await find(id, signal);
+      return row?.session.finishedAtMs != null ? row.session : null;
     },
     async insert(initial: WorkoutSession, signal: AbortSignal) {
       const { data, error } = await table().insert({
