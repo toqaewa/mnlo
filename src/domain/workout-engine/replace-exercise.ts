@@ -1,7 +1,7 @@
 import { isApproved, type ExerciseCatalog } from '../catalog';
 import type { Exercise } from '../exercise';
 import type { WorkoutPlan } from '../workout';
-import { planExercise } from './workout-item';
+import { keepTimers, planExercise } from './workout-item';
 
 function relatedPattern(a: string, b: Exercise['movementPattern']) {
   return a === b || ([a, b].includes('vertical_pull') && [a, b].includes('horizontal_pull'));
@@ -35,14 +35,15 @@ export function replacementOptions(
     const shared = exercise.primaryMuscles.filter((muscle) => profile.primaryMuscles.includes(muscle)).length;
     if (!shared) return [];
 
-    let replacement = planExercise(exercise, item.phase, active?.remainingSets);
+    const candidate = keepTimers(exercise, item, plan.requestedMinutes);
+    let replacement = planExercise(candidate, item.phase, active?.remainingSets);
     let shortened = false;
-    if (active?.remainingSets === undefined && exercise.dose.kind === 'reps' && replacement.estimatedSeconds > availableSeconds) {
-      const { estimatedSetSeconds, restSeconds, sets } = exercise.dose;
+    if (active?.remainingSets === undefined && candidate.dose.kind === 'reps' && replacement.estimatedSeconds > availableSeconds) {
+      const { estimatedSetSeconds, restSeconds, sets } = candidate.dose;
       const fittingSets = Math.floor((availableSeconds + restSeconds - exercise.transitionSeconds) /
         (estimatedSetSeconds + restSeconds));
       if (fittingSets >= 1 && fittingSets < sets) {
-        replacement = planExercise(exercise, item.phase, fittingSets);
+        replacement = planExercise(candidate, item.phase, fittingSets);
         shortened = true;
       }
     }

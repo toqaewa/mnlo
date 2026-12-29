@@ -82,6 +82,8 @@ export function WorkoutPlanSections({ plan, actions, preview, program, openTechn
                   {dose.kind === 'reps'
                     ? `${dose.sets} × ${dose.reps} повторений${perSide ? ' на сторону' : ''}`
                     : formatWorkoutTime(dose.durationSeconds)}
+                  {dose.kind === 'reps' && dose.sets > 1 &&
+                    ` · отдых ${formatWorkoutTime(dose.restSeconds)}`}
                 </Text>
                 <div className={styles.actions}>
                   {exercise && (openTechnique ? (

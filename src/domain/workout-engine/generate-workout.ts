@@ -4,6 +4,7 @@ import type { Exercise } from '../exercise';
 import { categories, workoutDurations, type WorkoutPlan, type WorkoutResult } from '../workout';
 import { postponeWorkoutMessage, workoutCheckInSchema, workoutMode, type WorkoutCheckIn } from '../workout-check-in';
 import { planExercise, type PlannedExercise } from './workout-item';
+import { planPhases } from './workout-phases';
 import { isCompound, isMobility, workoutTargets, workoutTemplate } from './workout-targets';
 
 const ids = v.array(v.pipe(v.string(), v.trim(), v.nonEmpty()));
@@ -87,12 +88,35 @@ function pickPhases(warmups: Candidate[][], cooldowns: Candidate[], main: Candid
   }
 }
 
+type Targets = ReturnType<typeof workoutTargets>;
+
+// A single movement may cover several goals. There are at most six strength goals.
+function coverageTime(candidates: Candidate[]) {
+  const cache = new Map<string, number>();
+  return function minimum(targets: Targets): number {
+    const first = targets[0];
+    if (!first) return 0;
+    const key = targets.map((target) => target.label).join(',');
+    const cached = cache.get(key);
+    if (cached !== undefined) return cached;
+    let best = Infinity;
+    for (const { exercise, seconds } of candidates) {
+      if (!first.primary(exercise) || seconds >= best) continue;
+      const rest = targets.filter((target) => !target.primary(exercise));
+      best = Math.min(best, seconds + minimum(rest));
+    }
+    cache.set(key, best);
+    return best;
+  };
+}
+
 function pickMain(
   candidates: Candidate[],
   budget: number,
-  targets: ReturnType<typeof workoutTargets>,
+  targets: Targets,
   preferredPatterns: Exercise['movementPattern'][] = [],
   compareChoices = comparePreference,
+  minimum = coverageTime(candidates),
 ) {
   const chosen: Candidate[] = [];
   const uncovered = new Set(targets);
@@ -108,13 +132,13 @@ function pickMain(
 
       const primary = targets.filter((target) => target.primary(candidate.exercise)).length;
       const secondary = targets.filter((target) => target.secondary?.(candidate.exercise)).length;
-      const reachable = [...uncovered].filter((target) => coverage.includes(target) ||
-        pool.some((other) => other !== candidate && other.seconds + candidate.seconds <= budget &&
-          target.primary(other.exercise))).length;
-      return [{ candidate, coverage, primary, secondary, reachable, preferred: preferredPatterns.includes(pattern) }];
+      const remaining = [...uncovered].filter((target) => !coverage.includes(target));
+      const fits = candidate.seconds + minimum(remaining) <= budget;
+      return [{ candidate, coverage, primary, secondary, fits, preferred: preferredPatterns.includes(pattern) }];
     });
 
-    ranked.sort((a, b) => b.reachable - a.reachable || b.coverage.length - a.coverage.length ||
+    ranked.sort((a, b) => Number(b.fits) - Number(a.fits) || b.coverage.length - a.coverage.length ||
+      (a.fits ? 0 : a.candidate.seconds - b.candidate.seconds) ||
       Number(isCompound(b.candidate.exercise)) - Number(isCompound(a.candidate.exercise)) ||
       b.primary - a.primary || b.secondary - a.secondary || Number(b.preferred) - Number(a.preferred) ||
       compareChoices(a.candidate, b.candidate));
@@ -194,43 +218,49 @@ export function generateWorkout(input: unknown, catalog: ExerciseCatalog): Worko
   }
 
   const { warmup: warmSeconds, main: mainSeconds, cooldown: coolSeconds } =
-    workoutPhaseBudgets(request.durationMinutes, mode === 'lighter');
+    workoutPhaseBudgets(request.durationMinutes, false);
   const anchors = pickPhases(
     warmupOptions(warmups.filter((entry) => entry.seconds <= warmSeconds), warmSeconds),
     cooldowns.filter((entry) => entry.seconds <= coolSeconds),
     main.filter((entry) => entry.seconds <= mainSeconds),
   );
-  if (!anchors) {
-    return {
-      ok: false,
-      reason: 'time_budget',
-      message: mode === 'lighter'
-        ? 'Для плана полегче не хватает подходящих упражнений в выбранное время. Попробуй выбрать другие категории.'
-        : 'Упражнения не помещаются в выбранное время. Попробуй выбрать более долгую тренировку.',
-    };
-  }
+  const tooLong = {
+    ok: false,
+    reason: 'time_budget',
+    message: mode === 'lighter'
+      ? 'Для плана полегче не хватает подходящих упражнений в выбранное время. Попробуй выбрать другие категории.'
+      : 'Упражнения не помещаются в выбранное время. Попробуй выбрать более долгую тренировку.',
+  } as const;
+  if (!anchors) return tooLong;
 
   const unassigned = main.filter((entry) => !anchors.warmup.includes(entry) && entry !== anchors.cooldown);
   const mobility = unassigned.filter(({ exercise }) => isMobility(exercise));
   const strength = unassigned.filter(({ exercise }) => !isMobility(exercise));
   const mobilityTargets = workoutTargets(['mobility']);
-  const strengthTargets = workoutTargets(selected.filter((category) => category !== 'mobility'));
-
-  const shortestStrength = Math.min(...strength.filter((entry) => entry.seconds <= mainSeconds).map((entry) => entry.seconds));
-  const shortestMobility = Math.min(...mobility.map((entry) => entry.seconds));
-  const mobilityBudget = Number.isFinite(shortestStrength)
-    ? Math.min(mainSeconds - shortestStrength, Math.max(Math.floor(mainSeconds / 4), shortestMobility))
-    : mainSeconds;
+  const strengthTargets = workoutTargets(selected.filter((category) => category !== 'mobility'))
+    .filter((target) => strength.some(({ exercise }) => target.primary(exercise)));
 
   const compareMain = mainPreference(request.checkIn?.mood, request.familiarIds);
   const mobilityPatterns = workoutTemplate(['mobility']).preferredPatterns;
-  const mobilityWork = pickMain(mobility, mobilityBudget, mobilityTargets, mobilityPatterns, compareMain);
-  const usedMobilitySeconds = mobilityWork.reduce((sum, entry) => sum + entry.seconds, 0);
-  const mainWork = [
-    ...pickMain(strength, mainSeconds - usedMobilitySeconds, strengthTargets, template.preferredPatterns, compareMain),
-    ...mobilityWork,
-  ];
+  const minimum = coverageTime(strength);
+  const shortestStrength = Math.min(...strength.map((entry) => entry.seconds));
+  const strengthReserve = minimum(strengthTargets);
 
+  function buildMain(seconds: number, availableMobility: Candidate[]) {
+    const shortestMobility = Math.min(...availableMobility.map((entry) => entry.seconds));
+    const reserve = strengthReserve + shortestMobility <= seconds ? strengthReserve : shortestStrength;
+    const mobilityBudget = shortestStrength <= seconds
+      ? Math.min(seconds - reserve, Math.max(Math.floor(seconds / 4), shortestMobility))
+      : seconds;
+    const mobilityWork = pickMain(availableMobility, mobilityBudget, mobilityTargets, mobilityPatterns, compareMain);
+    const remaining = seconds - mobilityWork.reduce((sum, entry) => sum + entry.seconds, 0);
+    return [
+      ...pickMain(strength, remaining, strengthTargets, template.preferredPatterns, compareMain, minimum),
+      ...mobilityWork,
+    ];
+  }
+
+  const mainWork = buildMain(mainSeconds, mobility);
   const used = new Set([...anchors.warmup, ...mainWork, anchors.cooldown]);
   const extraCooldown = pickMain(
     cooldowns.filter((entry) => !used.has(entry) && entry.exercise.movementPattern !== anchors.cooldown.exercise.movementPattern),
@@ -238,10 +268,20 @@ export function generateWorkout(input: unknown, catalog: ExerciseCatalog): Worko
     [],
   );
 
+  const cooldownWork = [anchors.cooldown, ...extraCooldown];
+  const phases = planPhases({
+    duration: request.durationMinutes, lighter: mode === 'lighter', targets, mainSeconds,
+    lightSeconds: workoutPhaseBudgets(request.durationMinutes, true).main,
+    warmup: anchors.warmup, main: mainWork, cooldown: cooldownWork, warmSeconds, coolSeconds,
+    stretches: cooldowns.filter(({ exercise }) => exercise.type === 'stretching'),
+    cardio: candidates.find((candidate) => !used.has(candidate) &&
+      candidate.exercise.type === 'cardio' && candidate.exercise.phases.includes('main'))?.exercise,
+  });
+  if (!phases) return tooLong;
   const items: PlannedExercise[] = [
-    ...anchors.warmup.map(({ exercise }) => planExercise(exercise, 'warmup')),
-    ...mainWork.map(({ exercise }) => planExercise(exercise, 'main')),
-    ...[anchors.cooldown, ...extraCooldown].map(({ exercise }) => planExercise(exercise, 'cooldown')),
+    ...phases.warmup.map((exercise) => planExercise(exercise, 'warmup')),
+    ...phases.work.map((exercise) => planExercise(exercise, 'main')),
+    ...phases.cooldown.map(({ exercise }) => planExercise(exercise, 'cooldown')),
   ];
   const id = stableId(JSON.stringify([catalog.version, request.seed, selected, request.durationMinutes, items]));
   const plan: WorkoutPlan = {

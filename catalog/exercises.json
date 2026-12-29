@@ -1,5 +1,5 @@
 {
-  "version": "v2-catalog-57",
+  "version": "v2.1-catalog-63",
   "exercises": [
     {
       "id": "lat-pulldown",
@@ -39,7 +39,7 @@
       "breathing": "Выдох при тяге, вдох при возврате.",
       "dose": {
         "kind": "reps",
-        "sets": 1,
+        "sets": 2,
         "reps": 8,
         "restSeconds": 90,
         "estimatedSetSeconds": 32
@@ -96,7 +96,7 @@
       "breathing": "Выдох при тяге, вдох при возврате.",
       "dose": {
         "kind": "reps",
-        "sets": 1,
+        "sets": 2,
         "reps": 8,
         "restSeconds": 90,
         "estimatedSetSeconds": 32
@@ -152,7 +152,7 @@
       "breathing": "Выдох при жиме, вдох при возврате.",
       "dose": {
         "kind": "reps",
-        "sets": 1,
+        "sets": 2,
         "reps": 8,
         "restSeconds": 90,
         "estimatedSetSeconds": 32
@@ -316,7 +316,7 @@
       "breathing": "Выдох при жиме, вдох при сгибании ног.",
       "dose": {
         "kind": "reps",
-        "sets": 1,
+        "sets": 2,
         "reps": 8,
         "restSeconds": 90,
         "estimatedSetSeconds": 32
@@ -374,7 +374,7 @@
       "breathing": "Вдох при опускании, выдох при подъёме.",
       "dose": {
         "kind": "reps",
-        "sets": 1,
+        "sets": 2,
         "reps": 8,
         "restSeconds": 90,
         "estimatedSetSeconds": 32
@@ -431,7 +431,7 @@
       "breathing": "Выдох при подъёме, вдох при опускании.",
       "dose": {
         "kind": "reps",
-        "sets": 1,
+        "sets": 2,
         "reps": 8,
         "restSeconds": 90,
         "estimatedSetSeconds": 32
@@ -881,7 +881,7 @@
       "breathing": "Выдох при тяге, вдох при опускании.",
       "dose": {
         "kind": "reps",
-        "sets": 1,
+        "sets": 2,
         "reps": 6,
         "restSeconds": 90,
         "estimatedSetSeconds": 54
@@ -939,7 +939,7 @@
       "breathing": "Вдох при приближении к стене, выдох при отталкивании.",
       "dose": {
         "kind": "reps",
-        "sets": 1,
+        "sets": 2,
         "reps": 6,
         "restSeconds": 60,
         "estimatedSetSeconds": 24
@@ -996,7 +996,7 @@
       "breathing": "Выдох на жиме вверх, вдох при опускании.",
       "dose": {
         "kind": "reps",
-        "sets": 1,
+        "sets": 2,
         "reps": 8,
         "restSeconds": 90,
         "estimatedSetSeconds": 32
@@ -1212,7 +1212,7 @@
       "breathing": "Выдох при подъёме, вдох при спуске.",
       "dose": {
         "kind": "reps",
-        "sets": 1,
+        "sets": 2,
         "reps": 5,
         "restSeconds": 75,
         "estimatedSetSeconds": 56
@@ -1495,7 +1495,7 @@
       "breathing": "Выдох при жиме, вдох при опускании.",
       "dose": {
         "kind": "reps",
-        "sets": 1,
+        "sets": 2,
         "reps": 8,
         "restSeconds": 90,
         "estimatedSetSeconds": 32
@@ -2316,7 +2316,7 @@
       "breathing": "Вдох при наклоне, выдох при выпрямлении.",
       "dose": {
         "kind": "reps",
-        "sets": 1,
+        "sets": 2,
         "reps": 8,
         "restSeconds": 90,
         "estimatedSetSeconds": 40
@@ -2642,7 +2642,7 @@
       "breathing": "Выдох при жиме, вдох при опускании.",
       "dose": {
         "kind": "reps",
-        "sets": 1,
+        "sets": 2,
         "reps": 8,
         "restSeconds": 90,
         "estimatedSetSeconds": 32
@@ -2803,7 +2803,7 @@
       "breathing": "Вдох при опускании, выдох при возвращении.",
       "dose": {
         "kind": "reps",
-        "sets": 1,
+        "sets": 2,
         "reps": 5,
         "restSeconds": 90,
         "estimatedSetSeconds": 56
@@ -2913,7 +2913,7 @@
       "breathing": "Выдох при отведении ноги назад, вдох при возврате.",
       "dose": {
         "kind": "reps",
-        "sets": 1,
+        "sets": 2,
         "reps": 5,
         "restSeconds": 60,
         "estimatedSetSeconds": 46
@@ -3149,6 +3149,319 @@
         {
           "title": "North Cheshire and Mersey NHS · исходное положение стоя с палкой",
           "url": "https://northcheshireandmersey.nhs.uk/media/luzaxp34/shoulder-range-of-motion-exercises-patient-advice-sheet.pdf#page=4"
+        }
+      ],
+      "reviewStatus": "approved",
+      "imageReviewStatus": "approved"
+    },
+    {
+      "id": "standing-upper-back-stretch",
+      "slug": "standing-upper-back-stretch",
+      "name": "Растяжка верха спины стоя",
+      "description": "Потянись ладонями вперёд, чтобы почувствовать лёгкое натяжение между лопатками.",
+      "type": "stretching",
+      "primaryMuscles": [
+        "upper_back"
+      ],
+      "secondaryMuscles": [
+        "forearms"
+      ],
+      "categories": [
+        "mobility",
+        "back"
+      ],
+      "equipment": [
+        "none"
+      ],
+      "movementPattern": "upper_back_stretch",
+      "phases": [
+        "main",
+        "cooldown"
+      ],
+      "instructions": [
+        "Встань, поставь стопы на ширине плеч и слегка согни колени.",
+        "Соедини пальцы в замок перед грудью и поверни ладони от себя.",
+        "Плавно вытяни руки вперёд. Сохраняй опору на обе стопы.",
+        "Задержись на 20 секунд, затем расслабь руки."
+      ],
+      "commonMistakes": [
+        "Тянуться рывками.",
+        "Поднимать плечи к ушам."
+      ],
+      "breathing": "Дыши ровно, без задержки. Если появляется боль, прекрати растяжку.",
+      "dose": {
+        "kind": "timed",
+        "durationSeconds": 20
+      },
+      "unilateral": false,
+      "transitionSeconds": 20,
+      "alternativeIds": [],
+      "image": "exercises/standing-upper-back-stretch.webp",
+      "imageAlt": "Женщина стоит на слегка согнутых ногах и вытягивает сцепленные руки перед собой ладонями вперёд.",
+      "sources": [
+        {
+          "title": "University of Pittsburgh · Back stretch",
+          "url": "https://www12.edc.gsph.pitt.edu/DPSCDOCS/stretchingpacket-1.pdf"
+        }
+      ],
+      "reviewStatus": "approved",
+      "imageReviewStatus": "approved"
+    },
+    {
+      "id": "cross-body-shoulder-stretch",
+      "slug": "cross-body-shoulder-stretch",
+      "name": "Растяжка плеча перед грудью",
+      "description": "Мягко приведи руку к груди, чтобы потянуть заднюю часть плеча.",
+      "type": "stretching",
+      "primaryMuscles": [
+        "shoulders"
+      ],
+      "secondaryMuscles": [],
+      "categories": [
+        "mobility",
+        "chest_shoulders"
+      ],
+      "equipment": [
+        "none"
+      ],
+      "movementPattern": "shoulder_stretch",
+      "phases": [
+        "main",
+        "cooldown"
+      ],
+      "instructions": [
+        "Встань, поставь стопы на ширине плеч и слегка согни колени.",
+        "Вытяни правую руку перед грудью влево. Левой рукой поддержи её чуть выше локтя.",
+        "Плавно приблизь руку к груди до лёгкого натяжения сзади плеча.",
+        "Удерживай 20 секунд. За 10 секунд смени сторону и повтори слева ещё 20 секунд."
+      ],
+      "commonMistakes": [
+        "Давить на локтевой сустав.",
+        "Разворачивать корпус вслед за рукой."
+      ],
+      "breathing": "Дыши ровно, без задержки. Если появляется боль, прекрати растяжку.",
+      "dose": {
+        "kind": "timed",
+        "durationSeconds": 50
+      },
+      "unilateral": false,
+      "transitionSeconds": 20,
+      "alternativeIds": [],
+      "image": "exercises/cross-body-shoulder-stretch.webp",
+      "imageAlt": "Женщина стоит, правая рука вытянута влево перед грудью, левая поддерживает её выше локтя.",
+      "sources": [
+        {
+          "title": "University of Pittsburgh · Shoulder stretch",
+          "url": "https://www12.edc.gsph.pitt.edu/DPSCDOCS/stretchingpacket-1.pdf"
+        },
+        {
+          "title": "Mayo Clinic · Shoulder stretch",
+          "url": "https://www.mayoclinic.org/healthy-lifestyle/fitness/in-depth/stretching/art-20546848"
+        }
+      ],
+      "reviewStatus": "approved",
+      "imageReviewStatus": "approved"
+    },
+    {
+      "id": "overhead-triceps-stretch",
+      "slug": "overhead-triceps-stretch",
+      "name": "Растяжка трицепса стоя",
+      "description": "Согни руку над головой, чтобы мягко потянуть заднюю поверхность плеча.",
+      "type": "stretching",
+      "primaryMuscles": [
+        "triceps"
+      ],
+      "secondaryMuscles": [],
+      "categories": [
+        "mobility",
+        "arms"
+      ],
+      "equipment": [
+        "none"
+      ],
+      "movementPattern": "triceps_stretch",
+      "phases": [
+        "main",
+        "cooldown"
+      ],
+      "instructions": [
+        "Встань, поставь стопы на ширине плеч, колени слегка согни.",
+        "Подними правую руку, согни её в локте и опусти кисть за голову.",
+        "Левой рукой поддержи правый локоть. Мягко направь его назад до лёгкого натяжения.",
+        "Удерживай 20 секунд. За 10 секунд смени руки и повтори слева ещё 20 секунд."
+      ],
+      "commonMistakes": [
+        "Резко тянуть локоть назад.",
+        "Прогибаться в пояснице, чтобы отвести локоть дальше."
+      ],
+      "breathing": "Дыши ровно, без задержки. Если появляется боль, прекрати растяжку.",
+      "dose": {
+        "kind": "timed",
+        "durationSeconds": 50
+      },
+      "unilateral": false,
+      "transitionSeconds": 20,
+      "alternativeIds": [],
+      "image": "exercises/overhead-triceps-stretch.webp",
+      "imageAlt": "Женщина стоит, правая кисть за головой, локоть направлен вверх, левая рука поддерживает правый локоть.",
+      "sources": [
+        {
+          "title": "University of Pittsburgh · Triceps stretch",
+          "url": "https://www12.edc.gsph.pitt.edu/DPSCDOCS/stretchingpacket-1.pdf"
+        }
+      ],
+      "reviewStatus": "approved",
+      "imageReviewStatus": "approved"
+    },
+    {
+      "id": "supine-glute-stretch",
+      "slug": "supine-glute-stretch",
+      "name": "Растяжка ягодиц лёжа",
+      "description": "Мягко приблизь бедро к груди, лёжа на спине со скрещёнными ногами.",
+      "type": "stretching",
+      "primaryMuscles": [
+        "glutes"
+      ],
+      "secondaryMuscles": [],
+      "categories": [
+        "mobility",
+        "glutes"
+      ],
+      "equipment": [
+        "mat"
+      ],
+      "movementPattern": "glute_stretch",
+      "phases": [
+        "main",
+        "cooldown"
+      ],
+      "instructions": [
+        "Ляг на спину, согни ноги и приблизь колени к груди.",
+        "Положи правую голень поперёк левого бедра чуть выше колена.",
+        "Обхвати левое бедро сзади обеими руками и плавно подтяни его к груди до лёгкого натяжения в правой ягодице.",
+        "Удерживай 20 секунд. За 10 секунд смени ноги и повтори слева ещё 20 секунд."
+      ],
+      "commonMistakes": [
+        "Тянуть за колено вместо бедра.",
+        "Подтягивать ногу рывком."
+      ],
+      "breathing": "Дыши ровно, без задержки. Если появляется боль, прекрати растяжку.",
+      "dose": {
+        "kind": "timed",
+        "durationSeconds": 50
+      },
+      "unilateral": false,
+      "transitionSeconds": 30,
+      "alternativeIds": [],
+      "image": "exercises/supine-glute-stretch.webp",
+      "imageAlt": "Женщина лежит на спине, правая голень поперёк левого бедра, руки обхватывают левое бедро сзади.",
+      "sources": [
+        {
+          "title": "NHS · Buttock stretch",
+          "url": "https://www.nhs.uk/live-well/exercise/how-to-stretch-after-exercising/"
+        }
+      ],
+      "reviewStatus": "approved",
+      "imageReviewStatus": "approved"
+    },
+    {
+      "id": "side-lying-quad-stretch",
+      "slug": "side-lying-quad-stretch",
+      "name": "Растяжка передней поверхности бедра лёжа",
+      "description": "Лёжа на боку, мягко приблизь пятку верхней ноги к ягодице.",
+      "type": "stretching",
+      "primaryMuscles": [
+        "quads"
+      ],
+      "secondaryMuscles": [],
+      "categories": [
+        "mobility",
+        "legs"
+      ],
+      "equipment": [
+        "mat"
+      ],
+      "movementPattern": "quad_stretch",
+      "phases": [
+        "main",
+        "cooldown"
+      ],
+      "instructions": [
+        "Ляг на правый бок и поддержи голову правой рукой.",
+        "Согни левое колено. Левой рукой возьмись за верхнюю часть левой стопы.",
+        "Держи колени рядом и плавно приблизь пятку к ягодице до лёгкого натяжения спереди бедра.",
+        "Удерживай 20 секунд. Отпусти стопу и спокойно перевернись на другой бок. На смену стороны отведено 20 секунд.",
+        "Повтори правой ногой ещё 20 секунд."
+      ],
+      "commonMistakes": [
+        "Уводить верхнее колено в сторону.",
+        "Рывком подтягивать пятку к ягодице."
+      ],
+      "breathing": "Дыши ровно, без задержки. Если появляется боль, прекрати растяжку.",
+      "dose": {
+        "kind": "timed",
+        "durationSeconds": 60
+      },
+      "unilateral": false,
+      "transitionSeconds": 30,
+      "alternativeIds": [],
+      "image": "exercises/side-lying-quad-stretch.webp",
+      "imageAlt": "Женщина лежит на правом боку, поддерживает голову правой рукой и держит левую стопу левой рукой, колени рядом.",
+      "sources": [
+        {
+          "title": "NHS · Thigh stretch",
+          "url": "https://www.nhs.uk/live-well/exercise/how-to-stretch-after-exercising/"
+        }
+      ],
+      "reviewStatus": "approved",
+      "imageReviewStatus": "approved"
+    },
+    {
+      "id": "seated-inner-thigh-stretch",
+      "slug": "seated-inner-thigh-stretch",
+      "name": "Растяжка внутренней поверхности бёдер сидя",
+      "description": "Соедини стопы и мягко разведи колени в стороны, сидя на коврике.",
+      "type": "stretching",
+      "primaryMuscles": [
+        "adductors"
+      ],
+      "secondaryMuscles": [],
+      "categories": [
+        "mobility",
+        "legs"
+      ],
+      "equipment": [
+        "mat"
+      ],
+      "movementPattern": "adductor_stretch",
+      "phases": [
+        "main",
+        "cooldown"
+      ],
+      "instructions": [
+        "Сядь на коврик, выпрями спину и согни ноги в коленях.",
+        "Соедини стопы подошвами и придерживай их руками.",
+        "Дай коленям плавно опуститься в стороны до лёгкого натяжения по внутренней поверхности бёдер.",
+        "Удерживай положение 20 секунд, затем плавно сведи колени."
+      ],
+      "commonMistakes": [
+        "Давить руками на колени.",
+        "Пружинить ногами, стараясь коснуться пола."
+      ],
+      "breathing": "Дыши ровно, без задержки. Если появляется боль, прекрати растяжку.",
+      "dose": {
+        "kind": "timed",
+        "durationSeconds": 20
+      },
+      "unilateral": false,
+      "transitionSeconds": 30,
+      "alternativeIds": [],
+      "image": "exercises/seated-inner-thigh-stretch.webp",
+      "imageAlt": "Женщина сидит на коврике с прямой спиной, подошвы соединены, руки придерживают стопы, колени разведены.",
+      "sources": [
+        {
+          "title": "NHS · Inner thigh stretch",
+          "url": "https://www.nhs.uk/live-well/exercise/how-to-stretch-after-exercising/"
         }
       ],
       "reviewStatus": "approved",

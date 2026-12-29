@@ -12,6 +12,7 @@ export const muscleLabels = {
   forearms: 'Предплечья',
   quads: 'Передняя поверхность бедра',
   hamstrings: 'Задняя поверхность бедра',
+  adductors: 'Внутренняя поверхность бедра',
   glutes: 'Ягодичные мышцы',
   calves: 'Икры',
   tibialis_anterior: 'Передняя поверхность голени',
@@ -63,7 +64,8 @@ const movementPatterns = [
   'calf_raise', 'ankle_dorsiflexion', 'step_up', 'lunge',
   'anti_extension', 'anti_rotation', 'anti_lateral_flexion', 'trunk_extension', 'trunk_flexion',
   'locomotion', 'spinal_mobility', 'thoracic_rotation', 'lateral_flexion',
-  'chest_stretch', 'calf_stretch', 'hamstring_stretch', 'single_leg_balance', 'tandem_walk',
+  'chest_stretch', 'calf_stretch', 'hamstring_stretch', 'upper_back_stretch', 'shoulder_stretch',
+  'triceps_stretch', 'glute_stretch', 'quad_stretch', 'adductor_stretch', 'single_leg_balance', 'tandem_walk',
 ] as const;
 
 const text = v.pipe(v.string(), v.trim(), v.nonEmpty());

@@ -154,7 +154,7 @@ export function PrivateLayout({ auth, userId }: { auth: ReadyAuth; userId: strin
         </header>
 
         <main ref={content} id="main-content" className={styles.content} tabIndex={-1}>
-          {__MNLO_DEV_MOCK__ && <Text mb="md" className={styles.muted}>Режим разработки</Text>}
+          {__MNLO_DEV_MOCK__ && <Text mb="md" className={styles.muted}>Тестовый режим</Text>}
           {error && <Alert mb="md" color="red" role="alert">{error}</Alert>}
           <ExercisePreferenceContext.Provider value={preferences}>
             <WorkoutContext.Provider value={{ preview, setPreview, programs, player }}>

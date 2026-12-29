@@ -7,7 +7,7 @@ import { approvedExercises, exerciseCatalog } from '../data/catalog';
 import type { Exercise } from '../domain/exercise';
 import type { WorkoutItem } from '../domain/workout';
 import { replacementOptions } from '../domain/workout-engine/replace-exercise';
-import { planExercise } from '../domain/workout-engine/workout-item';
+import { keepTimers, planExercise } from '../domain/workout-engine/workout-item';
 import { useExercisePreferences } from './exercise-preference-context';
 import { ExerciseTechnique } from './exercise-technique';
 import { useSavedPrograms, useWorkoutContext, workoutPreferences } from './workout-context';
@@ -131,7 +131,8 @@ function ProgramEditor({ entry, close }: { entry: ProgramEntry; close: () => voi
         {sets.length > 0 && exercise && item.dose.kind === 'reps' && (
           <NativeSelect label={`Подходы · ${item.nameSnapshot}`} size="sm" data={sets} value={String(item.dose.sets)}
             onChange={(event) => {
-              const next = planExercise(exercise, item.phase, Number(event.currentTarget.value));
+              const adjusted = keepTimers(exercise, item, plan.requestedMinutes);
+              const next = planExercise(adjusted, item.phase, Number(event.currentTarget.value));
               changeItems(plan.items.map((old) => old.id === item.id ? { ...next, id: old.id } : old));
             }} />
         )}

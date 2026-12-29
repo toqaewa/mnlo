@@ -105,7 +105,7 @@ describe('workout generator', () => {
     expect(generate({ excludedIds: ['warm-cardio'] }).warnings).toContain('В разминку не удалось включить кардио.');
   });
 
-  it('does not fill unused budget by increasing doses and reports missing movement targets', () => {
+  it('only adapts warmup and rest timers at 90 minutes and reports missing movement targets', () => {
     const { plan, warnings } = generate({
       durationMinutes: 90, excludedIds: ['push', 'core'],
     });
@@ -113,8 +113,12 @@ describe('workout generator', () => {
     expect(plan.estimatedSeconds).toBeLessThan(90 * 60);
     for (const item of plan.items) {
       const exercise = byId.get(item.exerciseId)!;
-      expect(item.estimatedSeconds).toBe(planExercise(exercise, item.phase).estimatedSeconds);
-      expect(item.dose).toEqual(planExercise(exercise, item.phase).dose);
+      const { dose } = exercise;
+      const adjusted = exercise.type === 'cardio' && dose.kind === 'timed'
+        ? { ...dose, durationSeconds: 480 }
+        : exercise.type === 'strength' && dose.kind === 'reps' && dose.sets > 1
+          ? { ...dose, restSeconds: 120 } : dose;
+      expect(item).toMatchObject(planExercise({ ...exercise, dose: adjusted }, item.phase));
     }
   });
 
@@ -139,9 +143,27 @@ describe('workout generator', () => {
     expect(plan.items.map(({ exerciseId }) => exerciseId)).toContain('squat');
     expect(plan.items.map(({ exerciseId }) => exerciseId)).not.toContain('pull-b');
   });
+
+  it('reserves time for all remaining goals together, including mixed mobility', () => {
+    const source = { ...catalog, exercises: catalog.exercises.map((exercise) => exercise.id === 'pull-b'
+      ? { ...exercise, transitionSeconds: 500 } : exercise) };
+    const { plan, warnings } = generate({
+      categories: ['back', 'legs', 'core', 'mobility'], favoriteIds: ['pull-b'],
+    }, source);
+    expect(warnings).toEqual([]);
+    const main = plan.items.filter((item) => item.phase === 'main').map((item) => item.exerciseId);
+    expect(main).toEqual(expect.arrayContaining(['squat', 'core', 'mobility']));
+    expect(main).not.toContain('pull-b');
+  });
 });
 
 describe('workout check-in', () => {
+  it('keeps the only exercise for a goal even if it exceeds 80% of a short plan', () => {
+    const input: Partial<WorkoutRequest> = { categories: ['core'], durationMinutes: 90 };
+    const usual = generate(input).plan;
+    expect(generate({ ...input, checkIn: { energy: 'low' } }).plan).toEqual(usual);
+  });
+
   it('keeps the original plan for blank or neutral answers and for high energy', () => {
     const usual = generate();
     expect(generate({ checkIn: {} })).toEqual(usual);

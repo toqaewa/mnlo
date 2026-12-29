@@ -175,6 +175,12 @@ export function WorkoutPreviewScreen() {
         </Button>
         <Title order={1} className={`${layout.title} ${previewStyles.title}`}>{plan.title}</Title>
         <Text size="lg" fw={650}>Около {formatWorkoutTime(plan.estimatedSeconds)}</Text>
+        {!plan.yoga && (
+          <Text size="sm">
+            Упражнений — {plan.items.length}, в основной части — {mainItems.length}.
+            {' '}Подходов — {plan.items.reduce((sum, { dose }) => sum + (dose.kind === 'reps' ? dose.sets : 0), 0)}.
+          </Text>
+        )}
         {plan.yoga ? (
           <>
             <Text size="sm">С шавасаной · {formatWorkoutTime(plan.estimatedSeconds + shavasanaSeconds(plan))}. Выбор будет в конце.</Text>

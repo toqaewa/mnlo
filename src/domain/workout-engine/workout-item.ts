@@ -23,3 +23,12 @@ export function planExercise(exercise: Exercise, phase: WorkoutPhase, sets?: num
   const estimatedSeconds = count * dose.estimatedSetSeconds + (count - 1) * dose.restSeconds + transitionSeconds;
   return { ...item, dose: { kind: 'reps', sets: count, reps: dose.reps, restSeconds: dose.restSeconds }, estimatedSeconds };
 }
+
+export function keepTimers(exercise: Exercise, item: WorkoutItem, minutes: number): Exercise {
+  if (exercise.type === 'cardio' && item.dose.kind === 'timed') return { ...exercise, dose: item.dose };
+  if (minutes === 90 && item.dose.kind === 'reps' && exercise.dose.kind === 'reps' && exercise.dose.sets > 1 &&
+    (item.exerciseId === exercise.id || item.dose.sets > 1)) {
+    return { ...exercise, dose: { ...exercise.dose, restSeconds: item.dose.restSeconds } };
+  }
+  return exercise;
+}

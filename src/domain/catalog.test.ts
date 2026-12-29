@@ -4,7 +4,7 @@ import { selectCatalog, validateCatalog } from './catalog';
 import { emptyCatalogFilters, filterExercises } from './catalog-search';
 import type { Exercise, StoredPreference } from './exercise';
 import { generateWorkout } from './workout-engine/generate-workout';
-import { categories, workoutPhases } from './workout';
+import { categories, workoutDurations, workoutPhases, type WorkoutRequest } from './workout';
 
 const catalog = validateCatalog(pilot);
 const published = selectCatalog(catalog, false);
@@ -26,8 +26,7 @@ function approved(exercise: Exercise): Exercise {
 
 describe('exercise catalog', () => {
   it('publishes the reviewed catalog across categories and phases', () => {
-    expect(catalog.exercises).toHaveLength(57);
-    expect(published.exercises).toHaveLength(57);
+    expect(published.exercises).toHaveLength(63);
     expect(new Set(published.exercises.flatMap((exercise) => exercise.categories)))
       .toEqual(new Set(categories.filter((category) => category !== 'full_body')));
     expect(new Set(published.exercises.flatMap((exercise) => exercise.phases)))
@@ -35,6 +34,18 @@ describe('exercise catalog', () => {
     expect(published.exercises.every(({ reviewStatus, imageReviewStatus, image }) =>
       reviewStatus === 'approved' && imageReviewStatus === 'approved' && image !== '')).toBe(true);
     expect(selectCatalog(catalog, true)).toEqual(catalog);
+  });
+
+  it('keeps unreviewed stretches out of plans even when marked as favorites', () => {
+    const stretches = published.exercises.filter(({ type }) => type === 'stretching');
+    expect(stretches).toHaveLength(9);
+    const id = stretches[0]!.id;
+    const source = { ...catalog, exercises: catalog.exercises.map((x) =>
+      x.id === id ? { ...x, imageReviewStatus: 'draft' as const } : x) };
+    const request: WorkoutRequest = {
+      categories: ['mobility'], durationMinutes: 90, seed: 1, favoriteIds: [id], excludedIds: [],
+    };
+    expect(generateWorkout(request, source)).toEqual(generateWorkout(request, selectCatalog(source, false)));
   });
 
   it('can generate the default full-body workout with cardio and a press', () => {
@@ -60,6 +71,26 @@ describe('exercise catalog', () => {
       phase: 'cooldown',
       dose: { kind: 'timed', durationSeconds: 60 },
     }));
+  });
+
+  it.each(workoutDurations)('lightens the published mixed plan at %i min without changing other phases', (durationMinutes) => {
+    const request: WorkoutRequest = {
+      categories: ['legs', 'back', 'mobility'], durationMinutes, seed: 1, favoriteIds: [], excludedIds: [],
+    };
+    const usual = generateWorkout(request, published);
+    const lighter = generateWorkout({ ...request, checkIn: { energy: 'low' } }, published);
+    if (!usual.ok || !lighter.ok) throw new Error('Expected both plans');
+    expect(lighter.warnings).toEqual([]);
+    expect(lighter.plan.estimatedSeconds).toBeLessThan(usual.plan.estimatedSeconds);
+    const sides = (items: typeof usual.plan.items) =>
+      items.filter(({ phase }) => phase !== 'main').map(({ id, ...item }) => item);
+    expect(sides(lighter.plan.items)).toEqual(sides(usual.plan.items));
+    for (const item of lighter.plan.items) {
+      const original = usual.plan.items.find((other) => other.exerciseId === item.exerciseId);
+      if (durationMinutes === 90 && item.phase === 'main' && item.exerciseProfile?.type === 'cardio') {
+        expect(item.estimatedSeconds).toBeLessThanOrEqual(original!.estimatedSeconds);
+      } else expect(original?.dose).toEqual(item.dose);
+    }
   });
 
   it.each([
